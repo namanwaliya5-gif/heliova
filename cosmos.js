@@ -90,11 +90,11 @@ const Cosmos=(()=>{
    ctx.save();ctx.globalCompositeOperation='lighter';
    if(!galactic){
     ctx.save();ctx.translate(w*.62,h*.43);ctx.rotate(-.44);
-    const span=Math.hypot(w,h)*1.7;
-    ctx.globalAlpha=.81;ctx.drawImage(image,-span*.5,-span*.25,span,span*.5);ctx.restore();
+    const span=Math.max(w*.62*.905+h*.57*.427,2*(w*.62*.427+h*.57*.905))*2.04;
+    ctx.globalAlpha=.92;ctx.drawImage(image,-span*.5,-span*.25,span,span*.5);ctx.restore();
     glow(ctx,w*.64,h*.4,w*.48,'21,42,84',.59);
    }
-   for(let i=0;i<Math.floor(w*h/335);i++){
+   for(let i=0;i<Math.floor(w*h/(galactic?520:1850));i++){
     const x=rnd()*w,y=rnd()*h,u=rnd(),r=.22+.98*u**10;
     const color=rnd()<.22?'255,228,197':rnd()<.4?'168,206,255':'232,238,255';
     ctx.fillStyle='rgba('+color+','+(.12+u**4*.72)+')';
