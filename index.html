@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04070e">
+<meta name="description" content="A 3D atlas of the Solar System, the Milky Way and galaxies beyond. Explore ten worlds, from sunlit cloud tops to Earth’s night lights.">
+<title>Heliova · A 3D space atlas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='11' fill='%23ffdda2'/%3E%3Cellipse cx='18' cy='18' rx='18' ry='6' transform='rotate(-34 18 18)' fill='none' stroke='%23ffdda2' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+ <symbol id="orbit" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" stroke-width="2"/><ellipse cx="20" cy="20" rx="21" ry="6" transform="rotate(-36 20 20)" stroke-width="1.7"/><circle cx="31.5" cy="6.1" r="2.7" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10C4 3 13 0 18 6a8.5 8.5 0 1 1-14 10M3 4v6h6"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+ <symbol id="about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3.4v-.1"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l14 8-14 8z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.8" d="M8 5v14m8 0v14"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol id="rotate" viewBox="0 0 24 24"><path d="M15 18c5-.8 7-3.4 7-6s-4.5-6-10-6S2 8.6 2 12s3.5 5.5 8.5 6L8 15m2.5 3L8 21"/></symbol>
+</svg>
+<main id="space">
+ <canvas id="sky" aria-hidden="true"></canvas><canvas id="orbits" aria-hidden="true"></canvas>
+ <canvas id="planet" aria-label="Interactive 3D view. Drag to rotate and scroll to zoom."></canvas>
+ <div id="labels"></div>
+ <div class="shade"></div>
+ <div id="loading" role="status">Loading the atlas…</div>
+</main>
+<header>
+ <button id="home" aria-label="Heliova home"><svg><use href="#orbit"/></svg>HELIOVA</button>
+ <nav id="views" aria-label="Scale">
+  <button data-mode="0" aria-pressed="true">Worlds</button><button data-mode="1">Solar System</button><button data-mode="2">Milky Way</button><button data-mode="3">Deep Space</button>
+ </nav>
+ <aside class="actions">
+  <button id="audio" title="Ambient audio" aria-label="Ambient audio" aria-pressed="false"><svg><use href="#sound"/></svg></button>
+  <button id="photo" title="Save image" aria-label="Save image"><svg><use href="#camera"/></svg></button>
+  <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen"><svg><use href="#expand"/></svg></button>
+  <button id="guide" title="Guide and credits" aria-label="Guide and credits"><svg><use href="#about"/></svg></button>
+ </aside>
+</header>
+<section class="readout" aria-live="polite">
+ <div id="eyebrow"></div><h1 id="title">Earth</h1>
+ <p id="story"></p>
+ <dl id="facts"></dl>
+ <button id="jump"><span></span><svg><use href="#arrow"/></svg></button>
+</section>
+<div class="zoom tools">
+ <button id="zoomIn" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+ <button id="recenter" title="Reset view" aria-label="Reset view"><svg><use href="#reset"/></svg></button>
+ <button id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+</div>
+<footer>
+ <div class="utility">
+  <div class="time tools">
+   <button id="motion" aria-label="Pause motion" title="Pause motion"><svg><use href="#pause"/></svg></button>
+   <button id="speed" title="Change speed">1×</button>
+  </div>
+  <div class="hint"><svg><use href="#rotate"/></svg> Drag to rotate <i></i> Scroll to zoom</div>
+  <button id="options" aria-pressed="true">Clouds</button>
+ </div>
+ <div class="rail" id="rail" role="group" aria-label="Explore a destination"></div>
+</footer>
+<dialog id="manual">
+ <button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button>
+ <div class="over">HELIOVA &nbsp; / &nbsp; FIELD GUIDE</div>
+ <h2>Explore at four scales</h2>
+ <p>Drag to turn the scene. Use the wheel, pinch or tap + and − to change the view. Zoom out past the limit to move to the next scale. Choose a world or a galaxy to visit it.</p>
+ <p>Use <kbd>←</kbd> <kbd>→</kbd> to browse, <kbd>1</kbd>–<kbd>4</kbd> to switch scales, <kbd>Space</kbd> to pause and <kbd>R</kbd> to reset. The camera saves the scene without controls.</p>
+ <h3>What’s simulated?</h3>
+ <p>Worlds use mapped surfaces with illustrative lighting and accelerated rotation. Earth’s cloud and night imagery are composites. Venus shows the ground beneath its clouds. The Moon’s placement beside Earth is illustrative.</p>
+ <p>Solar orbits use fixed J2000 elements and relative periods. Planet sizes and orbit spacing are exaggerated for visibility. One second at 1× advances two simulated days in the Solar System. This is not a live sky chart.</p>
+ <p>Our Milky Way and distant galaxies are 3D artist’s models. Arm patterns, positions, relative sizes and stars are illustrative. The atlas shows a selection of the universe.</p>
+ <h3>Data &amp; credits</h3>
+ <p>Maps by <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resized or compressed for this atlas. Orbital data and radii from <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">NASA JPL</a>.</p>
+ <p>By Naman Waliya · <a href="https://github.com/namanwaliya5-gif/heliova" target="_blank" rel="noopener">Source on GitHub</a></p>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="atlas.js"></script><script src="worlds.js"></script><script src="cosmos.js"></script><script src="fallback.js"></script><script src="app.js"></script>
+</body></html>
