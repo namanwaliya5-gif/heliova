@@ -6,6 +6,13 @@
 
 Start over Earth at dusk. Turn the globe until you can see the lights of the Indian subcontinent, then pull back to see the eight planetary orbits. Move out through the Orion Spur and explore a model of the Milky Way from above.
 
+## A one-minute tour
+
+1. Select **Ask**, enter `Earth and Mars`, then choose **Explore Mars**. Compare the radii and orbital periods. The guide matches names against the local catalogue and works without an API key.
+2. Switch to **Solar System** and tilt the orbits. Follow the asteroid belt between Mars and Jupiter.
+3. Search for `M31` to jump to Andromeda. Rotate its disk and use the camera to save a clean PNG.
+4. Select **?** for a five-question quiz with instant feedback and a final score.
+
 ## Try these views
 
 | View | What to look for |
