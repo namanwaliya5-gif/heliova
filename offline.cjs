@@ -1,0 +1,16 @@
+// Run with Node.js. Generates a standalone document that opens over file://.
+const fs=require('node:fs');
+const path=require('node:path');
+const base=__dirname;
+const read=name=>fs.readFileSync(path.join(base,name),'utf8');
+const maps={};
+for(const file of fs.readdirSync(path.join(base,'maps'))){
+ if(!/\.(jpg|png)$/.test(file)) continue;
+ const type=file.endsWith('png')?'png':'jpeg';
+ maps[file]='data:image/'+type+';base64,'+fs.readFileSync(path.join(base,'maps',file)).toString('base64');
+}
+let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style>')
+ .replace(/<script src="([a-z]+\.js)"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>')
+ .replace('</head>',()=>'<script>window.HELiOVA_MAPS='+JSON.stringify(maps)+'</script></head>');
+fs.writeFileSync(path.join(process.cwd(),'Heliova.html'),html);
+console.log('Created Heliova.html');
