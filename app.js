@@ -8,7 +8,7 @@
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let mode=0,target=3,galaxy=1,turn=0,tilt=.25,zoom=1,goal=1,time=0,days=0,speed=1,skyMode=-1;
- let play=!reduced,showClouds=true,showPaths=true,showNames=true,dirty=true,soft=false,renderer;
+ let play=!reduced,showClouds=true,showPaths=true,showNames=true,dirty=true,soft=false,renderer,quizMode=false;
  let width,height,dpr,portrait,cx,cy,radius,ease=1,prev=0,toastTimer,pending=0;
  const stars='stars_milky_way.jpg',keys=[...bodies.map(b=>b.map),...GPU.extras,stars];
  function note(t){$('toast').textContent=t;$('toast').className='visible';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',2300)}
@@ -124,8 +124,9 @@
  }
  let hits=[];
  const asteroids=(()=>{const rng=random(44);return Array.from({length:1050},()=>{
-   const a=rng()*tau,d=.487+rng()*.05;return [Math.cos(a)*d,Math.sin(a)*d,(rng()-.5)*.025];
- })})();
+   const a=rng()*tau,d=.487+rng()*.05,s=rng()*.8+.2;
+   return [Math.cos(a)*d,Math.sin(a)*d,(rng()-.5)*.025,a,d,s];
+ })}());
  function world(){
    const r=radius*(target===7?.52:target===0?.86:1);
    const light=target===3?[-.86,.34,.35]:[-.83,.34,.52];
@@ -151,7 +152,7 @@
        paper.closePath();paper.stroke();
      }
    }
-   paper.fillStyle='#ffe1bd45';for(const p of asteroids){const [x,y]=map(p);paper.fillRect(x,y,1.1,1.1)}
+   paper.fillStyle='#ffe1bd45';for(const p of asteroids){const [x,y,z,a,d,s]=p;const an=a+time*.01*s;const [mx,my]=map([Math.cos(an)*d,Math.sin(an)*d,z]);paper.fillRect(mx,my,1.1*s,1.1*s)}
    const size=[.071,.014,.020,.021,0,.017,.047,.038,.029,.028];
    const positions=[0,...planets].map((id,i)=>{
      const [x,y,z]=i?map(orbit(i-1,days)):[cx,cy,0];
@@ -303,4 +304,27 @@
 })().catch(error=>{
  console.error(error);
  document.getElementById('loading').textContent=location.protocol==='file:'?'Open the offline edition or serve the source over localhost.':'Could not load the atlas. Check your connection and refresh.';
+});
+
+// Added Quiz & Clock features
+setInterval(()=>{
+  const c = document.getElementById('clock');
+  if(c) c.textContent = new Date().toLocaleTimeString();
+}, 1000);
+
+document.getElementById('quiz')?.addEventListener('click', ()=>{
+  const questions = [
+    {q: "Which planet is closest to the Sun?", a: "Mercury"},
+    {q: "Which planet is known as the Red Planet?", a: "Mars"},
+    {q: "Which planet has the most prominent ring system?", a: "Saturn"},
+    {q: "What galaxy is Earth located in?", a: "Milky Way"}
+  ];
+  const item = questions[Math.floor(Math.random()*questions.length)];
+  const ans = prompt("Space Quiz!\n\n" + item.q);
+  if(ans === null) return;
+  if(ans.trim().toLowerCase() === item.a.toLowerCase()){
+    note("Correct! Great job!");
+  } else {
+    note("Not quite! The answer was " + item.a);
+  }
 });
