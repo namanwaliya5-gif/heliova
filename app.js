@@ -8,7 +8,7 @@
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let mode=0,target=3,galaxy=1,turn=0,tilt=.25,zoom=1,goal=1,time=0,days=0,speed=1,skyMode=-1;
- let play=!reduced,showClouds=true,showPaths=true,showNames=true,dirty=true,soft=false,renderer,quizMode=false;
+ let play=!reduced,showClouds=true,showPaths=true,showNames=true,dirty=true,soft=false,renderer;
  let width,height,dpr,portrait,cx,cy,radius,ease=1,prev=0,toastTimer,pending=0;
  const stars='stars_milky_way.jpg',keys=[...bodies.map(b=>b.map),...GPU.extras,stars];
  function note(t){$('toast').textContent=t;$('toast').className='visible';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',2300)}
@@ -55,7 +55,7 @@
    paper.setTransform(dpr,0,0,dpr,0,0);paintSky();dirty=true;
  }
  function layout(){
-   const available=portrait?Math.max(120,height-$('readout').offsetHeight-148-(height<741?94:108)):height;
+   const available=portrait?Math.max(120,height-document.querySelector('.readout').offsetHeight-148-(height<741?94:108)):height;
    const r=portrait?Math.min(available*.445,width*.374):Math.min(width*.216,height*.318);
    cx=width*(portrait?.5:mode===1?.606:.635);
    cy=portrait?(height<741?96:108)+available*.48:height*(height<550?.44:.46);
@@ -111,7 +111,7 @@
    reset();ease=reduced?1:0;
    if(skyMode!==mode)paintSky();
    pins.length=0;labels.replaceChildren();info();drawRail();
-   if(!reduced&&$('readout'))$('readout').animate([{opacity:0},{opacity:1}],{duration:380});
+   if(!reduced&&document.querySelector('.readout'))document.querySelector('.readout').animate([{opacity:0},{opacity:1}],{duration:380});
  }
  function marker(index,name,x,y,action,beacon=false){
    let el=pins[index];
@@ -126,7 +126,7 @@
  const asteroids=(()=>{const rng=random(44);return Array.from({length:1050},()=>{
    const a=rng()*tau,d=.487+rng()*.05,s=rng()*.8+.2;
    return [Math.cos(a)*d,Math.sin(a)*d,(rng()-.5)*.025,a,d,s];
- })}());
+ })})();
  function world(){
    const r=radius*(target===7?.52:target===0?.86:1);
    const light=target===3?[-.86,.34,.35]:[-.83,.34,.52];
@@ -286,7 +286,7 @@
    });
  };
  addEventListener('keydown',e=>{
-   if($('manual').open||e.ctrlKey||e.altKey||e.metaKey)return;
+   if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return;
    if(e.key===' '&&e.target.closest('button'))return;
    const k=e.key.toLowerCase();
    if(k===' ')$('motion').click();else if(k==='r')reset();
@@ -300,31 +300,105 @@
  });
  addEventListener('resize',resize);
  display.addEventListener('webglcontextlost',e=>{e.preventDefault();note('Graphics interrupted. Refresh to restart the atlas.')});
+ setupGuide(visit,()=>mode>=2?10+currentGalaxy():target);
  $('loading').hidden=true;motion();resize();visit(0,3);requestAnimationFrame(frame);
 })().catch(error=>{
  console.error(error);
  document.getElementById('loading').textContent=location.protocol==='file:'?'Open the offline edition or serve the source over localhost.':'Could not load the atlas. Check your connection and refresh.';
 });
 
-// Added Quiz & Clock features
-setInterval(()=>{
-  const c = document.getElementById('clock');
-  if(c) c.textContent = new Date().toLocaleTimeString();
-}, 1000);
-
-document.getElementById('quiz')?.addEventListener('click', ()=>{
-  const questions = [
-    {q: "Which planet is closest to the Sun?", a: "Mercury"},
-    {q: "Which planet is known as the Red Planet?", a: "Mars"},
-    {q: "Which planet has the most prominent ring system?", a: "Saturn"},
-    {q: "What galaxy is Earth located in?", a: "Milky Way"}
-  ];
-  const item = questions[Math.floor(Math.random()*questions.length)];
-  const ans = prompt("Space Quiz!\n\n" + item.q);
-  if(ans === null) return;
-  if(ans.trim().toLowerCase() === item.a.toLowerCase()){
-    note("Correct! Great job!");
-  } else {
-    note("Not quite! The answer was " + item.a);
-  }
-});
+function setupGuide(visit,current){
+ const dialog=document.createElement('dialog');
+ dialog.id='explorer';
+ dialog.setAttribute('aria-labelledby','panelTitle');
+ dialog.innerHTML=`<button id="dismiss" aria-label="Close panel">×</button>
+ <small>HELIOVA &nbsp; / &nbsp; FIELD GUIDE</small><h2 id="panelTitle"></h2>
+ <section id="answers" aria-live="polite"></section>
+ <form id="askForm"><input aria-label="Ask about a world or galaxy" maxlength="120" placeholder="Try “Mars” or “M31”" required><button>Ask</button></form>`;
+ document.body.append(dialog);
+ const $=id=>document.getElementById(id), out=$('answers'), form=$('askForm'), input=form.querySelector('input');
+ const ask=document.createElement('button');
+ ask.id='ask';ask.textContent='Ask';ask.title='Ask the atlas';
+ $('quiz').before(ask);
+ $('dismiss').onclick=()=>dialog.close();
+ function open(title,chat){
+   $('panelTitle').textContent=title;out.replaceChildren();form.hidden=!chat;
+   dialog.showModal();
+ }
+ function line(str,tag='p'){
+   const e=document.createElement(tag);e.textContent=str;out.append(e);return e;
+ }
+ function button(label,action){
+   const b=line(label,'button');b.onclick=action;return b;
+ }
+ const entries=Atlas.bodies.map(b=>({name:b.name,id:b.id,
+   text:b.story+' Radius: '+b.radius.toLocaleString('en-US')+' km.'+(b.period?' Orbit: '+b.period+' Earth days.':''),
+   go:()=>visit(0,b.id)})).concat(Cosmos.catalogue.map(([name,alias,story,distance,type],i)=>({
+    name,alias:i?alias.replace('Messier ','M'):'our galaxy',
+    text:story+' '+type+(i?' · '+distance:' · Local Group')+'.',go:()=>visit(i?3:2,i)
+   })));
+ function respond(q){
+   const words=' '+q.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+   const found=entries.filter(e=>[e.name,e.alias].some(n=>n&&words.includes(' '+n.toLowerCase()+' ')));
+   if(/\b(biggest|largest|sabse bada) planet\b/.test(words))found.push(entries[6]);
+   if(/\bred planet\b/.test(words))found.push(entries[5]);
+   if(/\b(closest|nearest) (planet )?to (the )?sun\b/.test(words))found.splice(0,found.length,entries[1]);
+   if(/\b(this|here|current)\b/.test(words)&&!found.length)found.push(entries[current()]);
+   if(!found.length){
+     line('Choose a destination or ask by name. This guide uses local atlas facts.');
+     entries.forEach(e=>button(e.name,()=>respond(e.name)));return;
+   }
+   for(const e of new Set(found)){
+     line(e.name,'h3');line(e.text);
+     button('Explore '+e.name+' →',()=>{dialog.close();e.go()});
+   }
+   out.scrollTop=out.scrollHeight;
+ }
+ ask.onclick=()=>{
+   open('Ask the atlas',true);input.value='';
+   line('Local guide · Search by name or compare two worlds for their size and orbit.');
+   ['Earth and Mars','Saturn','M31','All destinations'].forEach(q=>button(q,()=>respond(q)));
+ };
+ form.onsubmit=e=>{
+   e.preventDefault();const q=input.value.trim();if(!q)return;
+   line(q,'strong');input.value='';respond(q);
+ };
+ const deck=[
+   ['Which planet is closest to the Sun?','Mercury','Venus','Mars'],
+   ['Which galaxy contains the Sun?','Milky Way','Andromeda','Triangulum'],
+   ['Which planet has the largest radius?','Jupiter','Saturn','Earth'],
+   ['Which galaxy is M31?','Andromeda','Whirlpool','Milky Way'],
+   ['Which world is Earth’s natural satellite?','Moon','Mercury','Venus'],
+   ['Which planet has a year of about 165 Earth years?','Neptune','Uranus','Saturn'],
+   ['Which planet is known as the Red Planet?','Mars','Jupiter','Venus']
+ ];
+ function shuffle(a){
+   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+   return a;
+ }
+ $('quiz').onclick=()=>{
+   open('Space quiz',false);
+   let score=0,index=0;
+   const round=shuffle(deck.slice()).slice(0,5);
+   function next(){
+     out.replaceChildren();
+     if(index===round.length){
+       line('Score: '+score+' / 5','h3');button('Play again',()=>{dialog.close();$('quiz').click()}).focus();return;
+     }
+     const [q,...choices]=round[index++];
+     const answer=choices[0];
+     line('Question '+index+' / 5 · Score '+score);line(q,'h3');
+     shuffle(choices).forEach(choice=>button(choice,()=>{
+       out.querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.textContent===answer)b.className='right'});
+       const ok=choice===answer;if(ok)score++;
+       line(ok?'Correct!':'Answer: '+answer);
+       line(entries.find(e=>e.name===answer).text);
+       button(index===5?'See score':'Next question →',next).focus();
+     }));
+     out.querySelector('button').focus();
+   }
+   next();
+ };
+ const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
+ tick();setInterval(tick,1000);
+}
