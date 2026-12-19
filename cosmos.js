@@ -63,12 +63,14 @@ const Cosmos=(()=>{
   const pixels=out.data;
   for(let i=0,j=0;i<buf.length;i+=3,j+=4){
    pixels[j]=buf[i]*276/(220+buf[i]);pixels[j+1]=buf[i+1]*276/(220+buf[i+1]);
-   pixels[j+2]=buf[i+2]*276/(220+buf[i+2]);pixels[j+3]=255;
+   pixels[j+2]=buf[i+2]*276/(220+buf[i+2]);const alpha=Math.max(pixels[j],pixels[j+1],pixels[j+2]);
+   pixels[j+3]=alpha;
+   if(alpha){const inv=255/alpha;pixels[j]*=inv;pixels[j+1]*=inv;pixels[j+2]*=inv;}
   }
   a.context.putImageData(out,0,0);
   ctx.save();ctx.globalCompositeOperation='lighter';
   const span=r*2.4;
-  for(const [blur,opacity] of [[span*.027,.65],[span*.004,.76],[0,.88]]){
+  for(const [blur,opacity] of [[span*.022,.51],[span*.004,.65],[0,.88]]){
     ctx.filter=blur?'blur('+Math.round(blur)+'px)':'none';
     ctx.globalAlpha=opacity;ctx.drawImage(a.tile,x-span/2,y-span/2,span,span);
   }
@@ -88,8 +90,8 @@ const Cosmos=(()=>{
    ctx.save();ctx.globalCompositeOperation='lighter';
    if(!galactic){
     ctx.save();ctx.translate(w*.62,h*.43);ctx.rotate(-.44);
-    const span=Math.hypot(w,h)*1.45;
-    ctx.globalAlpha=.64;ctx.drawImage(image,-span*.5,-span*.25,span,span*.5);ctx.restore();
+    const span=Math.hypot(w,h)*1.7;
+    ctx.globalAlpha=.81;ctx.drawImage(image,-span*.5,-span*.25,span,span*.5);ctx.restore();
     glow(ctx,w*.64,h*.4,w*.48,'21,42,84',.59);
    }
    for(let i=0;i<Math.floor(w*h/335);i++){

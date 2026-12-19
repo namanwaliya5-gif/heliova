@@ -16,7 +16,7 @@
  function load(k){
   return new Promise((resolve,reject)=>{
     const a=images[k]=new Image();a.onload=resolve;a.onerror=()=>reject(Error('Cannot load '+k));
-    a.src=window.HELiOVA_MAPS?.[k]||'maps/'+k;
+    a.src=window.HELIOVA_MAPS?.[k]||'maps/'+k;
   });
  }
  await Promise.all(keys.map(load));
@@ -128,7 +128,7 @@
  })})();
  function world(){
    const r=radius*(target===7?.52:target===0?.86:1);
-   const light=target===3?[-.9,.33,.26]:[-.83,.34,.52];
+   const light=target===3?[-.86,.34,.35]:[-.83,.34,.52];
    globe(target,cx*dpr,cy*dpr,r*dpr,turn,tilt,light,!showClouds);
    if(target===3){
      const mx=cx+r*1.09,my=cy-r*.81,mr=r*.108;

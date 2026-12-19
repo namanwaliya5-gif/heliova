@@ -31,30 +31,42 @@ function softwareWorlds(canvas,images,bodies){
    const sc=Math.sin(roll),cc=Math.cos(roll),pi=Math.PI;
    if(id===7)bands(x,y,r,pitch,roll,false);
    if(id===0||id===3)Cosmos.glow(ctx,x,y,r*(id===0?2.8:1.3),id===0?'255,148,45':'47,151,255',id===0?.94:.62);
-   if(tile.width!==n)tile.width=tile.height=n;
+   if(tile.width!==n||tile.height!==n)tile.width=tile.height=n;
    const pixels=tileCtx.createImageData(n,n),data=pixels.data;
    for(let j=0;j<n;j++){
     const Y=1-(j+.5)*2/n,half=Math.sqrt(1-Y*Y)*n/2;
     for(let i=Math.floor(n/2-half);i<n/2+half;i++){
-      const X=(i+.5)*2/n,z2=1-X*X-Y*Y;if(z2<=0)continue;
+      const X=(i+.5)*2/n-1,z2=1-X*X-Y*Y;if(z2<=0)continue;
       const z=Math.sqrt(z2),xx=cc*X+sc*Y,yy=cc*Y-sc*X;
-      const u=(2.5+(Math.atan2(xx,cx*z-sx*yy)+yaw)/(2*pi))%1;
+      const lon=.5+(Math.atan2(xx,cx*z-sx*yy)+yaw)/(2*pi),u=lon-Math.floor(lon);
       const v=.5-Math.asin(Math.min(1,Math.max(-1,cx*yy+sx*z)))/pi;
       const row=Math.min(h-1,Math.floor(h*v))*w;
       const l=(row+Math.floor(u*w))*4,o=(j*n+i)*4;
       const b=(X*L[0]+Y*L[1]+z*L[2])/lens;
       const sun=Math.pow(Math.max(b,0),.62),f=.035+1.12*sun;
       if(id===3){
-        const a=clear?0:clouds[(row+Math.floor(((u+drift+1)%1)*w))*4]/255;
-        const edge=Math.pow(1-z,3)*(.1+sun),night=Math.min(1,Math.max(0,-b*6));
-        for(let ch=0;ch<3;ch++)data[o+ch]=((1-a)*tex[l+ch]+a*245)*f+
-         city[l+ch]*night*(1-a*.7)+edge*(65+ch*91)+ch*(2+sun*5);
+        const a=clear?0:Math.min(1,1.12*clouds[(row+Math.floor(((u+drift+1)%1)*w))*4]/255);
+        const edge=(1-z)**3*(.12+sun*1.25),night=Math.min(1,Math.max(0,(.075-b)*5));
+        for(let ch=0;ch<3;ch++)data[o+ch]=((1-a)*tex[l+ch]+a*245)*(f+.11*(1-night))+
+         city[l+ch]*night*(1-a*.7)*(1.4-ch*.24)+edge*(65+ch*91)+ch*(3+sun*8);
       }else if(id===0){data[o]=255;data[o+1]=88+tex[l+1]*.84;data[o+2]=19+tex[l+2]*.71}
       else {data[o]=tex[l]*f;data[o+1]=tex[l+1]*f;data[o+2]=tex[l+2]*f}
       data[o+3]=255;
     }
    }
    tileCtx.putImageData(pixels,0,0);ctx.drawImage(tile,x-r,y-r,2*r,2*r);
+   if(id===3){
+     const rim=ctx.createRadialGradient(x,y,r*.94,x,y,r*1.08);
+     rim.addColorStop(0,'rgba(52,137,244,0)');
+     rim.addColorStop(.405,'rgba(74,165,255,.13)');
+     rim.addColorStop(.43,'rgba(102,196,255,.71)');
+     rim.addColorStop(.50,'rgba(45,134,255,.23)');
+     rim.addColorStop(1,'rgba(20,101,250,0)');
+     ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rim;
+     ctx.beginPath();ctx.arc(x,y,r*1.09,0,Math.PI*2);ctx.fill();ctx.restore();
+   }
    if(id===7)bands(x,y,r,pitch,roll,true);
  }};
 }
+
+if(typeof module!=='undefined')module.exports=softwareWorlds;

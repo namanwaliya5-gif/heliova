@@ -35,3 +35,21 @@ test('stellar disks are deterministic and have depth',()=>{
    assert.ok(a.some((n,j)=>j%7===2&&n>.01));
  }
 });
+
+test('Canvas renderer fills both halves of the globe and has a circular silhouette',()=>{
+ const render=require('../fallback.js');
+ let tile;
+ const g={drawImage(){},clearRect(){},getImageData(){return {data:new Uint8ClampedArray(16*8*4).fill(128)}},
+   createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(im){tile=im.data}};
+ const stub=()=>({getContext:()=>g});
+ const old=global.document;
+ try{
+   global.document={createElement:stub};
+   const imgs={'saturn_ring_alpha.png':{width:16},'moon.jpg':{width:16}};
+   render(stub(),imgs,A.bodies).draw(4,50,50,50,0,.1,.1,0,[.5,0,.8]);
+   const alpha=(x,y)=>tile[(y*100+x)*4+3];
+   for(const x of [5,50,95])assert.equal(alpha(x,50),255);
+   assert.equal(alpha(5,5),0);
+   assert.equal(alpha(95,95),0);
+ }finally{global.document=old}
+});
