@@ -359,7 +359,10 @@
  };
  $('photo').onclick=()=>{
    const c=document.createElement('canvas');c.width=sky.width;c.height=sky.height;
-   const g=c.getContext('2d');for(const source of [sky,layer,display])g.drawImage(source,0,0);
+   const g=c.getContext('2d');
+   g.drawImage(sky,0,0);
+   g.globalCompositeOperation='screen';g.drawImage(layer,0,0);
+   g.globalCompositeOperation='source-over';g.drawImage(display,0,0);
    c.toBlob(blob=>{
      if(!blob)return note('Unable to capture this view.');
      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Heliova-'+$('title').textContent+'.png';
