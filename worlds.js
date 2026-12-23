@@ -43,10 +43,10 @@ void main(){
   float halo=(.055*exp(-edge*11.)+.3*exp(-edge*55.)+.61*exp(-edge*175.))*(.09+litEdge);
   if(!isEarth)halo*=body==4||body==1?.02:.26;
   if(body==0){
-    air=vec3(1.,.53,.14);
+    air=vec3(1.,.68,.32);
     float a=atan(p.y,p.x);
     float rays=.64+.16*sin(17.*a+1.6*sin(5.*a))+.13*sin(41.*a+drift*14.)+.07*sin(129.*a);
-    halo=exp(-edge*11.)*.63+exp(-edge*2.8)*.46*rays+.25*exp(-edge*66.);
+    halo=exp(-edge*10.)*.53+exp(-edge*2.7)*.39*rays+.36*exp(-edge*65.);
   }
   vec4 result=vec4(air,clamp(halo,0.,1.));
   vec3 axis=vec3(0.,cos(pitch),sin(pitch));
@@ -54,11 +54,15 @@ void main(){
     vec2 uv=uvFor(n);
     vec3 tex=texture(surfaceMap,uv).rgb;
     float diff=pow(max(lit,0.),.62);
-    vec3 col=tex*(.024+1.18*diff);
+    vec3 col=tex*(.032+1.18*diff);
+    // Subtle backlit limbs preserve crescents without lighting the far side.
+    float rim=pow(1.-z,4.)*smoothstep(-.35,.45,lit);
+    if(body>1 && body!=4 && !isEarth)col+=tex*rim*.15;
     if(body==0){
       float f=texture(surfaceMap,uv*vec2(3.,2.)+drift).r;
-      col=vec3(1.,.27,.034)*(.48+tex.r*.68)+tex*vec3(.46,.83,.67)+f*.095;
-      col*=.83+.23*sqrt(z);
+      float detail=dot(tex,vec3(.23,.63,.14));
+      col=mix(vec3(1.,.46,.115),vec3(1.26,1.09,.83),detail)+.12*f;
+      col*=.68+.43*sqrt(z);
     }else if(isEarth){
       vec2 cuv=uv+vec2(drift,0.);
       float cloud=clearSky?0.:smoothstep(.035,.94,texture(clouds,cuv).r);
@@ -69,7 +73,8 @@ void main(){
       float landLight=pow(max(0.,lit+.048+dot(bump,vec2(-.58,.36))),.64);
       vec3 day=tex*vec3(1.08,1.1,1.14)*(.14+landLight*1.06);
       day+=vec3(.006,.041,.105)*water*diff;
-      float spec=max(0.,dot(n,normalize(sun+vec3(0,0,1))));
+      vec3 halfway=sun+vec3(0,0,1);
+      float spec=max(0.,dot(n,halfway)/max(length(halfway),.001));
       day+=vec3(1.,.9,.72)*water*(.35*pow(spec,91.)+.105*pow(spec,13.));
       day*=1.-.32*shadow;
       vec3 city=texture(lights,uv).rgb;
@@ -83,7 +88,8 @@ void main(){
       col+=vec3(.008,.029,.055)*daylight;
     }else{
       if(body==7){
-        float h=-dot(n,axis)/max(dot(sun,axis),.001);
+        float incidence=dot(sun,axis);
+        float h=abs(incidence)>.0001?-dot(n,axis)/incidence:-1.;
         if(h>0.)col*=1.-.67*ringSample(length(n+h*sun)).a;
       }
       col+=air*pow(1.-z,3.)*litEdge*(body==1||body==4?.035:.15);

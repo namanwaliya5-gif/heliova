@@ -130,3 +130,43 @@ dialog p{font-size:14px;color:#bec7d4;line-height:1.65}
 @media(max-width:610px) and (orientation:landscape){#fullscreen,#audio{display:none}}
 
 @media(max-width:380px) and (orientation:portrait){#views button{font-size:10px;padding:6px 5px}.actions button{width:31px}}
+
+/* Keep the scene clear when the visitor hides the instruments. */
+.switches{display:flex;align-items:center;gap:16px}
+#angle{font-size:12px;line-height:1.25;padding:7px 14px;border:1px solid var(--line);border-radius:24px;background:#080e19bd}
+#angle[aria-pressed=true]{border-color:#f4ce9588}
+body.clean :is(header,footer,.readout,.shade,#labels,.zoom button:not(#clean)){display:none}
+body.clean .zoom{top:auto;bottom:16px;right:16px;transform:none;opacity:.45}
+body.clean .zoom:hover{opacity:1}
+.rail.stellar{max-width:1180px}
+.rail.stellar button{flex-direction:column;gap:0;height:72px;min-width:96px;font-size:12px;padding:0 8px;white-space:nowrap}
+.rail.stellar canvas{width:46px;height:46px}
+h1.compact{font-size:clamp(34px,4.4vw,84px);overflow-wrap:anywhere}
+#clock{padding-right:9px}
+@media(max-width:1130px){#views{left:47%}#views button{font-size:12px;padding:7px 9px}}
+@media(max-width:950px){#views{left:41%}#views button{font-size:11px;padding:6px 8px}}
+@media(min-width:761px) and (max-width:950px) and (orientation:portrait){
+  #views{left:50%}.actions button{width:29px}
+}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #views{left:50%;width:calc(100% - 18px);gap:0}
+ #views button{font-size:clamp(10px,2.78vw,13px);padding:8px 3px}
+ h1.long{font-size:clamp(29px,8.5vw,49px);max-width:64%}
+ h1.compact{font-size:clamp(22px,6vw,38px);max-width:58%}
+ #jump{max-width:36%;line-height:1.28;text-align:right;font-size:11px}
+ .zoom{top:33%}.zoom button{height:33px}
+ .rail.stellar button{font-size:11px;height:65px;min-width:84px}
+ .rail.stellar canvas{width:40px;height:40px}
+ .switches{gap:12px}#angle{padding:7px 10px}
+}
+@media(max-width:760px) and (orientation:landscape),(max-height:540px){
+ #views{left:40%}#views button{font-size:10px;padding:5px}
+ .rail.stellar button{height:49px;min-width:80px;font-size:10px}
+ .rail.stellar canvas{width:30px;height:30px}
+ #angle{padding:4px 10px}
+ h1.compact{font-size:26px}
+}
+@media(max-width:590px) and (orientation:landscape){
+ #views{left:42%;padding:2px}#views button{padding:4px 3px;font-size:9px}
+ #photo{display:none}
+}

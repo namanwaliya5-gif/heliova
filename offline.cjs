@@ -9,7 +9,7 @@ for(const file of fs.readdirSync(path.join(base,'maps'))){
  const type=file.endsWith('png')?'png':'jpeg';
  maps[file]='data:image/'+type+';base64,'+fs.readFileSync(path.join(base,'maps',file)).toString('base64');
 }
-let html=read('index.html').replace('<link rel="stylesheet" href="style.css?v=2">',()=>'<style>'+read('style.css')+'</style>')
+let html=read('index.html').replace(/<link rel="stylesheet" href="style\.css\?v=\d+">/,()=>'<style>'+read('style.css')+'</style>')
  .replace(/<script src="([a-z]+\.js)\?v=\d+"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>')
  .replace('</head>',()=>'<script>window.HELIOVA_MAPS='+JSON.stringify(maps)+'</script></head>');
 fs.writeFileSync(path.join(process.cwd(),'Heliova.html'),html);

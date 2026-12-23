@@ -7,7 +7,7 @@
 <meta name="description" content="A 3D atlas of the Solar System, the Milky Way and galaxies beyond. Explore ten worlds, from sunlit cloud tops to Earth’s night lights.">
 <title>Heliova · A 3D space atlas</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='11' fill='%23ffdda2'/%3E%3Cellipse cx='18' cy='18' rx='18' ry='6' transform='rotate(-34 18 18)' fill='none' stroke='%23ffdda2' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -35,7 +35,7 @@
 <header>
  <button id="home" aria-label="Heliova home"><svg><use href="#orbit"/></svg>HELIOVA</button>
  <nav id="views" aria-label="Scale">
-  <button data-mode="0" aria-pressed="true">Worlds</button><button data-mode="1">Solar System</button><button data-mode="2">Milky Way</button><button data-mode="3">Deep Space</button>
+  <button data-mode="0" aria-pressed="true">Worlds</button><button data-mode="1">Solar System</button><button data-mode="4">Stars</button><button data-mode="2">Milky Way</button><button data-mode="3">Deep Space</button>
  </nav>
  <aside class="actions">
   <button id="audio" title="Ambient audio" aria-label="Ambient audio" aria-pressed="false"><svg><use href="#sound"/></svg></button>
@@ -54,6 +54,7 @@
 <div class="zoom tools">
  <button id="zoomIn" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
  <button id="recenter" title="Reset view" aria-label="Reset view"><svg><use href="#reset"/></svg></button>
+ <button id="clean" title="Hide controls (H)" aria-label="Hide controls (H)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -1 22 12Q12 25 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
  <button id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
 </div>
 <footer>
@@ -64,24 +65,27 @@
    <span id="clock" style="font-size:11px; margin-left:6px; opacity:.8;"></span>
   </div>
   <div class="hint"><svg><use href="#rotate"/></svg> Drag to rotate <i></i> Scroll to zoom</div>
-  <button id="options" aria-pressed="true">Clouds</button>
+  <div class="switches"><button id="angle" aria-pressed="false" hidden>Edge-on</button>
+  <button id="options" aria-pressed="true">Clouds</button></div>
  </div>
  <div class="rail" id="rail" role="group" aria-label="Explore a destination"></div>
 </footer>
 <dialog id="manual">
  <button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button>
  <div class="over">HELIOVA &nbsp; / &nbsp; FIELD GUIDE</div>
- <h2>Explore at four scales</h2>
- <p>Drag to turn the scene. Use the wheel, pinch or tap + and − to change the view. Zoom out past the limit to move to the next scale. Choose a world or a galaxy to visit it.</p>
- <p>Use <kbd>←</kbd> <kbd>→</kbd> to browse, <kbd>1</kbd>–<kbd>4</kbd> to switch scales, <kbd>Space</kbd> to pause and <kbd>R</kbd> to reset. The camera saves the scene without controls.</p>
+ <h2>Explore at five scales</h2>
+ <p>Drag to turn the scene. Use the wheel, pinch or tap + and − to change the view. Zoom out past the limit to move to the next scale. Choose a world, star or galaxy to visit it. In Stars, tap any point or search for its full name under Ask. Copy the address to share a destination.</p>
+ <p>Use <kbd>←</kbd> <kbd>→</kbd> to browse, <kbd>1</kbd>–<kbd>4</kbd> for the original four views, <kbd>5</kbd> for Stars, <kbd>H</kbd> to hide the controls, <kbd>Space</kbd> to pause and <kbd>R</kbd> to reset. The camera saves the scene without controls.</p>
  <h3>What’s simulated?</h3>
  <p>Worlds use mapped surfaces with illustrative lighting and accelerated rotation. Earth’s cloud and night imagery are composites. Venus shows the ground beneath its clouds. The Moon’s placement beside Earth is illustrative.</p>
- <p>Solar orbits use fixed J2000 elements and relative periods. Planet sizes and orbit spacing are exaggerated for visibility. One second at 1× advances two simulated days in the Solar System. This is not a live sky chart.</p>
+ <p>Solar orbits use fixed J2000 elements and relative periods. The starting view is 6,408 days past J2000. Planet sizes and orbit spacing are exaggerated for visibility. One second at 1× advances two simulated days in the Solar System. This is not a live sky chart.</p>
+ <p>Stars shows 3,934 HYG entries including the Sun, within 30 parsecs. Positions are fixed catalogue values. Star sizes and contrast are exaggerated to make faint neighbours visible. The distant sky is decorative.</p>
  <p>Our Milky Way and distant galaxies are 3D artist’s models. Arm patterns, positions, relative sizes and stars are illustrative. The atlas shows a selection of the universe.</p>
  <h3>Data &amp; credits</h3>
- <p>Maps by <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resized or compressed for this atlas. Orbital data and radii from <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">NASA JPL</a>.</p>
+ <p>Star coordinates by David Nash / Astronexus, <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG v4.1</a>. Adapted from <a href="https://github.com/thyytran/Star-Field-Explorer" target="_blank" rel="noopener">thyytran’s nearby subset</a>. Data and adaptation under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+ <p>Solar System maps and panorama by <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resized or compressed for this atlas. Orbital data and radii from <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">NASA JPL</a>.</p>
  <p>By Naman Waliya · <a href="https://github.com/namanwaliya5-gif/heliova" target="_blank" rel="noopener">Source on GitHub</a></p>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="atlas.js?v=3"></script><script src="worlds.js?v=3"></script><script src="cosmos.js?v=3"></script><script src="fallback.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="atlas.js?v=4"></script><script src="worlds.js?v=4"></script><script src="cosmos.js?v=4"></script><script src="fallback.js?v=4"></script><script src="solar.js?v=4"></script><script src="neighbors.js?v=4"></script><script src="stars.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>
