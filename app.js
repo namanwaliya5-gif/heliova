@@ -6,12 +6,16 @@
  const sky=$('sky'),space=$('space'),canvas=$('planet'),layer=$('orbits'),paper=layer.getContext('2d');
  const rail=$('rail'),labels=$('labels'),images={},thumbs=[],pins=[];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const stellarRows=Stellar.rows;
+ const mobile=matchMedia("(pointer:coarse)").matches;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let mode=0,target=3,galaxy=1,turn=0,tilt=.25,zoom=1,goal=1,time=0,days=6408,speed=1,skyMode=-1;
  let play=!reduced,showClouds=true,showPaths=true,showNames=true,dirty=true,soft=false,renderer;
  let width,height,dpr,portrait,cx,cy,radius,ease=1,prev=0,toastTimer,pending=0;
  const focus=[0,0,0],sequence=[0,1,4,2,3];
- let star=0,flying=false,clean=false;
+ const gaiaFeatured=Stellar.rows.slice(Stellar.hygCount).map((_,i)=>i+Stellar.hygCount).sort((a,b)=>Stellar.distance(a)-Stellar.distance(b)).slice(0,5);
+ let star=0,flying=false,clean=false,gaia=false,physical=false;
+ let velocityX=0,velocityY=0,lastMove=0,quality=mobile?.70:1;
  const stars='stars_milky_way.jpg',keys=[...bodies.map(b=>b.map),...GPU.extras,stars];
  function note(t){$('toast').textContent=t;$('toast').className='visible';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',2300)}
  function press(el,v){el.setAttribute('aria-pressed',String(v))}
@@ -67,7 +71,8 @@
  function resize(){
    width=space.clientWidth;height=space.clientHeight;
    portrait=matchMedia('(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5)').matches;
-   dpr=Math.min(devicePixelRatio||1,soft?1.3:2,Math.sqrt(3600000/(width*height)));
+   if(!width||!height)return;
+   dpr=Math.min(devicePixelRatio||1,soft?1.15:mobile?1.5:2,Math.sqrt((mobile?1800000:3600000)/(width*height)));
    for(const c of [sky,layer,display]){c.width=Math.round(width*dpr);c.height=Math.round(height*dpr)}
    paper.setTransform(dpr,0,0,dpr,0,0);paintSky();dirty=true;
  }
@@ -91,12 +96,12 @@
      jump='View orbits';
    }else if(mode===1){
      title='Solar System';eyebrow='Orbit model';story='Follow all eight planets around the Sun. Select a planet to examine its surface or drag to change your viewing angle.';
-     stats=[['Time scale','2 days / sec at 1×'],['Orbit spacing','Compressed'],['Planet sizes','Enlarged']];jump='Visit nearby stars';
+     stats=[['Time scale','2 days / sec at 1×'],['Orbit spacing',physical?'Proportional AU':'Compressed'],['Planet sizes','Enlarged']];jump='Visit nearby stars';
    }else if(mode===4){
-     const source=Neighbors[star];
-     title=source[0];eyebrow='Nearby stars · HYG';
+     const source=stellarRows[star];
+     title=source[0];eyebrow=gaia?'Nearby stars · Gaia DR3':'Nearby stars · HYG';
      story=star?'Fly to a star by tapping its light. Drag to orbit your selection and watch closer stars move across the background.':'Our Sun sits at the centre of this local map. Choose a nearby star to move the camera there, then drag to orbit it.';
-     stats=[['From the Sun',Stellar.distance(star).toFixed(2)+' ly'],['Spectrum',source[6]||'Unknown'],['Catalogue',Neighbors.length.toLocaleString('en-US')+' stars']];
+     stats=[['From the Sun',Stellar.distance(star).toFixed(2)+' ly'],[gaia?'Source':'Spectrum',gaia?(star?'Gaia DR3':'Sun'):source[6]||'Unknown'],['Catalogue',(gaia?stellarRows.length-Stellar.hygCount:Stellar.hygCount).toLocaleString('en-US')+' stars']];
      jump='Find our galaxy';
    }else{
      title=g[0];eyebrow=g[1];story=g[2];jump=mode===2?'Visit Andromeda':'Back to Earth';
@@ -112,6 +117,10 @@
    $('options').hidden=mode===0&&target!==3;
    $('options').textContent=['Clouds','Orbit lines','Labels','Labels','Labels'][mode];
    press($('options'),[showClouds,showPaths,showNames,showNames,showNames][mode]);
+   $('scale').hidden=mode!==1&&mode!==4;
+   $('scale').textContent=mode===1?(physical?'AU spacing':'Compact'):(gaia?'Gaia DR3':'HYG');
+   press($('scale'),mode===1?physical:gaia);
+   $('scale').title=mode===1?'Toggle proportional AU spacing':'Switch between Gaia DR3 and HYG catalogues';
    $('angle').hidden=mode===0||mode===4;
    $('angle').textContent=mode===1?'Overhead':'Edge-on';
    press($('angle'),mode===1?tilt===Math.PI/2:tilt===0);
@@ -123,13 +132,13 @@
    rail.classList.toggle('stellar',mode===4);
    if(mode===4){
      const onList=Stellar.featured.includes(star);
-     const ids=onList?Stellar.featured:[star,...Stellar.featured];
+     const ids=gaia?[...new Set([star,0,...gaiaFeatured])]:onList?Stellar.featured:[star,...Stellar.featured];
      ids.forEach(i=>{
-       const bt=document.createElement('button'),name=Neighbors[i][0];
+       const bt=document.createElement('button'),name=stellarRows[i][0];
        const icon=document.createElement('canvas');icon.width=icon.height=80;
        icon.getContext('2d').drawImage(Stellar.glyph(Stellar.tone[i]),0,0,80,80);
        bt.append(icon,document.createTextNode(name));bt.setAttribute('aria-label',name);
-       press(bt,star===i);bt.onclick=()=>visit(4,i);rail.append(bt);
+       press(bt,star===i);bt.onclick=()=>visit(4,i,gaia);rail.append(bt);
        if(star===i)requestAnimationFrame(()=>{if(bt.isConnected)rail.scrollLeft=bt.offsetLeft-(rail.clientWidth-bt.offsetWidth)/2});
      });
      return;
@@ -146,13 +155,16 @@
  }
  const currentGalaxy=()=>mode===2?0:galaxy;
  function reset(){
-   zoom=goal=1;turn=mode===0?longitude[target]:mode===1?5.6:mode===4?-.41:0;
+   velocityX=velocityY=0;zoom=goal=1;turn=mode===0?longitude[target]:mode===1?5.6:mode===4?-.41:0;
    tilt=mode===4?.42:mode>=2?catalogue[currentGalaxy()][7]:mode===1?.59:target===7?.38:.25;
    press($('angle'),false);
    dirty=true;
  }
- function visit(view,i){
-   const transfer=view===4&&mode===4;
+ function visit(view,i,catalog){
+   const nextGaia=view===4&&(catalog??(i===undefined?gaia:i>=Stellar.hygCount));
+   const transfer=view===4&&mode===4&&gaia===nextGaia;
+   if(view===4)gaia=nextGaia;
+   velocityX=velocityY=0;
    mode=view;
    if(mode===4){
      star=i??0;
@@ -163,7 +175,7 @@
    if(view===3)galaxy=i||1;
    if(transfer){goal=star?2.3:1;dirty=true}else reset();
    ease=reduced||transfer?1:0;
-   const key=mode===0?bodies[target].name.toLowerCase():mode===1?'solar-system':mode===4?'stars'+(star?'-'+star:''):mode===2?'milky-way':catalogue[galaxy][0].toLowerCase();
+   const key=mode===0?bodies[target].name.toLowerCase():mode===1?'solar-system':mode===4?(gaia?'gaia'+(star?'-'+stellarRows[star][7]:''):'stars'+(star?'-'+star:'')):mode===2?'milky-way':catalogue[galaxy][0].toLowerCase();
    if(location.hash!=='#'+key&&location.protocol!=='file:'){
      try{history.replaceState(null,'','#'+key)}catch{/* A sandboxed embed can disable navigation. */}
    }
@@ -194,7 +206,7 @@
  }
  function system(){
    const r=radius*(portrait?1.09:1.36);
-   const positions=Solar.scene(paper,cx,cy,r,turn,tilt,days,showPaths&&!clean);
+   const positions=Solar.scene(paper,cx,cy,r,turn,tilt,days,showPaths&&!clean,physical);
    const boxes=[];
    for(const {x,y,id,ri} of positions){
      const w=bodies[id].name.length*(portrait?5.5:6.7)+16;
@@ -203,7 +215,7 @@
        ||positions.some(p=>p.id!==id&&Math.abs(x-p.x)<w/2+p.ri&&Math.abs(h+8-p.y)<p.ri+10);
      if(blocked(py))py=y-ri-23;
      for(let k=0;k<5&&blocked(py);k++)py+=py<y?-19:19;
-     boxes.push([x,py,w]);marker(id,bodies[id].name,x,py,()=>visit(0,id));
+     boxes.push([x,py,w]);if(!clean)marker(id,bodies[id].name,x,py,()=>visit(0,id));
    }
    positions.sort((a,b)=>a.z-b.z).forEach(({id,x,y,ri,light})=>{
      const spin=[.011,.015,-.006,.065,0,.061,.15,.135,-.082,.088][id];
@@ -216,24 +228,24 @@
    for(let j=0;j<3;j++)focus[j]+=(target[j]-focus[j])*blend;
    flying=target.some((v,j)=>Math.abs(v-focus[j])>.0001);
    const bottom=portrait?document.querySelector('.readout').offsetTop-24:height-165;
-   const view=Stellar.draw(paper,cx,cy,radius,focus,star,turn,tilt,zoom);
+   const view=Stellar.draw(paper,cx,cy,radius,focus,star,turn,tilt,zoom,gaia,quality);
    hits=view.hits;
-   if(!showNames)return;
+   if(!showNames||clean)return;
    for(const el of pins)if(el)el.hidden=true;
    const boxes=[];
    for(const {i,px,py,selected} of view.labels.sort((a,b)=>Number(b.selected)-Number(a.selected))){
-     const label=Neighbors[i][0],w=label.length*6.5+22;
+     const label=stellarRows[i][0],w=label.length*6.5+22;
      const y=py+(selected?23:9);
      if(px<w/2||px>width-w/2||(!portrait&&px<width*.325)||y<(portrait?99:65)||y>bottom)continue;
      if(boxes.some(([x1,y1,w1])=>Math.abs(px-x1)<(w+w1)*.5&&Math.abs(y-y1)<24))continue;
      boxes.push([px,y,w]);
-     marker(Stellar.featured.indexOf(i)+1,label,px,y,()=>visit(4,i),selected);
+     marker(Stellar.featured.indexOf(i)+1,label,px,y,()=>visit(4,i,gaia),selected);
    }
  }
  function galaxies(){
    const id=currentGalaxy(),g=catalogue[id],r=radius*(portrait?1.13:1.31);
    const a=id===1?-.44:id===3?.25:-.28;
-   Cosmos.disk(paper,id,cx,cy,r,turn,tilt,a,portrait?.87:.96);
+   Cosmos.disk(paper,id,cx,cy,r,turn,tilt,a,quality);
    function position(xx,yy){
      const [px,py]=project([xx,yy,0],turn,tilt);
      return [cx+r*(px*Math.cos(a)-py*Math.sin(a)),cy+r*(py*Math.cos(a)+px*Math.sin(a))];
@@ -243,7 +255,7 @@
      Cosmos.glow(paper,x,y,r*.12,'255,215,173',.68);
      Cosmos.glow(paper,x,y,r*.035,'255,231,189',.9);
    }
-   if(showNames){
+   if(showNames&&!clean){
      const [x,y]=!id?position(.38,.32):[cx,cy+Math.min(.19*r,77)];
      marker(0,id?g[1]+' · Core':'Solar System',x,y+12,()=>{if(!id)visit(1);else{goal=zoom>1.45?1:1.9;dirty=true}},true);
    }
@@ -251,15 +263,20 @@
  function frame(now){
    requestAnimationFrame(frame);
    const gap=now-prev;
+   if(document.hidden){prev=now;return;}
    const modal=!!document.querySelector('dialog[open]');
-   if(!dirty&&gap<(soft&&mode<2?48:mode>=2?29:16))return;
+   if(!dirty&&gap<(soft&&mode<2?48:mode>=2||mobile?29:16))return;
    const dt=Math.min(.1,gap/1000);prev=now;
-   if(!dirty&&!flying&&(!play||modal||pointers.size>0)&&Math.abs(goal-zoom)<.0001&&ease===1)return;
+   if(!dirty&&!flying&&(!play||modal||pointers.size>0)&&Math.abs(goal-zoom)<.0001&&ease===1&&Math.abs(velocityX)+Math.abs(velocityY)<.001)return;
    if(play&&!modal&&!pointers.size){
      time+=dt*speed;
      if(mode===0)turn+=(target===2||target===8?-1:1)*dt*.021*speed;
      else if(mode===1)days+=dt*speed*2;
      else turn+=(mode===4?.037:.018)*dt*speed;
+   }
+   if(!pointers.size&&!reduced&&!modal){
+     turn+=velocityX*dt;tilt=clamp(tilt+velocityY*dt,-1.53,1.53);
+     const damping=Math.exp(-8*dt);velocityX*=damping;velocityY*=damping;
    }
    const f=reduced?1:1-Math.exp(-11*dt);zoom+=(goal-zoom)*f;
    ease=Math.min(1,ease+dt*2.3);
@@ -272,12 +289,13 @@
      if(performance.now()>pending){visit(sequence[sequence.indexOf(mode)+1]);pending=performance.now()+550}
      return;
    }
-   goal=clamp(goal*factor,.56,mode===4?28:mode<2?3.8:2.65);dirty=true;
+   goal=clamp(goal*factor,.56,mode===4?28:mode===1&&physical?32:mode<2?3.8:2.65);dirty=true;
  }
  const pointers=new Map();let distance=0,start;
  const gap=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
  space.onpointerdown=e=>{
-   if(e.target.closest('button'))return;
+   if(e.target.closest('button')||e.button>0)return;
+   velocityX=velocityY=0;lastMove=performance.now();
    space.setPointerCapture(e.pointerId);
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
    start=pointers.size===1?[e.clientX,e.clientY]:null;
@@ -286,17 +304,20 @@
  space.onpointermove=e=>{
    const p=pointers.get(e.pointerId);if(!p)return;
    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-   if(pointers.size===2){const d=gap();if(distance>0)changeZoom(d/distance);distance=d}
+   if(pointers.size>=2){const d=gap();if(distance>0)changeZoom(d/distance);distance=d;velocityX=velocityY=0}
    else{
      press($('angle'),false);
-     turn+=dx*(mode===0?-1:1)*.006;
-     tilt=clamp(tilt+dy*.005,-1.53,1.53);
+     const tx=dx*(mode===0?-1:1)*.006,ty=dy*.005;
+     turn+=tx;tilt=clamp(tilt+ty,-1.53,1.53);
+     const now=performance.now(),seconds=clamp((now-lastMove)/1000,.012,.1);lastMove=now;
+     if(!reduced){velocityX=clamp(tx/seconds,-2.5,2.5);velocityY=clamp(ty/seconds,-2,2);}
      if(start&&Math.hypot(p.x-start[0],p.y-start[1])>5)start=null;
    }
    dirty=true;
  };
  space.onpointerup=e=>{
    if(!pointers.delete(e.pointerId))return;
+   if(performance.now()-lastMove>100||start)velocityX=velocityY=0;
    if(start){
      const hit=hits.slice().reverse().find(([x,y,r])=>Math.hypot(e.clientX-x,e.clientY-y)<r);
      if(mode===4){
@@ -307,12 +328,12 @@
          const rank=dist+(r===13?0:2);
          if(dist<r&&rank<closest){closest=rank;choice=i}
        }
-       if(choice!==undefined)visit(4,choice);
+       if(choice!==undefined)visit(4,choice,gaia);
      }else if(hit)visit(0,hit[3]);
    }
    start=null;
  };
- space.onlostpointercapture=space.onpointercancel=e=>{pointers.delete(e.pointerId);start=null};
+ space.onlostpointercapture=space.onpointercancel=e=>{if(pointers.delete(e.pointerId)){start=null;velocityX=velocityY=0}};
  space.addEventListener('wheel',e=>{e.preventDefault();if(performance.now()>pending)changeZoom(Math.exp(-clamp(e.deltaY,-180,180)*.0018),true)},{passive:false});
  $('zoomIn').onclick=()=>changeZoom(1.31,true);$('zoomOut').onclick=()=>changeZoom(1/1.31,true);
  $('recenter').onclick=reset;$('home').onclick=()=>visit(0,3);
@@ -320,6 +341,7 @@
  document.querySelectorAll('[data-mode]').forEach(bt=>bt.onclick=()=>visit(+bt.dataset.mode));
  $('angle').onclick=()=>{
    const on=$('angle').getAttribute('aria-pressed')!=='true';
+   velocityX=velocityY=0;
    tilt=mode===1?(on?Math.PI/2:.59):(on?0:catalogue[currentGalaxy()][7]);
    press($('angle'),on);dirty=true;
  };
@@ -327,6 +349,10 @@
    clean=!clean;document.body.classList.toggle('clean',clean);press($('clean'),clean);
    $('clean').title=clean?'Show controls (H)':'Hide controls (H)';
    $('clean').setAttribute('aria-label',$('clean').title);dirty=true;
+ };
+ $('scale').onclick=()=>{
+   if(mode===1){physical=!physical;goal=Math.min(goal,physical?32:3.8);info();dirty=true;}
+   else if(mode===4&&Stellar.gaiaIds.size)visit(4,0,!gaia);
  };
  $('options').onclick=()=>{
    if(!mode)showClouds=!showClouds;else if(mode===1)showPaths=!showPaths;else showNames=!showNames;
@@ -379,7 +405,8 @@
    else if(k==='arrowleft'||k==='arrowright'){
       const d=k==='arrowright'?1:-1;
       if(mode===4){
-        const list=Stellar.featured;visit(4,list[(Math.max(0,list.indexOf(star))+d+list.length)%list.length]);
+        if(gaia){const n=stellarRows.length-Stellar.hygCount;visit(4,Stellar.hygCount+((Math.max(0,star-Stellar.hygCount)+d+n)%n),true)}
+        else{const list=Stellar.featured;visit(4,list[(Math.max(0,list.indexOf(star))+d+list.length)%list.length]);}
       }else if(mode<2)visit(0,(target+d+10)%10);else{const i=(currentGalaxy()+d+4)%4;visit(i?3:2,i)}
    }else return;
    e.preventDefault();
@@ -392,8 +419,10 @@
    const world=bodies.findIndex(b=>b.name.toLowerCase()===slug);
    const id=catalogue.findIndex(g=>g[0].toLowerCase()===slug);
    const local=/^stars(?:-(\d+))?$/.exec(slug);
+   const gdr=/^gaia(?:-(\d+))?$/.exec(slug);
    if(slug==='solar-system')visit(1);
-   else if(local)visit(4,Neighbors[+local[1]]?+local[1]:0);
+   else if(local)visit(4,Neighbors[+local[1]]?+local[1]:0,false);
+   else if(gdr&&Stellar.gaiaIds.size)visit(4,Stellar.gaiaIds.get(gdr[1])??0,true);
    else if(slug==='milky-way')visit(2);
    else if(id>0)visit(3,id);
    else visit(0,world<0?3:world);
@@ -436,8 +465,8 @@ function setupGuide(visit,current){
     text:story+' '+type+(i?' · '+distance:' · Local Group')+'.',go:()=>visit(i?3:2,i)
    })));
  const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- Neighbors.forEach(([name],i)=>entries.push({name,star:true,search:normalize(name),
-   text:'HYG star catalogue · '+Stellar.distance(i).toFixed(2)+' light-years from the Sun.',go:()=>visit(4,i)}));
+ Stellar.rows.forEach(([name],i)=>entries.push({name,star:true,search:normalize(name),
+   text:(i>=Stellar.hygCount?'Gaia DR3':'HYG')+' star catalogue · '+Stellar.distance(i).toFixed(2)+' light-years from the Sun.',go:()=>visit(4,i)}));
  function respond(q){
    const words=' '+q.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
    const found=entries.filter(e=>e.star?words.trim()===e.search:[e.name,e.alias].some(n=>n&&words.includes(' '+n.toLowerCase()+' ')));

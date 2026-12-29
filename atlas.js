@@ -31,10 +31,10 @@ const Atlas = (() => {
     for(let k=0;k<6;k++) E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
     return E;
   }
-  function orbit(i,days,angle){
+  function orbit(i,days,angle,physical=false){
     const [e,I,L,p,n]=elements[i],inc=I*rad,node=n*rad,w=(p-n)*rad;
     const E=angle??solve((L-p)*rad+tau*((days/bodies[planets[i]].period)%1),e);
-    const r=[.165,.249,.333,.422,.579,.721,.857,1][i];
+    const r=physical?bodies[planets[i]].au/bodies[9].au:[.165,.249,.333,.422,.579,.721,.857,1][i];
     const x=r*(Math.cos(E)-e),y=r*Math.sqrt(1-e*e)*Math.sin(E);
     const a=x*Math.cos(w)-y*Math.sin(w),b=x*Math.sin(w)+y*Math.cos(w);
     return [a*Math.cos(node)-b*Math.cos(inc)*Math.sin(node),

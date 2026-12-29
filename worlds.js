@@ -53,10 +53,12 @@ void main(){
   if(d<1.+aa){
     vec2 uv=uvFor(n);
     vec3 tex=texture(surfaceMap,uv).rgb;
-    float diff=pow(max(lit,0.),.62);
-    vec3 col=tex*(.032+1.18*diff);
+    float diff=pow(max(lit,0.),.78);
+    vec3 col=tex*(.024+1.19*diff);
     // Subtle backlit limbs preserve crescents without lighting the far side.
     float rim=pow(1.-z,4.)*smoothstep(-.35,.45,lit);
+    // Broad scattering in giant-planet cloud decks, with a dark night side.
+    if(body>=6)col+=tex*.075*pow(max(lit,0.),.3)*pow(1.-z,2.);
     if(body>1 && body!=4 && !isEarth)col+=tex*rim*.15;
     if(body==0){
       float f=texture(surfaceMap,uv*vec2(3.,2.)+drift).r;
@@ -136,6 +138,7 @@ function renderer(canvas,images,bodies){
     gl.bindTexture(gl.TEXTURE_2D,t);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
     gl.generateMipmap(gl.TEXTURE_2D);
   }

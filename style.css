@@ -174,3 +174,9 @@ h1.compact{font-size:clamp(34px,4.4vw,84px);overflow-wrap:anywhere}
 /* Combine emitted light with the sky even where a disc map has black padding. */
 #orbits,.rail:not(.worlds) canvas{mix-blend-mode:screen}
 .rail.worlds button:first-child canvas{border-radius:50%;mask-image:radial-gradient(black 51%,transparent 71%)}
+
+/* Catalog and AU spacing switch, reachable on touch devices. */
+#scale{font-size:12px;line-height:1.25;padding:7px 13px;border:1px solid var(--line);border-radius:24px;background:#080e19bd;white-space:nowrap}
+#scale[aria-pressed=true]{border-color:#f4ce9588;color:var(--gold)}
+@media(pointer:coarse){.zoom button{min-width:40px;min-height:40px}.switches{gap:6px}#scale,#angle,#options{min-height:35px;padding:6px 9px}.rail{overscroll-behavior-x:contain;scrollbar-width:none}}
+@media(max-width:410px) and (orientation:portrait){.switches{gap:5px}#scale,#angle,#options{font-size:11px;padding:6px 8px}.time{gap:0}}

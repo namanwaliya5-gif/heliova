@@ -36,16 +36,16 @@ const Cosmos=(()=>{
    const arms=catalogue[id][6],pt=new Float32Array(count*7);
    const pitch=[3.08,5,2.22,2.45][id];
    for(let i=0;i<count;i++){
-     const core=rnd()<(id===1?.21:.115),wide=rnd()<.28;
+     const core=rnd()<[.17,.29,.085,.14][id],wide=rnd()<.25;
      const r=.09+.9*rnd()**.91;
      const theta=(wide?rnd():Math.floor(rnd()*arms)/arms)*tau+
          pitch*Math.log((r+.085)/.29)+normal()*(.24+.042/r);
      const size=core?.02+.26*rnd()**1.6:0;
      const x=core?normal()*size*(id===0?1.7:1):r*Math.cos(theta);
      const y=core?normal()*size:r*Math.sin(theta);
-     const z=normal()*(core?size*.83:wide?.086:.028);
+     const z=normal()*(core?size*.83:wide?.078:.014+.027*r);
      const l=(.18+.82*rnd()**6)*(core?.56:Math.min(1,(1-r)*3.8));
-     const warm=core||rnd()<.22;
+     const warm=core||wide&&rnd()<.55||rnd()<.15;
      pt.set([x,y,z,warm?1:.64,warm?.76:.81,warm?.54:1,l],7*i);
    }
    return pt;
@@ -79,16 +79,18 @@ const Cosmos=(()=>{
    }
    // Project the full 3D population. These points cross the edge of the thin
    // disc at different heights, even if the observer is exactly in its plane.
-   const n=thumb?560:quality<.9?3800:7300;
+   const n=thumb?560:quality<.65?2200:quality<.9?4200:8900;
    const pixel=(thumb?.78:Math.min(1.4,.72+r*.00058))/r;
    function population(front){
      for(let i=0;i<7*n;i+=7){
        const Y=stars[i]*v+stars[i+1]*u;
        if((Y*k+stars[i+2]*s>0)!==front)continue;
-       const X=stars[i]*u-stars[i+1]*v,V=Y*s-stars[i+2]*k;
-       const lum=stars[i+6],w=pixel*(.54+.8*lum);
+       const distance=Y*k+stars[i+2]*s;
+       const perspective=1/(1-distance*.12);
+       const X=(stars[i]*u-stars[i+1]*v)*perspective,V=(Y*s-stars[i+2]*k)*perspective;
+       const lum=stars[i+6],w=pixel*(.48+.85*lum)*perspective;
        ctx.fillStyle=stars[i+3]===1?'#ffe2bd':'#bddeff';
-       ctx.globalAlpha=Math.min(.94,lum*(plate?.61:1)*(thumb?.7:1));
+       ctx.globalAlpha=Math.min(.94,lum*perspective*(plate?.57:1)*(thumb?.7:1));
        ctx.fillRect(X-w*.5,V-w*.5,w,w);
        if(lum>.925&&!thumb){
          ctx.globalAlpha=.073;ctx.fillRect(X-1.5*w,V-1.5*w,w*3,w*3);

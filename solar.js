@@ -2,7 +2,7 @@
 const Solar=(()=>{
  const {planets,random,orbit,project,tau}=Atlas;
  const sizes=[.088,.014,.021,.023,0,.018,.059,.047,.032,.031];
- const tracks=planets.map((_,i)=>Array.from({length:192},(_,k)=>orbit(i,0,k*tau/192)));
+ const tracks=[false,true].map(physical=>planets.map((_,i)=>Array.from({length:192},(_,k)=>orbit(i,0,k*tau/192,physical))));
  const rng=random(1729);
  const belt=Array.from({length:1780},()=>{
    const d=.475+(rng()+rng())*.031;
@@ -17,7 +17,7 @@ const Solar=(()=>{
      return {x:cx+x*r*perspective,y:cy+y*r*perspective,z,perspective,light:[-x,y,-z]};
    };
  }
- function scene(ctx,cx,cy,r,turn,tilt,days,paths){
+ function scene(ctx,cx,cy,r,turn,tilt,days,paths,physical=false){
    const map=camera(cx,cy,r,turn,tilt);
    ctx.save();
    ctx.globalCompositeOperation='lighter';
@@ -26,7 +26,7 @@ const Solar=(()=>{
    ctx.restore();
    if(paths){
      ctx.lineWidth=.82;
-     for(const track of tracks){
+     for(const track of tracks[+physical]){
        const gradient=ctx.createLinearGradient(cx,cy-r*.55,cx,cy+r*.55);
        gradient.addColorStop(0,'rgba(155,190,229,.12)');
        gradient.addColorStop(1,'rgba(190,213,237,.40)');
@@ -38,7 +38,7 @@ const Solar=(()=>{
    ctx.fillStyle='#efdfc8';
    for(const [a,d,z,s,rate] of belt){
      const t=a+days*rate;
-     const {x,y,perspective}=map([Math.cos(t)*d,Math.sin(t)*d,z]);
+     const {x,y,perspective}=map([Math.cos(t)*d*(physical?.18:1),Math.sin(t)*d*(physical?.18:1),z*(physical?.18:1)]);
      ctx.globalAlpha=.075+.19*s;
      const size=s*perspective*Math.min(1.55,Math.max(.77,r/390));
      ctx.fillRect(x,y,size,size);
@@ -48,8 +48,8 @@ const Solar=(()=>{
    Cosmos.glow(ctx,cx,cy,r*.23,'255,204,127',.34);
    ctx.restore();
    return [0,...planets].map((id,i)=>{
-     const p=id?map(orbit(i-1,days)):{x:cx,y:cy,z:0,perspective:1,light:[0,0,1]};
-     return {...p,id,ri:Math.max(id?3.4:11,sizes[id]*r*p.perspective)};
+     const p=id?map(orbit(i-1,days,undefined,physical)):{x:cx,y:cy,z:0,perspective:1,light:[0,0,1]};
+     return {...p,id,ri:physical?Math.max(id?2.5:6,Math.min(id?14:22,sizes[id]*r*p.perspective*.36)):Math.max(id?3.4:11,sizes[id]*r*p.perspective)};
    });
  }
  return {camera,scene};
