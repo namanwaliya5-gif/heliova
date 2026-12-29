@@ -180,3 +180,11 @@ h1.compact{font-size:clamp(34px,4.4vw,84px);overflow-wrap:anywhere}
 #scale[aria-pressed=true]{border-color:#f4ce9588;color:var(--gold)}
 @media(pointer:coarse){.zoom button{min-width:40px;min-height:40px}.switches{gap:6px}#scale,#angle,#options{min-height:35px;padding:6px 9px}.rail{overscroll-behavior-x:contain;scrollbar-width:none}}
 @media(max-width:410px) and (orientation:portrait){.switches{gap:5px}#scale,#angle,#options{font-size:11px;padding:6px 8px}.time{gap:0}}
+
+/* Short catalog IDs visually, full ID available in accessible names and details. */
+.rail.stellar button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail.stellar button.gaia-source{min-width:108px;flex-shrink:0}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ .rail.stellar button.gaia-source{min-width:94px;padding:0 5px;font-size:10px}
+ #scale,#angle,#options{min-height:35px}
+}

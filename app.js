@@ -137,7 +137,10 @@
        const bt=document.createElement('button'),name=stellarRows[i][0];
        const icon=document.createElement('canvas');icon.width=icon.height=80;
        icon.getContext('2d').drawImage(Stellar.glyph(Stellar.tone[i]),0,0,80,80);
-       bt.append(icon,document.createTextNode(name));bt.setAttribute('aria-label',name);
+       const caption=document.createElement('span');
+       caption.textContent=i>=Stellar.hygCount?'DR3 …'+stellarRows[i][7].slice(-7):name;
+       bt.classList.toggle('gaia-source',i>=Stellar.hygCount);
+       bt.append(icon,caption);bt.title=name;bt.setAttribute('aria-label',name);
        press(bt,star===i);bt.onclick=()=>visit(4,i,gaia);rail.append(bt);
        if(star===i)requestAnimationFrame(()=>{if(bt.isConnected)rail.scrollLeft=bt.offsetLeft-(rail.clientWidth-bt.offsetWidth)/2});
      });
