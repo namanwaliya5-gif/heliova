@@ -188,3 +188,22 @@ h1.compact{font-size:clamp(34px,4.4vw,84px);overflow-wrap:anywhere}
  .rail.stellar button.gaia-source{min-width:94px;padding:0 5px;font-size:10px}
  #scale,#angle,#options{min-height:35px}
 }
+
+/* Magnification and the guided flight share the existing zoom controls. */
+#tour{color:var(--gold);font-size:12px;font-weight:600}
+#tour[aria-pressed=true]{background:#ffdbac24}
+#magnification{font:11px/1.25 var(--mono);text-align:center;max-width:54px;overflow-wrap:anywhere;color:#f4dbb0;pointer-events:none}
+#speculation{position:fixed;top:14%;left:50%;transform:translateX(-50%);font:11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.4px;color:#f8dcab;background:#0c101acc;border:1px solid #d9b68755;border-radius:20px;padding:6px 13px;pointer-events:none;white-space:nowrap;z-index:2}
+.rail:not(.worlds):not(.stellar){max-width:1180px}
+.rail:not(.worlds):not(.stellar) button{flex:none;padding:0 10px;min-width:132px;white-space:nowrap}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ .rail:not(.worlds):not(.stellar) button{min-width:98px;font-size:11px}
+ #speculation{top:101px;font-size:9px}
+ #magnification{font-size:10px;max-width:42px}
+ .zoom{top:calc(100px + (100dvh - 431px)*.5);max-height:calc(100dvh - 290px)}
+ .zoom button{min-height:31px;height:37px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .zoom{top:44%}.zoom button{min-height:26px;height:29px}
+ #speculation{top:17%;font-size:9px;padding:2px 8px}
+}

@@ -1,89 +1,199 @@
-[![Heliova, a 3D space atlas. The sunlit Earth fades into city lights above the Indian Ocean.](preview.jpg)](https://namanwaliya5-gif.github.io/heliova/)
+<h1 align="center">
+  <a href="https://namanwaliya5-gif.github.io/heliova/"><img src="preview.jpg" width="100%" alt="Heliova — a 3D space atlas, from Earth to Andromeda"></a>
+</h1>
 
-# Heliova
+<p align="center">
+  <strong><a href="https://namanwaliya5-gif.github.io/heliova/">Open the live atlas ↗</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://namanwaliya5-gif.github.io/heliova/#tour">Play the tour</a></strong> &nbsp; · &nbsp;
+  <a href="#field-guide">Field guide</a> &nbsp; · &nbsp;
+  <a href="#controls">Controls</a> &nbsp; · &nbsp;
+  <a href="#run-locally">Run locally</a> &nbsp; · &nbsp;
+  <a href="#how-it-works">How it works</a>
+</p>
 
-[**Open the atlas ↗**](https://namanwaliya5-gif.github.io/heliova/) · [Fly to Sirius](https://namanwaliya5-gif.github.io/heliova/#stars-9) · [Download the source](https://github.com/namanwaliya5-gif/heliova/archive/refs/heads/main.zip)
+**Heliova** is an interactive 3D space atlas built with JavaScript, WebGL 2 and Canvas. Turn [Earth](https://namanwaliya5-gif.github.io/heliova/#earth) until city lights trace the coast, tilt [Saturn](https://namanwaliya5-gif.github.io/heliova/#saturn) until its rings almost disappear, or fly to [Sirius](https://namanwaliya5-gif.github.io/heliova/#stars-9) and look back at the Sun.
 
-Start over Earth at dusk, follow the planets around the Sun and fly through a neighbourhood of 3,934 HYG entries or 12,000 measured Gaia DR3 sources. Tilt the Milky Way on its side to trace its dust lane. The atlas runs in a browser without an account, an API key or an installation.
+The atlas runs in a desktop or mobile browser. All maps and star data ship with the project. You can also [build a single HTML file](#run-locally) for offline use.
 
-## Explore the universe
+## Explore the atlas
 
-| Destination | What to explore |
-| --- | --- |
-| 🌍 [Worlds](https://namanwaliya5-gif.github.io/heliova/#earth) | Textured planetary surfaces, atmospheric lighting, Earth night lights and Saturn’s rings |
-| ☀️ [Solar System](https://namanwaliya5-gif.github.io/heliova/#solar-system) | Eight elliptical orbits, asteroid belt, compact or proportional AU spacing |
-| ✦ [Gaia DR3](https://namanwaliya5-gif.github.io/heliova/#gaia) | 12,000 real astrometric sources, selectable in 3D, with stable source-ID links |
-| 🌌 [Milky Way](https://namanwaliya5-gif.github.io/heliova/#milky-way) | Rotatable stellar disk, bulge, dust and perspective depth |
-| 🔭 [Deep Space](https://namanwaliya5-gif.github.io/heliova/#andromeda) | Andromeda, Triangulum and Whirlpool models |
+[Start the 23-stop tour](https://namanwaliya5-gif.github.io/heliova/#tour) for a flight from Earth through all eight planet close-ups and out to the cosmic web. Select **Stop** to explore a scene yourself. Each preview below opens that destination directly.
 
-**No dependencies** · WebGL 2 + Canvas fallback · Touch and keyboard navigation · Offline edition
+| [Solar System ↗](https://namanwaliya5-gif.github.io/heliova/#solar-system) | [Stars ↗](https://namanwaliya5-gif.github.io/heliova/#stars) |
+| :--- | :--- |
+| [![Eight planetary orbits and the asteroid belt around the Sun](docs/system.webp)](https://namanwaliya5-gif.github.io/heliova/#solar-system) | [![The Sun at the centre of a field of nearby stars](docs/field0.webp)](https://namanwaliya5-gif.github.io/heliova/#stars) |
+| Choose **Overhead** and follow Mercury around the Sun. | Pick a star and drag. Nearby stars shift against the more distant ones. |
+| **[Milky Way ↗](https://namanwaliya5-gif.github.io/heliova/#milky-way)** | **[Deep Space ↗](https://namanwaliya5-gif.github.io/heliova/#andromeda)** |
+| [![Spiral arms around the central bar of the Milky Way model](docs/g0.webp)](https://namanwaliya5-gif.github.io/heliova/#milky-way) | [![The inclined disc and dark dust lanes of the Andromeda model](docs/g1.webp)](https://namanwaliya5-gif.github.io/heliova/#andromeda) |
+| Select **Edge-on** to see the thin disc cut across the central bulge. | Compare Andromeda’s dust lanes with the arms of [Triangulum](https://namanwaliya5-gif.github.io/heliova/#triangulum) and [Whirlpool](https://namanwaliya5-gif.github.io/heliova/#whirlpool). |
 
-## Gallery
+| [Black hole ↗](https://namanwaliya5-gif.github.io/heliova/#black-hole) | [Neutron star ↗](https://namanwaliya5-gif.github.io/heliova/#neutron-star) |
+| :--- | :--- |
+| [![A hot accretion disc curves above and below a dark central shadow](docs/black-hole.webp)](https://namanwaliya5-gif.github.io/heliova/#black-hole) | [![Two beams sweep out from a rotating neutron star](docs/neutron-star.webp)](https://namanwaliya5-gif.github.io/heliova/#neutron-star) |
+| Tilt the disc to see how its far side appears to wrap around the shadow. | Follow the beams as they sweep around the pulsar’s rotation axis. |
+| **[Galaxy cluster ↗](https://namanwaliya5-gif.github.io/heliova/#galaxy-cluster)** | **[Cosmic web ↗](https://namanwaliya5-gif.github.io/heliova/#cosmic-web)** |
+| [![A concentration of warm and blue galaxy shapes around a cluster core](docs/galaxy-cluster.webp)](https://namanwaliya5-gif.github.io/heliova/#galaxy-cluster) | [![Luminous knots and filaments around dark voids in a 3D illustration](docs/cosmic-web.webp)](https://namanwaliya5-gif.github.io/heliova/#cosmic-web) |
+| Compare the compact [Local Group](https://namanwaliya5-gif.github.io/heliova/#local-group) with a much richer cluster. | Turn a [supercluster](https://namanwaliya5-gif.github.io/heliova/#supercluster) in 3D, then look for the spaces between filaments. |
 
-| [Solar System](https://namanwaliya5-gif.github.io/heliova/#solar-system) | [Nearby stars](https://namanwaliya5-gif.github.io/heliova/#stars) |
-| --- | --- |
-| [![Eight orbits, the asteroid belt and Saturn's rings](docs/system.webp)](https://namanwaliya5-gif.github.io/heliova/#solar-system) | [![The Sun centred in a map of the local stellar neighbourhood](docs/field0.webp)](https://namanwaliya5-gif.github.io/heliova/#stars) |
-| Switch to **Overhead** to look down on the orbits, or **AU spacing** for proportional distances. Tap a planet for a close-up. | Tap a point, then drag to orbit it. Select **HYG / Gaia DR3** to switch catalogues. |
-| **[Milky Way](https://namanwaliya5-gif.github.io/heliova/#milky-way)** | **[Andromeda](https://namanwaliya5-gif.github.io/heliova/#andromeda)** |
-| [![Milky Way model with a central bar and four arms](docs/g0.webp)](https://namanwaliya5-gif.github.io/heliova/#milky-way) | [![Inclined model of M31 showing its concentric dust lanes](docs/g1.webp)](https://namanwaliya5-gif.github.io/heliova/#andromeda) |
-| Try **Edge-on**, then drag vertically to bring the spiral arms back into view. | Zoom into the core or choose Triangulum and Whirlpool from the strip. |
+*These previews use Heliova’s renderers. The galaxies, stellar remnants and large-scale structures are illustrations.*
 
-These are renders from the atlas with controls hidden. The galaxy shapes are illustrative.
+The [observable universe](https://namanwaliya5-gif.github.io/heliova/#observable-universe) marks the end of the science portion of the tour. The final two stops, [Wormhole](https://namanwaliya5-gif.github.io/heliova/#wormhole) and [Multiverse](https://namanwaliya5-gif.github.io/heliova/#multiverse), are labelled **Speculative**. Zoom out in the multiverse to generate new layers of imaginary universes. The bubbles have no measured scale or positions.
 
-## Explore in a minute
+## Field guide
 
-1. Open [Earth](https://namanwaliya5-gif.github.io/heliova/#earth). Toggle the clouds, then select the Moon. On [Saturn](https://namanwaliya5-gif.github.io/heliova/#saturn), turn the rings edge-on.
-2. Open **Ask**, type `Sirius` and choose **Explore Sirius**. Try `Vega`, `M31` or `Earth and Mars`. The guide matches names locally.
-3. Tap the eye to hide the controls. The camera saves a clean PNG. Copy the page URL to share the selected destination.
-4. Open **?** for a five-question quiz with instant feedback.
+### Why do the inner planets crowd together?
 
-Drag or swipe to turn with damped camera inertia. Scroll, pinch or use the zoom controls. Reduced-motion preferences disable inertia and automatic motion. Keep zooming out with the wheel or minus button to move from Worlds through Solar System, Stars and Milky Way to Deep Space. Sound is optional and generated on the device.
+In the [Solar System](https://namanwaliya5-gif.github.io/heliova/#solar-system), select **Overhead**, then switch **Compact** to **AU spacing**. Watch Earth’s blue orbit shrink while Neptune’s gold orbit stays put.
 
-| Key | Action |
-| --- | --- |
-| 1 / 2 / 3 / 4 / 5 | Worlds / Solar System / Milky Way / Deep Space / Stars |
-| ← / → | Browse destinations |
-| + / − | Zoom |
-| Space | Pause or resume motion |
-| H / Esc | Toggle controls / restore controls |
-| R | Reset the camera |
+[![Overhead comparison of the eight orbits. Earth’s orbit spans about one third of Neptune’s in Compact mode and one thirtieth in AU spacing.](docs/orbit-spacing.svg)](https://namanwaliya5-gif.github.io/heliova/#solar-system)
+
+**Compact** gives the inner planets room. **AU spacing** preserves the ratios between orbital sizes. Earth’s orbit is about **1/30** as wide as Neptune’s, compared with **1/3** in Compact mode. Both diagrams use the [orbit solver](atlas.js) at the same simulated instant. Planet markers are enlarged in both.
+
+### Which stars are closest to home?
+
+Fly from [Proxima Centauri](https://namanwaliya5-gif.github.io/heliova/#stars-1) to [Sirius](https://namanwaliya5-gif.github.io/heliova/#stars-9), then [Altair](https://namanwaliya5-gif.github.io/heliova/#stars-68). Each stop moves the camera, while **From the Sun** always measures the distance from our own star.
+
+[![Sun-centred HYG map. Proxima Centauri is 4.23 light-years away, Sirius 8.60 and Altair 16.73.](docs/nearby-stars.svg)](https://namanwaliya5-gif.github.io/heliova/#stars)
+
+This chart projects **110 HYG entries within 20 light-years** onto the equatorial XY plane. Some points overlap. The labels use all three coordinates, so a star that looks close on the page can be farther away in space.
+
+In **Stars**, select the catalogue name to switch datasets.
+
+| Catalogue | Included in Heliova | Try it |
+| :--- | :--- | :--- |
+| [HYG v4.1](https://namanwaliya5-gif.github.io/heliova/#stars) | 3,934 entries within 30 parsecs, including the Sun | Look up [Barnard’s Star](https://namanwaliya5-gif.github.io/heliova/#stars-4) by name. |
+| [Gaia DR3](https://namanwaliya5-gif.github.io/heliova/#gaia) | 12,000 measured sources sampled within roughly 100 parsecs | Open [a source 8.72 light-years away](https://namanwaliya5-gif.github.io/heliova/#gaia-2947050466531873024) and check its ID in the URL. |
+
+The catalogues can overlap. Their counts do not give a unique star total. [See how the sample was selected](#data-and-credits).
+
+## Controls
+
+Drag or swipe to rotate. Scroll, pinch or use **+** and **−** to zoom. Keep zooming out to fly to the next stop. The planet fly-bys are arranged for viewing. Open [Solar System](https://namanwaliya5-gif.github.io/heliova/#solar-system) for orbital order.
+
+Zoom in as far as you like. At high magnification the camera enlarges the centre of the rendered image. Once a single pixel fills the view, further zoom changes the readout without revealing new detail. Press **R** or **Reset view** to return.
+
+Tap a planet or star to visit it. On the web, copy the address to share the destination.
+
+| Action | Keyboard |
+| :--- | :--- |
+| Worlds · Solar System · Stars · Milky Way · Deep Space | `1` · `2` · `5` · `3` · `4` |
+| Browse destinations | `←` / `→` |
+| Zoom in or out | `+` / `−` |
+| Pause or resume motion | `Space` |
+| Hide or show controls · Restore controls | `H` · `Esc` |
+| Reset the camera | `R` |
+
+- **Ask** searches local facts. Try `Earth and Mars` to compare radii and orbital periods, or `M31` to find Andromeda.
+- **Save image** exports a PNG without the interface. Use the eye button for a full view while exploring.
+- **?** starts a five-question quiz. Ambient audio is optional and generated on the device.
+
+Heliova starts paused and skips camera inertia when your device requests reduced motion. On touch devices it limits render resolution and draws fewer points in dense scenes.
 
 ## Run locally
 
-Use a modern desktop or mobile browser. WebGL 2 enables the full renderer. A simpler Canvas renderer runs on systems without WebGL. The browser loads all assets from the same origin, including the compact Gaia layer. On touch devices it caps render resolution and uses fewer decorative points to reduce GPU/CPU load.
+Use a modern browser and Python 3. There are no packages to install or API keys to configure.
 
-From the repository root, run `python -m http.server 8000` and open [localhost:8000](http://localhost:8000/). On Windows, `py -m http.server 8000` works with the Python launcher.
+```sh
+git clone https://github.com/namanwaliya5-gif/heliova.git
+cd heliova
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-For a single offline file, run `node offline.cjs` with Node.js 20 or newer. Open the resulting **Heliova.html** directly. The raw source uses separate local maps, so use the offline build for double-click access. No packages or API keys are required.
+Open [127.0.0.1:8000](http://127.0.0.1:8000/). On Windows with the Python launcher, use `py -m http.server 8000 --bind 127.0.0.1`. You can also [download the ZIP](https://github.com/namanwaliya5-gif/heliova/archive/refs/heads/main.zip) and run the server in the extracted folder.
 
-Run the checks with `node --test tests/*.cjs`.
+**Offline build and tests** require Node.js 20 or newer. Run either command from the repository root.
 
-## Rendering notes
+```sh
+node offline.cjs
+node --test tests/*.cjs
+```
 
-- [worlds.js](worlds.js) shades an analytic sphere in GLSL. Earth combines a 4096 × 2048 day map, a night map, moving clouds, relief and a water mask. Saturn's rings intersect the view ray on a tilted plane.
-- [atlas.js](atlas.js) solves Kepler's equation for each elliptical orbit with Newton iterations, then rotates the position into the orbital plane. The checks cover solver residuals, periods, camera rotation and asset availability.
-- [solar.js](solar.js) projects orbits, planet positions and the belt through one perspective camera. Planet lighting points toward the Sun.
-- [stars.js](stars.js) projects a moving 3D camera through the [HYG catalogue](neighbors.js) or the independent [Gaia DR3 layer](gaiadata.js). [gaia.js](gaia.js) decodes its compact 18-byte records. Relative brightness depends on absolute magnitude and camera distance.
-- [cosmos.js](cosmos.js) combines a 3D stellar population, a central bulge, diffuse light and foreground dust. The four original disc textures are reproducible with `node scripts/galaxies.cjs` and ImageMagick's `convert`. The app loads prebuilt maps after startup.
-- [app.js](app.js) handles the scene, navigation, touch input, synthesized sound and image capture. [fallback.js](fallback.js) samples the same surface maps on the CPU when WebGL is unavailable.
+Open the generated `Heliova.html` directly, even without a connection. The source `index.html` loads separate textures and should be served over HTTP. The [tests](tests/) cover orbital motion, catalogue integrity, projection, the Canvas fallback and offline packaging.
 
-## Accuracy and credits
+## How it works
 
-This is a visual atlas. The orbit model starts 6,408 days after J2000 using fixed elements, with the Earth–Moon barycenter used for Earth's orbit. At 1×, one second advances the orbit model by two Earth days. Compact orbit spacing is compressed; AU spacing preserves relative orbital distances. Body sizes remain enlarged in both modes. Axial motion, close-up lighting, clouds and the position of the Moon in the close-up are illustrative. The views are unsuitable for predicting an actual sky position.
+[app.js](app.js) keeps the sky, scene and planetary surfaces on separate canvases. The camera combines those layers into a PNG. Labels and controls live in the page above them, so they stay out of the export.
 
-**Nearby stars.** The [HYG v4.1 database](https://github.com/astronexus/HYG-Database) by David Nash / Astronexus provides positions, absolute magnitudes, colour indices and spectra. Heliova adapts [thyytran’s 30-parsec selection](https://github.com/thyytran/Star-Field-Explorer/blob/adad1cbd774d09ad321948bbc3a86ce1193daf0e/data/hyg_v41_local.csv) into a smaller set of columns with name or ID labels. The source and [adapted catalogue](neighbors.js) are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 3,934 entries include the Sun. Positions are fixed. Point sizes and brightness are compressed for visibility.
+```mermaid
+flowchart TD
+    sky["Sky panorama"] --> back["Sky canvas"]
+    data["Orbits, stars and galaxies"] --> scene["Scene canvas"]
+    maps["Surface maps"] --> globe["Planet canvas"]
+    back --> frame["Combined scene"]
+    scene --> frame
+    globe --> frame
+    frame --> png["PNG export"]
+    frame --> view["Interactive view"]
+    ui["Labels and controls"] --> view
+```
 
-**Gaia DR3 layer.** A reproducible, non-complete sample of 12,000 sources from the ESA Gaia Archive (DR3). The ADQL query selects sources with parallax > 10 mas and parallax/error > 10, using a random-index restriction and a 30,000-row cap. A deterministic hash selects the final 12,000 records. Coordinates use inverse parallax and equatorial Cartesian axes (J2016.0); distances are estimates, not corrected for parallax zero point. XYZ is quantized to 0.005 pc, G absolute magnitude and BP−RP to 0.01; colours are illustrative. IDs are stored losslessly as unsigned 64-bit integers. The compact file is about 288 KB. HYG is a separate catalogue, so source counts are not additive unique-star counts.
+<details>
+<summary><strong>Rendering, orbital mathematics and source files</strong></summary>
 
-Gaia data are distributed under [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/). See [ESA's Gaia Data License](https://www.cosmos.esa.int/web/gaia-users/license) and [DR3 credits and citations](https://gea.esac.esa.int/archive/documentation/GDR3/Miscellaneous/sec_credit_and_citation_instructions/). The noncommercial restriction applies to the Gaia data, separately from the atlas code, HYG, and texture assets. Commercial reuse requires checking ESA terms. Regenerate with `python scripts/gaia.py` (network required).
+- [flight.js](flight.js) defines the tour stops and smooth camera transitions. It tracks magnification on a logarithmic scale, keeping the size of the drawing buffers independent of zoom.
+- [beyond.js](beyond.js) draws seeded 3D galaxy distributions, stellar remnants and fictional scenes. In the multiverse only nearby layers are drawn, regardless of how far you travel.
+- [worlds.js](worlds.js) shades a sphere in GLSL. Earth combines a 4096 × 2048 day map with city lights, clouds, relief and a water mask. Saturn’s rings use a tilted plane. If WebGL 2 fails to initialise, [fallback.js](fallback.js) samples surface maps on the CPU.
+- [atlas.js](atlas.js) solves Kepler’s equation with Newton iterations. [solar.js](solar.js) projects the planets, orbit lines and asteroid belt through a shared perspective camera and lights each planet from the direction of the Sun.
+- [gaia.js](gaia.js) decodes 18-byte records from [gaiadata.js](gaiadata.js). [stars.js](stars.js) projects the active catalogue around the selected star. Brightness depends on absolute magnitude and camera distance.
+- [cosmos.js](cosmos.js) combines a seeded population of stars with precomputed light and dust maps. The disc maps load after startup. Regenerate them with `node scripts/galaxies.cjs` and ImageMagick’s `convert`.
 
-Acknowledgement: Data were obtained from the European Space Agency (ESA) Gaia mission and processed by its Gaia Data Processing and Analysis Consortium (DPAC), supported by national institutes participating in the Gaia Multilateral Agreement. Cite Gaia Collaboration et al. (2016), [A&A 595, A1](https://doi.org/10.1051/0004-6361/201629272); Gaia Collaboration et al. (2023), [A&A 674, A1](https://doi.org/10.1051/0004-6361/202243940).
+</details>
 
-The distant sky panorama is supplemented with generated stars. Galaxy views are artist's models with illustrative arm shapes, satellite positions and orientations. They cover selected destinations. They do not attempt to map the entire observable universe. AU means astronomical unit and ly means light-year.
+## Data and credits
 
-**Solar System texture attribution.** The planetary, solar, lunar, ring, cloud, night, relief, water and Milky Way maps in [maps](maps/) are by [Solar System Scope](https://www.solarsystemscope.com/textures/), used under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The maps incorporate NASA imagery and elevation data. Maps were renamed and JPEGs optimized for delivery. Earth's day map was reduced from 8K to 4K. The preview is a render using these assets. The original texture files were obtained through [this 2K mirror](https://github.com/elymas/solar-simulator/tree/d34a9f973a7c4ad683eeb7d080b0accaba81e840/public/textures), [Earth maps](https://github.com/Siqister/files/tree/2ed70f6955b88070080e21067568c233a50856ec) and [this 8K mirror](https://github.com/Shriisoot/Planets-texture/tree/9c2aedaeb89f35814401873f22ce78bb02421dea).
+Heliova is a visual atlas. Its simulated clock and fixed star positions make it unsuitable for predicting the sky on a particular date. The licences below apply to their respective assets. The Gaia sample has a noncommercial restriction.
 
-**References.** [JPL orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) · [JPL physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) · [NASA Solar System](https://science.nasa.gov/solar-system/) · [M31](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/) · [M33](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-33/) · [M51](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/)
+<details>
+<summary><strong>Time, scale and modelling choices</strong></summary>
 
-Created by [Naman Waliya](https://github.com/namanwaliya5-gif).
+The orbit model starts 6,408 days after J2000 and uses fixed elements, with the Earth–Moon barycentre representing Earth. At 1×, each second advances the Solar System by two Earth days. One AU is an astronomical unit and one ly is a light-year.
 
+Rotation, lighting, cloud motion and the Moon’s position in close-up are illustrative. The distant sky includes generated stars. The guided flight changes scale between stops. It is not a continuous distance measurement. The galaxy models illustrate arm shapes, orientations and satellite positions. The black hole illustrates light bending, and the pulsar spins at a reduced speed. Stellar brightness and point sizes are compressed for visibility.
+
+</details>
+
+<details>
+<summary><strong>HYG v4.1 and the nearby-star chart · CC BY-SA 4.0</strong></summary>
+
+The [HYG v4.1 database](https://github.com/astronexus/HYG-Database) by David Nash / Astronexus supplies positions, absolute magnitudes, colour indices and spectra. Heliova adapts [thyytran’s 30-parsec selection](https://github.com/thyytran/Star-Field-Explorer/blob/adad1cbd774d09ad321948bbc3a86ce1193daf0e/data/hyg_v41_local.csv) by retaining a smaller set of columns and labelling each entry by name or ID.
+
+The source, [adapted catalogue](neighbors.js) and [nearby-star chart](docs/nearby-stars.svg) are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The chart filters the catalogue by three-dimensional distance, projects the selected positions onto two axes and highlights seven neighbours and the Sun.
+
+</details>
+
+<details>
+<summary><strong>Gaia DR3 selection, attribution and citations · CC BY-NC 3.0 IGO</strong></summary>
+
+[The Gaia import script](scripts/gaia.py) queries the ESA Gaia Archive for sources with parallax above 10 milliarcseconds, parallax divided by its error above 10, a measured G magnitude and `random_index < 200000000`. The query returns up to 30,000 rows. The script sorts valid, deduplicated IDs by hash and keeps up to 12,000. A fresh query may return a different set of rows.
+
+The script estimates distance from inverse parallax without a zero-point correction. It stores equatorial Cartesian coordinates at epoch J2016.0 in steps of 0.005 parsec and rounds absolute G magnitude and BP−RP colour to 0.01. Display colours are approximate. Unsigned 64-bit IDs are preserved exactly. The bundled file is about 288 KB.
+
+Run `python3 scripts/gaia.py` with network access to regenerate the sample. Pass an archived query CSV as the first argument to repeat a selection from the same rows.
+
+Gaia data are distributed under [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/). See [ESA's Gaia Data License](https://www.cosmos.esa.int/web/gaia-users/license) and [DR3 credits and citations](https://gea.esac.esa.int/archive/documentation/GDR3/Miscellaneous/sec_credit_and_citation_instructions/). The noncommercial restriction applies to the Gaia data, separately from the atlas code, HYG, and texture assets. Commercial reuse requires checking ESA terms.
+
+Heliova uses data from the European Space Agency (ESA) mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC). National institutions participating in the Gaia Multilateral Agreement support DPAC.
+
+Gaia Collaboration et al. (2016), [A&A 595, A1](https://doi.org/10.1051/0004-6361/201629272) · Gaia Collaboration et al. (2023), [A&A 674, A1](https://doi.org/10.1051/0004-6361/202243940)
+
+</details>
+
+<details>
+<summary><strong>Solar System Scope maps · CC BY 4.0 · NASA and JPL references</strong></summary>
+
+The planetary, solar, lunar, ring, cloud, night, relief, water and Milky Way maps in [maps](maps/) are by [Solar System Scope](https://www.solarsystemscope.com/textures/), used under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The maps incorporate NASA imagery and elevation data. Maps were renamed and JPEGs optimised for delivery. Earth's day map was reduced from 8K to 4K. The cover and gallery include renders using these assets. The original texture files were obtained through [this 2K mirror](https://github.com/elymas/solar-simulator/tree/d34a9f973a7c4ad683eeb7d080b0accaba81e840/public/textures), [Earth maps](https://github.com/Siqister/files/tree/2ed70f6955b88070080e21067568c233a50856ec) and [this 8K mirror](https://github.com/Shriisoot/Planets-texture/tree/9c2aedaeb89f35814401873f22ce78bb02421dea).
+
+[JPL orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) · [JPL physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) · [NASA Solar System](https://science.nasa.gov/solar-system/) · [M31](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/) · [M33](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-33/) · [M51](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/)
+
+</details>
+
+<details>
+<summary><strong>Further reading on the deep-space scenes</strong></summary>
+
+NASA’s guides to [black hole anatomy](https://science.nasa.gov/universe/black-holes/anatomy/), [pulsars](https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/), [groups and clusters](https://science.nasa.gov/universe/galaxies/large-scale-structures/) and [the observable horizon](https://www.nasa.gov/science-research/astrophysics/how-big-is-space-we-asked-a-nasa-expert-episode-61/) explain the ideas behind these scenes. The [wormhole](https://science.gsfc.nasa.gov/attic/cosmicopia.gsfc.nasa.gov/qa_sp_sl.html) and [multiverse](https://imagine.gsfc.nasa.gov/ask_astro/cosmology.html) scenes are fictional visualisations.
+
+</details>
+
+---
+
+Created by [Naman Waliya](https://github.com/namanwaliya5-gif) · [Return to Earth ↗](https://namanwaliya5-gif.github.io/heliova/#earth)

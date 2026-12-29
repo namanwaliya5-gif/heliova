@@ -1,0 +1,230 @@
+// Educational scenes beyond the four named galaxies. Positions and colours are
+// illustrative. No generated object is inserted into the HYG or Gaia catalogues.
+const Beyond=(()=>{
+ const {tau,random}=Atlas;
+ const catalogue=[
+  ['Local Group','Galaxy group','The Milky Way, Andromeda and Triangulum share a neighbourhood with many smaller galaxies. Turn the group to see them in depth.','Galaxies','Three main discs','Illustrative',0,.4],
+  ['Galaxy Cluster','Bound by gravity','Hundreds or thousands of galaxies can orbit a shared centre of mass. The light between them hints at hot gas in the cluster.','Galaxies','Cluster core','Illustrative',0,.36],
+  ['Supercluster','Large-scale structure','Groups and clusters gather along vast filaments. The whole supercluster need not be bound together by gravity.','Groups and clusters','Filaments','Illustrative',0,.55],
+  ['Cosmic Web','Large-scale structure','Dense knots of galaxies trace a web around vast, emptier regions called voids. Rotate the model to see filaments cross at different depths.','Galaxy clusters','Voids and knots','Illustrative',0,.56],
+  ['Observable Universe','Our cosmic horizon','This sphere represents the region whose light could reach us. The horizon is not a wall. The size of the entire universe is unknown.','Cosmic web','~92 billion ly','Illustrative',0,.32],
+  ['Multiverse','Speculative · Fiction','Imagine other universes beyond our horizon. Keep zooming out to reveal new layers. These bubbles are invented, with no measured positions or physical scale.','Imagined universes','Procedural','Speculative',0,.32],
+  ['Black Hole','Compact object','Gravity bends light from the far side of a hot accretion disc. Its light appears above and below a dark shadow. Drag to change the viewing angle.','Hot gas','Lensed light','Illustrative',0,.22],
+  ['Neutron Star','Stellar remnant','A pulsar is a rapidly rotating neutron star. Beams sweep past like a lighthouse as its magnetic axis turns. The rotation here is slowed down.','Dense matter','Magnetic poles','Illustrative',0,.34],
+  ['Wormhole','Speculative · Fiction','A hypothetical shortcut through spacetime. No wormhole has been observed. This imagined passage leads into the fictional multiverse.','Imagined geometry','Hypothetical','Speculative',0,.41]
+ ];
+ const fields=new Map(),sprites=new Map();
+ function sprite(color){
+   if(sprites.has(color))return sprites.get(color);
+   const c=document.createElement('canvas');c.width=c.height=48;
+   const ctx=c.getContext('2d'),g=ctx.createRadialGradient(24,24,0,24,24,24);
+   for(const [k,a] of [[0,1],[.055,.94],[.16,.5],[.38,.16],[.72,.032],[1,0]])
+     g.addColorStop(k,'rgba('+color+','+a+')');
+   ctx.fillStyle=g;ctx.fillRect(0,0,48,48);sprites.set(color,c);return c;
+ }
+ const ice='137,199,255',cream='255,208,157',violet='165,145,255',aqua='80,226,241';
+ function field(id){
+   if(fields.has(id))return fields.get(id);
+   const rnd=random(971*id),pts=[],normal=()=>rnd()+rnd()+rnd()+rnd()-2;
+   function dust(x,y,z,r,count,type){
+     for(let i=0;i<count;i++){
+       const f=r*(.1+rnd()**1.4);
+       pts.push([x+normal()*f,y+normal()*f,z+normal()*f,.2+.8*rnd()**3,rnd()<.29?cream:type,rnd()*tau]);
+     }
+   }
+   if(id===4){
+     for(const v of [[-.44,.19,.04],[.47,-.14,.34],[.21,-.47,-.21]])dust(...v,.31,30,ice);
+   }else if(id===5){
+     dust(0,0,0,1.05,1120,cream);dust(.51,-.26,.15,.55,320,ice);
+     dust(-.45,.38,-.23,.55,200,ice);
+   }else{
+     // Connect nearby knots with curved, scattering filaments in 3D.
+     const nodes=[[0,0,0]],n=id===6?22:id===7?88:176;
+     while(nodes.length<n){
+       const p=[rnd()*2-1,(rnd()*2-1)*(id===6?.58:1),rnd()*2-1];
+       if(Math.hypot(...p)<.96)nodes.push(p);
+     }
+     const seen=new Set();
+     nodes.forEach(([x,y,z],i)=>{
+       dust(x,y,z,id===6?.19:.082,id===6?110:38,i%4?ice:violet);
+       const near=nodes.map(([a,b,c],j)=>[Math.hypot(x-a,y-b,z-c),j]).sort((a,b)=>a[0]-b[0]);
+       for(const [d,j] of near.slice(1,5)){
+         const key=Math.min(i,j)*n+Math.max(i,j);
+         if(seen.has(key))continue;
+         seen.add(key);
+         const [a,b,c]=nodes[j],bend=[normal(),normal(),normal()].map(v=>v*d*.18);
+         for(let m=0;m<Math.ceil(156*d);m++){
+           const t=rnd(),k=Math.sin(Math.PI*t),f=(.005+rnd()**3*.061)*(.5+k);
+           pts.push([x+(a-x)*t+k*bend[0]+normal()*f,y+(b-y)*t+k*bend[1]+normal()*f,
+             z+(c-z)*t+k*bend[2]+normal()*f,.15+.65*rnd()**3,rnd()<.14?cream:i%4?ice:violet,0]);
+         }
+       }
+     });
+   }
+   fields.set(id,pts);
+   return pts;
+ }
+ function space(ctx,id,r,yaw,pitch,quality){
+   const a=Math.cos(yaw),b=Math.sin(yaw),s=Math.sin(pitch),c=Math.cos(pitch);
+   function project(x,y,z){
+     const u=x*a-y*b,v=x*b+y*a;
+     const scale=1/(1-(v*c+z*s)*.19);
+     return [u*scale*r,(v*s-z*c)*scale*r,scale];
+   }
+   const points=field(id);
+   if(id===5){
+     Cosmos.mist(ctx,0,0,r,r*.73,'102,110,210',.25);
+     Cosmos.mist(ctx,.2*r,-.1*r,.62*r,.4*r,'244,141,108',.17);
+   }
+   if(id===8){shell(ctx,r,ice,.72);ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.clip()}
+   const step=quality<.3?13:quality<.9&&id>=6?2:1;
+   for(let i=0;i<points.length;i+=step){
+     const [x,y,z,l,color,ang]=points[i], [X,Y,k]=project(x,y,z);
+     const broad=id<6, size=(broad?.012+.058*l**3:id===6?.024:.014)*r*k*k;
+     const w=Math.max(1,size*(broad?1:.45+l));
+     if(ctx.canvas&&(Math.abs(X)>ctx.canvas.width+w||Math.abs(Y)>ctx.canvas.height+w))continue;
+     ctx.globalAlpha=Math.min(1,(broad?.59:.37)*(.35+l)*k*(step===2?1.42:1));
+     if(broad&&l>.6){
+       ctx.save();ctx.translate(X,Y);ctx.rotate(ang+yaw*.16);
+       ctx.drawImage(sprite(color),-w,-w*.37,w*2,w*.74);
+       ctx.drawImage(sprite(cream),-w*.38,-w*.29,.76*w,.58*w);ctx.restore();
+     }else ctx.drawImage(sprite(color),X-w,Y-w,2*w,2*w);
+   }
+   ctx.globalAlpha=1;
+   if(id===8)ctx.restore();
+   if(id===4){
+     const discs=[[-.44,.19,.04,.38],[.47,-.14,.34,.35],[.21,-.47,-.21,.22]];
+     discs.map(([x,y,z,rad],i)=>[...project(x,y,z),rad,i]).sort((a,b)=>a[2]-b[2])
+       .forEach(([x,y,k,rad,i])=>Cosmos.disk(ctx,i,x,y,r*rad*k,yaw+.6*i,pitch+.35*i,i===1?-.46:.33,.23));
+   }
+ }
+ function shell(ctx,r,color,opacity){
+   const g=ctx.createRadialGradient(0,0,0,0,0,1.08*r);
+   for(const [t,a] of [[0,.14],[.52,.045],[.8,.13],[.904,.28],[.924,.75],[.929,.24],[1,0]])
+     g.addColorStop(t,'rgba('+color+','+a*opacity+')');
+   ctx.fillStyle=g;ctx.fillRect(-r*1.08,-r*1.08,r*2.16,r*2.16);
+ }
+ function bubble(ctx,x,y,r,color,seed){
+   ctx.save();ctx.translate(x,y);shell(ctx,r,color,.95);
+   const rand=random(seed);
+   ctx.rotate(rand()*tau);
+   Cosmos.mist(ctx,0,0,r*.92,r*.22,color,.55);
+   if(r>7){
+     for(let j=0;j<Math.min(170,Math.ceil(r*1.35));j++){
+       const a=tau*rand(),d=r*rand()**.75,w=r*(.02+rand()**3*.11);
+       ctx.drawImage(sprite(j%8?color:cream),Math.cos(a)*d-w,Math.sin(a)*d*(.2+rand()*.65)-w,2*w,2*w);
+     }
+   }
+   ctx.restore();
+ }
+ function bubbles(ctx,r,yaw,pitch,depth){
+   // Only four adjacent octaves are in memory, even after thousands of steps.
+   const level=Math.floor(depth);
+   for(let n=level-2;n<=level+1;n++){
+     const size=r*4**(n-depth),rng=random((n*1583+37)>>>0);
+     const alpha=Math.min(1,Math.max(0,3+n-depth),Math.max(0,1+depth-n));
+     ctx.globalAlpha=alpha;
+     for(let j=0;j<19;j++){
+       const a=tau*j/19+rng()*.28+yaw*.3,dist=size*(.47+1.5*rng());
+       const x=dist*Math.cos(a),y=dist*Math.sin(a)*(.6+.24*Math.sin(pitch))+size*(rng()-.5)*.38;
+       const radius=size*(.035+.15*rng()**2);
+       bubble(ctx,x,y,radius,[ice,cream,violet,aqua][j%4],Math.floor(rng()*65535));
+     }
+   }
+   ctx.globalAlpha=1;
+   const core=r*.32*4**(-depth);
+   if(core>1)bubble(ctx,0,0,core,ice,121);
+ }
+ function blackHole(ctx,r,yaw,pitch,quality){
+   const h=.035+.45*Math.abs(Math.sin(pitch)),shadow=r*.303;
+   ctx.rotate(-.2+.12*Math.sin(yaw));
+   Cosmos.mist(ctx,0,0,r*1.25,r*.42,'236,85,29',.38);
+   const rng=random(71),count=quality<.3?46:quality<.9?124:215;
+   // Two bent images of the far disc, a shadow and a foreground arc.
+   // This is an illustration of lensing, not a geodesic integration.
+   for(const back of [true,false]){
+     if(!back){
+       ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+       ctx.fillStyle='#010105';ctx.beginPath();ctx.arc(0,0,shadow,0,tau);ctx.fill();
+       ctx.lineWidth=Math.max(.7,r*.005);ctx.strokeStyle='#ffcc85';ctx.stroke();
+       ctx.globalCompositeOperation='lighter';
+     }
+     for(let i=0;i<count;i++){
+       const v=(i+rng())/count,d=(.32+.83*v)*r,hot=(1-v)**2,phase=12*rng()+yaw*8/(.3+v);
+       const tint=v<.15?'#fff0bf':v<.48?'#ffab5a':'#f35629';
+       ctx.lineWidth=Math.max(.4,r*(.003+(.4+rng())/count));
+       ctx.globalAlpha=(.08+.32*rng())*(.06+hot)*Math.min(1,220/count);
+       ctx.strokeStyle=tint;
+       for(let k=0;k<(back?2:1);k++){
+         ctx.beginPath();
+         for(let j=0;j<=52;j++){
+           const a=Math.PI*j/52,X=Math.cos(a)*d,V=Math.max(0,Math.sin(a));
+           const arc=shadow*(.98+v*.55)*Math.exp(-.66*(X/shadow)**2);
+           const Y=back?(k===0?-1:1)*(V*d*h*(k===0?1:.44)+arc*V**.37):V*d*h;
+           const y=Y+r*.006*Math.sin(a*5+phase);
+           if(!j)ctx.moveTo(X,y);else ctx.lineTo(X,y);
+         }
+         ctx.stroke();
+       }
+     }
+   }
+   ctx.globalAlpha=1;
+   Cosmos.mist(ctx,-.38*r,.035*r,.55*r,.105*r,'255,165,74',.7);
+ }
+ function pulsar(ctx,r,yaw,pitch){
+   const phase=yaw*18,tilt=.44+Math.sin(phase)*.37,spread=.68+.25*Math.cos(phase+pitch);
+   ctx.rotate(tilt);
+   Cosmos.glow(ctx,0,0,r*.86,ice,.55);
+   for(const sign of [-1,1]){
+     ctx.save();ctx.scale(1,sign);
+     for(let i=0;i<13;i++){
+       const a=i/12,xx=r*(.24+.62*a),yy=r*(.12+.67*a);
+       ctx.strokeStyle='rgba(86,183,255,'+(.22-.16*a)+')';
+       ctx.lineWidth=Math.max(.6,r*.003);
+       for(const x of [-xx,xx]){
+         ctx.beginPath();ctx.moveTo(0,.105*r);ctx.bezierCurveTo(.21*x,yy,1.16*x,yy*.52,x,0);ctx.stroke();
+       }
+     }
+     const length=r*spread*1.37;
+     const beam=ctx.createLinearGradient(0,0,0,length);
+     beam.addColorStop(0,'#dcffff');beam.addColorStop(.26,'#3aaaff8e');beam.addColorStop(1,'#3467ff00');
+     ctx.fillStyle=beam;
+     for(const w of [.015,.043,.124]){
+       ctx.beginPath();ctx.moveTo(-.018*r,0);ctx.lineTo(-w*r,length);ctx.lineTo(w*r,length);
+       ctx.lineTo(.018*r,0);ctx.fill();
+     }
+     ctx.restore();
+   }
+   Cosmos.glow(ctx,0,0,r*.35,'155,214,255',1);
+   const surface=ctx.createRadialGradient(-.06*r,-.05*r,0,0,0,.14*r);
+   surface.addColorStop(0,'white');surface.addColorStop(.7,'#c8ecff');surface.addColorStop(1,'#338fff');
+   ctx.fillStyle=surface;ctx.beginPath();ctx.arc(0,0,.14*r,0,tau);ctx.fill();
+ }
+ function tunnel(ctx,r,yaw,pitch,quality){
+   ctx.rotate(yaw);const rnd=random(42);
+   const n=quality<.3?320:quality<.9?1850:3600;
+   for(let i=0;i<n;i++){
+     const u=(rnd()+yaw*.26%1+1)%1,d=.12+.94*u**2,a=rnd()*tau+3*Math.log(d);
+     const x=r*(Math.cos(a)*d+.15*Math.cos(pitch*2)*(1-d)),y=r*d*Math.sin(a);
+     const w=r*(.002+.018*rnd()**4)*(.4+d);
+     ctx.drawImage(sprite(i%3?ice:violet),x-w,y-w,2*w,2*w);
+   }
+   for(let i=0;i<60;i++){
+     const v=(i/60+yaw*.13%1+1)%1,d=.12+v*v*.87;
+     ctx.strokeStyle='rgba(132,176,255,'+(.23*(1-v))+')';ctx.lineWidth=r*.004;
+     ctx.beginPath();ctx.arc(r*.15*Math.cos(pitch*2)*(1-d),0,r*d,0,tau);ctx.stroke();
+   }
+   Cosmos.glow(ctx,r*.13*Math.cos(pitch*2),0,.3*r,violet,.66);
+ }
+ function draw(ctx,id,x,y,r,yaw,pitch,quality=1,depth=0){
+   ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';
+   if(id<=8)space(ctx,id,r,yaw,pitch,quality);
+   else if(id===9)bubbles(ctx,r,yaw,pitch,depth);
+   else if(id===10)blackHole(ctx,r,yaw,pitch,quality);
+   else if(id===11)pulsar(ctx,r,yaw,pitch);
+   else tunnel(ctx,r,yaw,pitch,quality);
+   ctx.restore();
+ }
+ return {catalogue,draw,field};
+})();
+if(typeof module!=='undefined')module.exports=Beyond;
