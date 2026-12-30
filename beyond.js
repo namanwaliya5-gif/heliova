@@ -13,7 +13,7 @@ const Beyond=(()=>{
   ['Neutron Star','Stellar remnant','A pulsar is a rapidly rotating neutron star. Beams sweep past like a lighthouse as its magnetic axis turns. The rotation here is slowed down.','Dense matter','Magnetic poles','Illustrative',0,.34],
   ['Wormhole','Speculative · Fiction','A hypothetical shortcut through spacetime. No wormhole has been observed. This imagined passage leads into the fictional multiverse.','Imagined geometry','Hypothetical','Speculative',0,.41],
   ['Nebula','Stellar nursery · Model','Hot young stars illuminate the gas. Tilt the view to see dark dust pass in front of the glowing ridges.','Gas and dust','Star formation','Illustrative',0,.22],
-  ['Infinite Deep Space','Endless simulation','Scroll or pinch in either direction to fly among galaxies. Reverse to retrace the same path. These positions are generated.','Stars and galaxies','Continuous flight','Simulation',0,.28]
+  ['Infinite Deep Space','Endless simulation','Follow glowing filaments through clusters of spiral and elliptical galaxies. Scroll or pinch to retrace your path. This simulated flight has no last stop.','Stars and galaxies','Cosmic filaments','Simulation',0,.28]
  ];
  const fields=new Map(),sprites=new Map();
  function sprite(color){
@@ -301,55 +301,170 @@ const Beyond=(()=>{
  // A constant number of neighbouring volumes is visible. Each signed cell
  // has a repeatable seed, so backing up retraces the same group of galaxies.
  const cells=new Map();
+ const starlight=['255,139,98','255,189,130','255,229,192','253,248,239','211,228,255','146,190,255'];
  function sector(index){
    if(cells.has(index))return cells.get(index);
-   const rng=random(Math.imul(index,2654435761)+75391),objects=[];
+   // Mix both halves of the sector number, including the sign of distant cells.
+   const high=Math.floor(index/4294967296);
+   const rng=random((Math.imul(index,2654435761)^Math.imul(high,1597334677))+75391);
+   const objects=[];
+   const x=1.4*rng()-.7,y=rng()-.5,angle=tau*rng();
    for(let i=0;i<650;i++){
      const arc=tau*rng(),d=2.8*rng()**.61;
-     objects.push([d*Math.cos(arc),d*Math.sin(arc),rng(),.1+.9*rng()**5,
-       tau*rng(),rng(),i%4]);
+     const cluster=i%7===0,spread=.04+.48*rng()**2;
+     const u=cluster?x+spread*Math.cos(arc):d*Math.cos(arc);
+     const v=cluster?y+spread*Math.sin(arc):d*Math.sin(arc);
+     const z=cluster?.44+.52*rng():rng();
+     const lum=.09+.91*rng()**5;
+     const kind=i%11===0?'spiral':i%3===0?'ellipse':'star';
+     const colour=kind==='star'?starlight[Math.floor(rng()*starlight.length)]:
+       (rng()<.46?cream:rng()<.44?ice:rng()<.65?'246,148,113':'206,161,255');
+     objects.push([u,v,z,lum,tau*rng(),rng(),Math.floor(4*rng()),kind,colour]);
    }
+   objects.cloud={x,y,angle,size:.7+rng()*.75};
    if(cells.size>=9)cells.delete(cells.keys().next().value);
    cells.set(index,objects);return objects;
+ }
+ // Near stars have a compact white core and a soft, coloured diffraction pattern.
+ function beacon(ctx,x,y,s,colour,alpha){
+   ctx.save();ctx.translate(x,y);
+   ctx.globalAlpha=alpha*.26;
+   ctx.drawImage(sprite(colour),-s*3,-s*3,6*s,6*s);
+   for(let j=0;j<3;j++){
+     ctx.rotate(tau/6);
+     ctx.globalAlpha=alpha*.56;
+     ctx.drawImage(sprite(colour),-s*2.35,-.10*s,4.7*s,.2*s);
+   }
+   ctx.globalAlpha=alpha;
+   ctx.drawImage(sprite('255,253,242'),-s*.45,-s*.45,s*.9,s*.9);
+   ctx.restore();
+ }
+ // Narrow and diffuse streams join the same 3D knots at neighbouring cell
+ // boundaries. A sparse population between them leaves dark voids in the web.
+ const streams=new WeakMap();
+ function filament(index,batch){
+   if(streams.has(batch))return streams.get(batch);
+   const rng=random(Math.imul(index,16777619)^Math.imul(Math.floor(index/4294967296),201049)^991);
+   const noise=()=>rng()+rng()+rng()-1.5;
+   const knots=cell=>{
+     const next=random(Math.imul(cell,2246822519)^Math.imul(Math.floor(cell/4294967296),4431)^14619);
+     const a=next()*tau;
+     return Array.from({length:5},(_,i)=>{
+       const angle=a+i*tau/5,rad=.55+1.76*next();
+       return [rad*Math.cos(angle),rad*Math.sin(angle)];
+     });
+   };
+   const start=knots(index),end=knots(index+1);
+   const arcs=start.map(([x,y],i)=>{
+     const [X,Y]=end[i];
+     return [x,y,X-x,Y-y,noise()*.62,noise()*.66,.07+rng()*.25,rng()];
+   });
+   const points=new Float32Array(12500*5);
+   for(let i=0;i<points.length;i+=5){
+     const [x,y,dx,dy,bx,by,width,hue]=arcs[Math.floor(5*rng())];
+     const z=rng(),bend=4*z*(1-z);
+     const spread=width*(.32+2.2*rng()**3)*(.64+.64*bend);
+     const jitter=spread*(i%3===0?2.15:1);
+     points[i]=x+dx*z+bx*bend+noise()*jitter;
+     points[i+1]=y+dy*z+by*bend+noise()*jitter;
+     points[i+2]=z;
+     points[i+3]=.13+.87*rng()**4;
+     points[i+4]=.6*hue+.4*rng();
+   }
+   streams.set(batch,points);
+   return points;
+ }
+ // Bin the distant population in a single bounded image buffer. Every point
+ // still has its own perspective and velocity as the camera crosses a strand.
+ let buffer;
+ function backgroundWeb(ctx,r,side,rise,base,fraction,quality){
+   if(quality<.3||!Number.isFinite(ctx.canvas?.width))return;
+   const {width,height}=ctx.canvas;
+   const scale=Math.min(1,(quality<.9?840:1500)/Math.max(width,height));
+   const W=Math.round(width*scale),H=Math.round(height*scale);
+   if(!W||!H)return;
+   if(!buffer||buffer.W!==W||buffer.H!==H){
+     const canvas=document.createElement('canvas');
+     canvas.width=W;canvas.height=H;
+     const pen=canvas.getContext('2d');
+     buffer={W,H,canvas,pen,pixels:pen.createImageData(W,H)};
+   }
+   const {canvas,pen,pixels}=buffer,data=pixels.data;
+   data.fill(0);
+   const m=ctx.getTransform(),ax=m.a*scale,ay=m.b*scale,bx=m.c*scale,by=m.d*scale;
+   const ox=m.e*scale,oy=m.f*scale;
+   function light(i,value,b){
+     data[i]+=value*(1.11-b*.28);
+     data[i+1]+=value*(.79+b*.12);
+     data[i+2]+=value*(.57+b*.52);
+     data[i+3]=255;
+   }
+   for(let k=5;k>=0;k--){
+     const pts=filament(base+k,sector(base+k));
+     const end=quality<.9?22500:pts.length;
+     for(let i=0;i<end;i+=5){
+       const z=k+pts[i+2]-fraction;
+       if(z<=.18||z>=5)continue;
+       const p=r*1.68/z,u=(pts[i]-side)*p,v=(pts[i+1]-rise)*p;
+       const x=ox+ax*u+bx*v,y=oy+ay*u+by*v;
+       if(x<0||x>=W-1||y<0||y>=H-1)continue;
+       const a=x|0,b=y|0,t=x-a,s=y-b,id=4*(a+b*W),hue=pts[i+4];
+       const power=pts[i+3]*Math.min(1,(z-.18)*2,(5-z)*.92)*Math.min(330,460/z);
+       light(id,power*(1-t)*(1-s),hue);
+       light(id+4,power*t*(1-s),hue);
+       light(id+4*W,power*(1-t)*s,hue);
+       light(id+4*W+4,power*t*s,hue);
+     }
+   }
+   pen.putImageData(pixels,0,0);
+   ctx.save();ctx.resetTransform();ctx.drawImage(canvas,0,0,width,height);ctx.restore();
  }
  function infinity(ctx,r,yaw,pitch,quality,depth){
    const base=Math.floor(depth),fraction=depth-base;
    const n=quality<.3?70:quality<.9?350:650;
    const side=.34*Math.sin(yaw),rise=.39*Math.sin(pitch-.28);
    ctx.rotate(yaw*.22);
-   const large=[];
+   backgroundWeb(ctx,r,side,rise,base,fraction,quality);
    for(let k=5;k>=0;k--){
      const batch=sector(base+k);
-     for(let i=0;i<n;i++){
-       const [u,v,w,lum,a,tilt,id]=batch[i],z=k+w-fraction;
-       if(z<.11||z>=5)continue;
-       const p=r*1.68/z,x=(u-side)*p,y=(v-rise)*p;
-       if(Math.abs(x)>r*3.4||Math.abs(y)>r*2.5)continue;
-       const alpha=Math.min(1,(z-.11)*3,(5-z)*1.4);
-       const size=p*(.022+.134*lum);
-       if(i%11===0&&size>11&&quality>.3){
-         large.push([id,x,y,size,a,tilt,alpha]);continue;
-       }
-       const s=Math.min(46,i%4?Math.max(.8,p*(.001+.009*lum)):size*.6);
-       ctx.globalAlpha=alpha*(.32+.68*lum);
-       if(i%4===0){
-         ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(1,.17+tilt*.7);
-         ctx.drawImage(sprite(i%8?cream:ice),-s,-s,s*2,s*2);ctx.restore();
-       }else ctx.drawImage(sprite(i%3?ice:cream),x-s,y-s,2*s,2*s);
-     }
-   }
-   ctx.globalAlpha=1;
-   for(const [id,x,y,size,a,t,alpha] of large){
-     const mix=quality<.7?0:Math.min(1,Math.max(0,(size-30)/34));
-     if(mix<1){
-       ctx.globalAlpha=1-mix;
-       ctx.save();ctx.translate(x,y);ctx.rotate(a);
-       Cosmos.mist(ctx,0,0,size,size*(.12+.49*t),id%2?ice:cream,.56*alpha);
-       Cosmos.glow(ctx,0,0,size*.3,cream,.66*alpha);
+     const cloudZ=k+.64-fraction;
+     if(gas&&quality>.3&&(base+k)%3===0&&cloudZ>.55&&cloudZ<4.8){
+       const {x,y,angle,size}=batch.cloud,scale=r*1.68/cloudZ,w=scale*size;
+       const fade=Math.min(1,cloudZ-.55,4.8-cloudZ);
+       ctx.save();ctx.translate((x-side)*scale,(y-rise)*scale);ctx.rotate(angle);
+       const m=gas.width/2;
+       ctx.globalAlpha=.32*fade;
+       ctx.drawImage(gas,0,0,m,m,-w,-w,w*2,w*2);
+       ctx.globalAlpha=.22*fade;
+       ctx.drawImage(gas,m,0,m,m,-w*1.07,-w*1.07,w*2.14,w*2.14);
        ctx.restore();
      }
-     ctx.globalAlpha=1;
-     if(mix>0)Cosmos.disk(ctx,id,x,y,size,a+yaw,.12+t,a,.22,mix*alpha);
+     for(let i=0;i<n;i++){
+       const [u,v,w,lum,a,tilt,id,kind,colour]=batch[i],z=k+w-fraction;
+       if(z<=.11||z>=5)continue;
+       const p=r*1.68/z,x=(u-side)*p,y=(v-rise)*p;
+       if(Math.abs(x)>r*3.4||Math.abs(y)>r*3.2)continue;
+       const alpha=Math.min(1,(z-.11)*3,(5-z)*1.4);
+       ctx.globalAlpha=alpha*(.34+.66*lum);
+       if(kind==='star'){
+         const s=Math.min(27,Math.max(1.1,p*(.0025+.016*lum)));
+         ctx.drawImage(sprite(colour),x-s,y-s,2*s,2*s);
+         if(lum>.75&&s>4&&quality>.3)beacon(ctx,x,y,s,colour,alpha*(lum-.75)*4*Math.min(1,(s-4)/5));
+         continue;
+       }
+       const size=p*(.016+.123*lum);
+       const detail=quality<.3||kind!=='spiral'?0:
+         Math.min(1,Math.max(0,(size-(quality<.9?52:34))/37));
+       if(detail<1){
+         const h=size*(.14+.56*tilt);
+         ctx.save();ctx.translate(x,y);ctx.rotate(a);
+         ctx.globalAlpha=alpha*(1-detail)*(.35+.43*lum);
+         ctx.drawImage(sprite(colour),-size,-h,2*size,2*h);
+         ctx.drawImage(sprite(cream),-size*.29,-h*.4,size*.58,h*.8);
+         ctx.restore();
+       }
+       if(detail>0)Cosmos.disk(ctx,id,x,y,size,a+yaw,.12+tilt,a,.22,detail*alpha);
+     }
    }
  }
  function draw(ctx,id,x,y,r,yaw,pitch,quality=1,depth=0){

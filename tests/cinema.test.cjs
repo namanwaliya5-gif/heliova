@@ -54,6 +54,8 @@ async function runAtlas(hash='',reduced=false){
      click(){this.onclick()},closest:()=>null};
  }
  for(const [,id] of (html+read('app.js')).matchAll(/ id="([^"]+)"/g))elements[id]=element();
+ elements.score.src=html.match(/<audio id="score"[^>]* src="([^"]+)"/)[1];
+ elements.manual.close=()=>{elements.manual.open=false};
  const urls=[];
  elements.track.click=()=>{elements.track.called=true};
  const doc={body:element(),getElementById:id=>elements[id],querySelector:q=>q==='dialog[open]'?null:element(),
@@ -84,7 +86,7 @@ async function runAtlas(hash='',reduced=false){
 test('Cinema toggles music and fullscreen, freezes midway, reaches all stops and restores the atlas',async()=>{
  const {e,frame,key,doc,location}=await runAtlas();
  assert.ok(e.score.paused);
- key('m');assert.equal(e.track.called,true);
+ key('l');assert.equal(e.track.called,true);
  e.track.files=[{name:'Local Track.mp3'}];e.track.onchange();
  assert.equal(e.score.src,'blob:track');
  e.cinema.click();frame(44);
@@ -96,12 +98,12 @@ test('Cinema toggles music and fullscreen, freezes midway, reaches all stops and
  key('m');assert.ok(e.score.paused);
  const visited=new Set(['Earth']);
  for(let i=0;i<2400;i++){frame();visited.add(e.sceneName.textContent)}
- assert.equal(visited.size,24);
+ assert.equal(visited.size,25);
  assert.ok(visited.has('Saturn')&&visited.has('Black Hole')&&visited.has('Milky Way'));
- assert.equal(e.sceneName.textContent,'Multiverse');assert.equal(e.speculation.hidden,false);
- assert.match(e.magnification.textContent,/Layer/);
+ assert.equal(e.sceneName.textContent,'Infinite Deep Space');assert.equal(e.speculation.hidden,false);
+ assert.match(e.magnification.textContent,/^∞ [1-9]/);
  await doc.exitFullscreen();assert.equal(e.film.hidden,true);
- assert.equal(location.hash,'#multiverse');assert.ok(e.score.paused);
+ assert.equal(location.hash,'#infinite-deep-space');assert.ok(e.score.paused);
 });
 test('shared Cinema links never request fullscreen or play sound without an input',async()=>{
  const {e,frame,key,location,doc}=await runAtlas('#cinema',true);
@@ -175,4 +177,66 @@ test('fast scrolling through the star field cannot skip the nebula or remnants',
  assert.deepEqual([...stops].slice(0,7),['#solar-system','#stars','#nebula','#neutron-star','#black-hole','#milky-way','#andromeda']);
  for(let i=0;i<36;i++){e.zoomIn.click();frame(3)}
  frame(40);assert.equal(location.hash,'#solar-system');
+});
+
+test('zooming from any planet keeps the system next and reverses to that planet',async()=>{
+ for(const id of A.planets){
+   const slug='#'+A.bodies[id].name.toLowerCase();
+   const {e,frame,location}=await runAtlas(slug);
+   for(let j=0;j<3;j++)e.zoomOut.click();
+   frame(27);
+   assert.equal(location.hash,'#solar-system');
+   assert.match(e.magnification.textContent,/^\d+%$/);
+   for(let j=0;j<2;j++)e.zoomOut.click();
+   frame(27);assert.equal(e.magnification.textContent,'1×');
+   for(let j=0;j<5;j++)e.zoomIn.click();
+   frame(40);assert.equal(location.hash,slug);
+   assert.equal(e.magnification.textContent,'1×');
+ }
+});
+
+test('endless cruise pauses, resumes and lets manual zoom take control',async()=>{
+ const {e,frame,location}=await runAtlas('#infinite-deep-space');
+ e.jump.click();frame(140);
+ const first=e.magnification.textContent;
+ assert.match(first,/^∞ [1-9]/);
+ e.jump.click();frame(80);assert.equal(first,e.magnification.textContent);
+ e.jump.click();frame(90);assert.notEqual(first,e.magnification.textContent);
+ e.zoomIn.click();frame(25);
+ const second=e.magnification.textContent;
+ frame(130);
+ assert.equal(e.magnification.textContent,second);
+ assert.equal(location.hash,'#infinite-deep-space');
+});
+
+test('a single bundled soundtrack starts on input, follows Cinema and can be restored',async()=>{
+ const {e,frame,key}=await runAtlas();
+ assert.ok(e.score.paused);
+ const track=e.score.src;
+ assert.equal(track,'audio/beyond-the-stars.mp3');
+ assert.ok(read('index.html').includes('preload="none" loop'));
+ assert.ok(fs.statSync(path.join(root,track)).size>100000);
+ e.cinema.click();assert.ok(!e.score.paused);
+ e.score.currentTime=13;frame(170);
+ assert.equal(e.score.src,track);assert.equal(e.score.currentTime,13);
+ key(' ');assert.ok(e.score.paused);key(' ');assert.ok(!e.score.paused);
+ key('m');assert.ok(e.score.paused);
+ key('Escape');e.cinema.click();assert.ok(e.score.paused);
+ key('Escape');e.track.files=[{name:'My video.mp4'}];e.track.onchange();
+ assert.equal(e.score.src,'blob:track');assert.equal(e.original.hidden,false);
+ e.original.click();assert.equal(e.score.src,track);assert.equal(e.original.hidden,true);
+});
+
+test('zoom from Earth reaches the endless field with no fictional cutaway, then back',async()=>{
+ const {e,frame,location}=await runAtlas('#earth');
+ const seen=new Set();
+ for(let i=0;i<105;i++){e.zoomOut.click();frame(7);seen.add(location.hash)}
+ frame(50);
+ assert.deepEqual([...seen].slice(0,3),['#solar-system','#stars','#nebula']);
+ assert.ok(seen.has('#milky-way')&&seen.has('#andromeda')&&seen.has('#observable-universe'));
+ assert.ok(!seen.has('#wormhole')&&!seen.has('#multiverse'));
+ assert.equal(location.hash,'#infinite-deep-space');
+ assert.match(e.magnification.textContent,/^∞ [1-9]/);
+ for(let i=0;i<105;i++){e.zoomIn.click();frame(7)}
+ frame(50);assert.equal(location.hash,'#earth');
 });

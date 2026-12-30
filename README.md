@@ -24,11 +24,11 @@ The atlas runs in a desktop or mobile browser. All maps and star data ship with 
 | [![Ice and rock particles drifting through Saturn’s rings](docs/ice.webp)](https://namanwaliya5-gif.github.io/heliova/#saturn) | [![A ridge of amber dust cuts across a blue stellar nursery](docs/nebula.webp)](https://namanwaliya5-gif.github.io/heliova/#nebula) |
 | Zoom to about **15×** to follow individual fragments. The inner bands move faster. | Drag through four layers of gas and dust. Watch nearby stars move against the glowing ridge. |
 
-[**Infinite Deep Space**](https://namanwaliya5-gif.github.io/heliova/#infinite-deep-space) is a separate simulation. Scroll through the field, then reverse direction to find the same galaxies again. The atlas generates their positions as you travel.
+[**Infinite Deep Space**](https://namanwaliya5-gif.github.io/heliova/#infinite-deep-space) is the final destination of the tour. The camera keeps moving through generated star fields, dust and galaxies until you pause it. Open it directly and select **Fly forever** for a continuous flight, or scroll either way to explore at your own pace. Only nearby regions are kept in memory.
 
 ## Explore the atlas
 
-[Start the 24-stop tour](https://namanwaliya5-gif.github.io/heliova/#tour) for a flight from Earth through all eight planet close-ups and out to the cosmic web. Select **Stop** to explore a scene yourself. Each preview below opens that destination directly.
+[Start the 25-stop tour](https://namanwaliya5-gif.github.io/heliova/#tour) for a flight from Earth through all eight planet close-ups and out into Infinite Deep Space. Select **Stop** to explore a scene yourself. Each preview below opens that destination directly.
 
 | [Solar System ↗](https://namanwaliya5-gif.github.io/heliova/#solar-system) | [Stars ↗](https://namanwaliya5-gif.github.io/heliova/#stars) |
 | :--- | :--- |
@@ -48,7 +48,7 @@ The atlas runs in a desktop or mobile browser. All maps and star data ship with 
 
 *These previews use Heliova’s renderers. The galaxies, stellar remnants and large-scale structures are illustrations.*
 
-The [observable universe](https://namanwaliya5-gif.github.io/heliova/#observable-universe) marks the end of the science portion of the tour. The final two stops, [Wormhole](https://namanwaliya5-gif.github.io/heliova/#wormhole) and [Multiverse](https://namanwaliya5-gif.github.io/heliova/#multiverse), are labelled **Speculative**. Zoom out in the multiverse to generate new layers of imaginary universes. The bubbles have no measured scale or positions.
+The [observable universe](https://namanwaliya5-gif.github.io/heliova/#observable-universe) marks the end of the science portion of the tour. Two imagined stops, [Wormhole](https://namanwaliya5-gif.github.io/heliova/#wormhole) and [Multiverse](https://namanwaliya5-gif.github.io/heliova/#multiverse), are labelled **Speculative**. The flight continues into an endless simulation. The bubbles and simulated galaxies have no measured scale or positions.
 
 ## Field guide
 
@@ -79,7 +79,7 @@ The catalogues can overlap. Their counts do not give a unique star total. [See h
 
 ## Controls
 
-Drag or swipe to rotate. Scroll, pinch or use **+** and **−** to zoom. Zoom out gradually to fly between stops. Stop midway to hold the view, or reverse the scroll to return along your path. The planet fly-bys are arranged for viewing. Open [Solar System](https://namanwaliya5-gif.github.io/heliova/#solar-system) for orbital order.
+Drag or swipe to rotate. Scroll, pinch or use **+** and **−** to zoom. Zoom out gradually to fly between stops. Stop midway to hold the view, or reverse the scroll to return along your path. Zoom out from [Earth](https://namanwaliya5-gif.github.io/heliova/#earth) or another planet to follow it into its orbit. Scroll farther out through the stars and galaxies. The guided Tour and Cinema include all eight close-ups and two fictional scenes.
 
 Zoom in as far as you like. At high magnification the camera enlarges the centre of the rendered image. Once a single pixel fills the view, further zoom changes the readout without revealing new detail. Press **R** or **Reset view** to return.
 
@@ -89,7 +89,7 @@ Tap a planet or star to visit it. On the web, copy the address to share the dest
 | :--- | :--- |
 | Worlds · Solar System · Stars · Milky Way · Deep Space | `1` · `2` · `5` · `3` · `4` |
 | Enter or leave Cinema · Toggle fullscreen | `C` · `F` |
-| Choose music or mute it · Change track | `M` · `L` |
+| Play or mute music · Change track | `M` · `L` |
 | Browse destinations | `←` / `→` |
 | Zoom in or out | `+` / `−` |
 | Pause or resume motion | `Space` |
@@ -98,7 +98,7 @@ Tap a planet or star to visit it. On the web, copy the address to share the dest
 
 - **Ask** searches local facts. Try `Earth and Mars` to compare radii and orbital periods, or `M31` to find Andromeda.
 - **Save image** exports a PNG without the interface. Use the eye button for a full view while exploring.
-- **?** starts a five-question quiz. Use **Music** to choose a local audio file or the soundtrack of an MP4. Playback starts on request. The file stays on your device and clears on reload.
+- **?** starts a five-question quiz. Select **Cinema**, **Tour**, **Fly forever** or the music control to hear **Beyond the Stars**. Shared links open quietly. Press **L** to try your own audio or MP4 soundtrack. It stays on your device until you reload or restore the original in the field guide.
 
 Heliova starts paused and skips camera inertia when your device requests reduced motion. On touch devices it limits render resolution and draws fewer points in dense scenes.
 
@@ -155,6 +155,10 @@ flowchart TD
 </details>
 
 ## Data and credits
+
+The flight uses the supplied recording of **Beyond the Stars**. Its quiet lead-in and tail were shortened for looping. The recording is separate from the map and catalogue licences.
+
+The simulated star colours and galaxy shapes draw on NASA’s [star types](https://science.nasa.gov/universe/stars/types/) and [Webb’s First Deep Field](https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image/). The [DESI fly-throughs](https://www.desi.lbl.gov/education-outreach/interactive-visualizations/) inspired the long filaments and open spaces. This flight uses generated positions, independent of any survey catalogue.
 
 Heliova is a visual atlas. Its simulated clock and fixed star positions make it unsuitable for predicting the sky on a particular date. The licences below apply to their respective assets. The Gaia sample has a noncommercial restriction.
 

@@ -2,7 +2,17 @@
 const Flight=(()=>{
   const order=[[0,3],[0,1],[0,2],[0,5],[0,6],[0,7],[0,8],[0,9],[1,0],
     [4,0],[3,13],[3,11],[3,10],[2,0],[3,1],[3,2],[3,3],[3,4],[3,5],[3,6],
-    [3,7],[3,8],[3,12],[3,9]];
+    [3,7],[3,8],[3,12],[3,9],[3,14]];
+  // A wheel gesture pulls away from the selected planet. The other seven
+  // close-ups and the fictional detour belong to the guided tour.
+  function zoomRoute(mode,id){
+    const outer=order.slice(order.findIndex(([m])=>m===1));
+    const route=outer.filter(([m,n])=>m!==3||(n!==9&&n!==12));
+    if(mode===0)return [[0,id],...route];
+    if(mode===3&&(id===12||id===9))return order.slice(order.findIndex(([m,n])=>m===3&&n===id));
+    const i=route.findIndex(([m,n])=>m===mode&&n===id);
+    return i<0?[]:route.slice(i);
+  }
   function next(mode,id){
     if(mode===0&&(id===0||id===4))return order[0];
     const i=order.findIndex(([m,n])=>m===mode&&(mode===1||mode===4||id===n));
@@ -16,12 +26,11 @@ const Flight=(()=>{
     const step=Math.min(Math.abs(diff)*(1-Math.exp(-8*dt)),dt*.82);
     return at+Math.sign(diff)*step;
   }
-  function segment(at){
-    const last=order.length-1;
+  function segment(at,last=order.length-1){
     if(at>=last)return {index:last,t:0};
     const i=Math.floor(at),phase=at-i;
-    if(phase>.92)return {index:i+1,t:0};
-    return {index:i,t:Math.max(0,(phase-.08)/.84)};
+    if(phase>=.88)return {index:i+1,t:0};
+    return {index:i,t:Math.max(0,(phase-.12)/.76)};
   }
   const threshold=Math.log(1.7);
   // Log space keeps even repeated zooms reversible, without huge coordinates.
@@ -51,6 +60,6 @@ const Flight=(()=>{
       oldX:-1.6*q,newX:1.48*(1-q),arc:Math.sin(q*Math.PI)*.24,
       fade:ease(Math.min(1,q*1.4)),q};
   }
-  return {next,order,stride,follow,segment,threshold,shift,lens,label,pose};
+  return {next,order,zoomRoute,stride,follow,segment,threshold,shift,lens,label,pose};
 })();
 if(typeof module!=='undefined')module.exports=Flight;

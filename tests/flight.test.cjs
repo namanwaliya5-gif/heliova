@@ -21,7 +21,7 @@ test('tour visits every planet, stellar remnants and structures before speculati
   assert.deepEqual(visited, ['Earth','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune',
     'Solar System','Stars','Nebula','Neutron Star','Black Hole','Milky Way','Andromeda','Triangulum',
     'Whirlpool','Local Group','Galaxy Cluster','Supercluster','Cosmic Web','Observable Universe',
-    'Wormhole','Multiverse']);
+    'Wormhole','Multiverse','Infinite Deep Space']);
   assert.deepEqual(F.next(0,4), [0,3]);
   assert.equal(B.catalogue[5][5], 'Speculative');
   assert.equal(B.catalogue[8][5], 'Speculative');
@@ -96,4 +96,61 @@ test('new scripts are available in the offline packer and load before app startu
     assert.match(html,new RegExp('<script src="'+name+'[.]js[?]v=[0-9]+"></script>'));
     assert.ok(html.indexOf(name+'.js') < html.indexOf('app.js'));
   }
+});
+
+test('the pullback keeps all planets and matches both ends without an Earth duplicate',()=>{
+ const Solar=require('../solar');
+ const pen=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(obj,k)=>obj[k]??(()=>{})});
+ for(const physical of [false,true])for(const id of A.planets){
+   const args=[pen,510,350,280,5.6,.59,6408,false,physical];
+   const before={id,q:0,x:574,y:334,r:212};
+   const normal=Solar.scene(...args);
+   let prev;
+   for(let k=0;k<=80;k++){
+     const points=Solar.scene(...args,{...before,q:F.pose(k/80).q});
+     assert.equal(points.length,9);assert.equal(new Set(points.map(p=>p.id)).size,9);
+     const curr=points.find(p=>p.id===id);
+     if(k===0)assert.ok(Math.hypot(curr.x-574,curr.y-334,curr.ri-212)<1e-8);
+     if(prev)assert.ok(curr.ri<=prev.ri&&Math.hypot(curr.x-prev.x,curr.y-prev.y)<20);
+     if(k===80)assert.deepEqual(points,normal);
+     if(k>0)assert.ok(points.every(p=>p.ri>0));
+     prev=curr;
+   }
+ }
+});
+
+test('distant sectors have stable locations, mixed stellar colours and distinct galaxies',()=>{
+ const first=B.sector(-17);
+ for(const i of [0,5,14,33,1e4,1e7,2**32,2**43,2**45,-1e9])B.sector(i);
+ assert.deepEqual(B.sector(-17),first);
+ assert.notDeepEqual(B.sector(9)[0],B.sector(2**32+9)[0]);
+ assert.equal(new Set(first.map(p=>p[7])).size,3);
+ assert.ok(new Set(first.filter(p=>p[7]==='star').map(p=>p[8])).size>=6);
+});
+
+test('the deep field fills the sky and retraces its filaments after cache eviction',()=>{
+ const before=global.document;
+ const W=320,H=180;
+ let frame;
+ const ctx=new Proxy({
+   canvas:{width:W,height:H},
+   getTransform:()=>({a:1,b:0,c:0,d:1,e:W/2,f:H/2}),
+   createImageData:(w,h)=>({data:new Uint8ClampedArray(4*w*h)}),
+   putImageData:img=>{frame=img.data.slice()},
+   createRadialGradient:()=>({addColorStop(){}})
+ },{get:(obj,k)=>obj[k]??(()=>{})});
+ const field=depth=>{
+   frame=null;
+   B.draw(ctx,14,W/2,H/2,75,.2,.28,1,depth);
+   assert.ok(frame&&frame.length===4*W*H);
+   assert.ok(frame.filter((b,i)=>i%4===0&&b>15).length>1800);
+   return frame;
+ };
+ try{
+   global.document={createElement:()=>({getContext:()=>ctx})};
+   const a=field(.84);
+   assert.notDeepEqual(field(1.25),a);
+   field(20000);
+   assert.deepEqual(field(.84),a);
+ }finally{global.document=before}
 });

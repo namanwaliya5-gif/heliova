@@ -53,6 +53,9 @@ test('a standalone build contains the current stylesheet, scripts and both disc 
    assert.doesNotMatch(doc,/<script src=|<link rel="stylesheet"/);
    assert.match(doc,/const Neighbors=/);
    assert.match(doc,/body\.clean/);
+   const embedded=doc.match(/<audio id="score"[^>]+src="data:audio\/mpeg;base64,([^"]+)"/);
+   assert.ok(embedded);
+   assert.deepEqual(Buffer.from(embedded[1],'base64'),fs.readFileSync(path.join(root,'audio/beyond-the-stars.mp3')));
    for(let i=0;i<4;i++)assert.ok(doc.includes('"'+C.file(i)+'":"data:image/jpeg;base64,'));
  }finally{fs.rmSync(tmp,{recursive:true})}
 });

@@ -127,7 +127,7 @@ dialog p{font-size:14px;color:#bec7d4;line-height:1.65}
 @media(max-width:1160px){.actions{gap:0}.actions button{width:33px}}
 @media(max-width:950px){#home{font-size:0;gap:0}#clock{display:none}}
 @media(max-width:950px) and (orientation:landscape){#views{left:39%}#views button{font-size:11px;padding:5px 6px}.actions button{width:28px}}
-@media(max-width:610px) and (orientation:landscape){#fullscreen,#audio{display:none}}
+@media(max-width:610px) and (orientation:landscape){#fullscreen{display:none}}
 
 @media(max-width:380px) and (orientation:portrait){#views button{font-size:10px;padding:6px 5px}.actions button{width:31px}}
 
@@ -208,7 +208,7 @@ h1.compact{font-size:clamp(34px,4.4vw,84px);overflow-wrap:anywhere}
  #speculation{top:17%;font-size:9px;padding:2px 8px}
 }
 
-#choose{padding:6px 13px;border:1px solid #d9b68755;color:var(--gold);border-radius:19px;margin-right:6px}
+#choose,#original{padding:6px 13px;border:1px solid #d9b68755;color:var(--gold);border-radius:19px;margin-right:6px}
 #film~#toast{z-index:5}
 /* Cinema leaves the artwork visible and brings back controls on input. */
 #cinema{gap:5px;width:auto;border-radius:20px;padding:0 11px;color:var(--gold);font:600 12px 'Segoe UI',sans-serif;background:#e9bd8212}

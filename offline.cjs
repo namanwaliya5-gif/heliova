@@ -11,6 +11,8 @@ for(const file of fs.readdirSync(path.join(base,'maps'))){
 }
 let html=read('index.html').replace(/<link rel="stylesheet" href="style\.css\?v=\d+">/,()=>'<style>'+read('style.css')+'</style>')
  .replace(/<script src="([a-z]+\.js)\?v=\d+"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>')
+ .replace('src="audio/beyond-the-stars.mp3"',()=> 'src="data:audio/mpeg;base64,'+
+    fs.readFileSync(path.join(base,'audio/beyond-the-stars.mp3')).toString('base64')+'"')
  .replace('</head>',()=>'<script>window.HELIOVA_MAPS='+JSON.stringify(maps)+'</script></head>');
 fs.writeFileSync(path.join(process.cwd(),'Heliova.html'),html);
 console.log('Created Heliova.html');

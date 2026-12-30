@@ -17,7 +17,27 @@ const Solar=(()=>{
      return {x:cx+x*r*perspective,y:cy+y*r*perspective,z,perspective,light:[-x,y,-z]};
    };
  }
- function scene(ctx,cx,cy,r,turn,tilt,days,paths,physical=false){
+ function markerRadius(id,r,perspective,physical){
+   const natural=sizes[id]*r*perspective;
+   return physical?Math.max(id?2.5:6,Math.min(id?14:22,natural*.36)):Math.max(id?3.4:11,natural);
+ }
+ // Place the *same* orbiting body at the centre of its close-up. The camera
+ // first tracks the planet and then hands the view over to the Sun.
+ function pullback(cx,cy,r,turn,tilt,days,physical,from){
+   const {id,q}=from, index=planets.indexOf(id);
+   const scale=8**(1-q);
+   const lock=1-q*q*(3-2*q);
+   const p=index<0?{x:0,y:0,perspective:1}:camera(0,0,r,turn,tilt)(orbit(index,days,undefined,physical));
+   const end=markerRadius(id,r,p.perspective,physical);
+   return {cx:cx+(from.x-cx-p.x*scale)*lock,cy:cy+(from.y-cy-p.y*scale)*lock,
+     radius:r*scale,focusRadius:end*(from.r/end)**(1-q)};
+ }
+ function scene(ctx,cx,cy,r,turn,tilt,days,paths,physical=false,from=null){
+   let approach;
+   if(from){
+     approach=pullback(cx,cy,r,turn,tilt,days,physical,from);
+     cx=approach.cx;cy=approach.cy;r=approach.radius;
+   }
    const map=camera(cx,cy,r,turn,tilt);
    ctx.save();
    ctx.globalCompositeOperation='lighter';
@@ -49,9 +69,11 @@ const Solar=(()=>{
    ctx.restore();
    return [0,...planets].map((id,i)=>{
      const p=id?map(orbit(i-1,days,undefined,physical)):{x:cx,y:cy,z:0,perspective:1,light:[0,0,1]};
-     return {...p,id,ri:physical?Math.max(id?2.5:6,Math.min(id?14:22,sizes[id]*r*p.perspective*.36)):Math.max(id?3.4:11,sizes[id]*r*p.perspective)};
+     const ri=from?.id===id?approach.focusRadius:
+       markerRadius(id,r,p.perspective,physical)*(from?Math.min(1,from.q*1.68):1);
+     return {...p,id,ri};
    });
  }
- return {camera,scene};
+ return {camera,scene,pullback};
 })();
 if(typeof module!=='undefined')module.exports=Solar;

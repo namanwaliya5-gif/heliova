@@ -112,16 +112,20 @@ const Cosmos=(()=>{
      ctx.drawImage(source,0,0,source.width,source.width,-1.1,-1.1,2.2,2.2);
      ctx.restore();
    }
+   // Use the small disc for distant spirals. Bring in the full-resolution
+   // texture only as a galaxy approaches, blending across the boundary.
    if(plate){
-     for(const distance of [-.052,-.024,0,.024,.052]){
+     const high=thumb?Math.min(1,Math.max(0,(r-105)/50)):1;
+     if(high<1)layer(plate.diffuse,0,1-high);
+     if(high>0)for(const distance of [-.052,-.024,0,.024,.052]){
        const outer=Math.abs(distance)>.03;
-       layer(plate.diffuse,distance*k,(outer?.068:.135)*(1+near*.8));
+       layer(plate.diffuse,distance*k,high*(outer?.068:.135)*(1+near*.8));
      }
-     layer(plate.image,0,.93);
+     if(high>0)layer(plate.image,0,.93*high);
    }
    // Project the full 3D population. These points cross the edge of the thin
    // disc at different heights, even if the observer is exactly in its plane.
-   const n=thumb?560:quality<.65?2200:quality<.9?4200:9700;
+   const n=thumb?Math.min(560,Math.ceil(3.6*r)):quality<.65?2200:quality<.9?4200:9700;
    const pixel=(thumb?.78:Math.min(1.4,.72+r*.00058))/r;
    function population(front){
      for(let i=0;i<7*n;i+=7){
