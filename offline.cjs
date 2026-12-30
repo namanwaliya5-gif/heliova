@@ -5,8 +5,8 @@ const base=__dirname;
 const read=name=>fs.readFileSync(path.join(base,name),'utf8');
 const maps={};
 for(const file of fs.readdirSync(path.join(base,'maps'))){
- if(!/\.(jpg|png)$/.test(file)) continue;
- const type=file.endsWith('png')?'png':'jpeg';
+ if(!/\.(jpg|png|webp)$/.test(file)) continue;
+ const type=file.endsWith('jpg')?'jpeg':file.split('.').pop();
  maps[file]='data:image/'+type+';base64,'+fs.readFileSync(path.join(base,'maps',file)).toString('base64');
 }
 let html=read('index.html').replace(/<link rel="stylesheet" href="style\.css\?v=\d+">/,()=>'<style>'+read('style.css')+'</style>')

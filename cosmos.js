@@ -53,7 +53,48 @@ const Cosmos=(()=>{
  function mist(ctx,x,y,rx,ry,color,opacity){
    ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);glow(ctx,0,0,1,color,opacity);ctx.restore();
  }
- function disk(ctx,id,x,y,r,yaw,tilt,roll,quality=1){
+ // The lilac light belongs only to this illustration of M31. These points
+ // stay in a fixed volume, separate from the measured nearby-star catalogues.
+ const violet=(()=>{
+   const rnd=random(312031),normal=()=>rnd()+rnd()+rnd()-1.5;
+   const knots=Array.from({length:34},(_,i)=>{
+     const a=tau*(i+.25*rnd())/34,d=.61+.34*rnd();
+     return [d*Math.cos(a),d*Math.sin(a),normal()*.108,.025+.109*rnd()];
+   });
+   const points=Array.from({length:1260},(_,i)=>{
+     const [x,y,z,w]=knots[i%knots.length],b=rnd()**6;
+     if(i%4!==0)return [x+w*normal(),y+w*normal(),z+w*.52*normal(),b,false];
+     return [3.2*rnd()-1.6,1.92*rnd()-.96,rnd(),b,true];
+   });
+   return function accents(g,r,u,v,s,k){
+     const taper=Math.min(1,r/136);
+     for(const [x,y,z,w] of knots){
+       const d=x*v+y*u,X=x*u-y*v,Y=d*s-z*k;
+       mist(g,X,Y,w*1.94,w*(.53+.8*Math.abs(s)),'148,69,250',(.061+.038*d)*taper);
+     }
+     for(const [x,y,z,b,foreground] of points){
+       const d=x*v+y*u,depth=foreground?z:d*k+z*s;
+       const q=1/(1-depth*(.12+.16*Math.min(1,r/1150)));
+       const X=(foreground?x-.24*v*z:x*u-y*v)*q;
+       const Y=(foreground?y+.32*(s-.296)*z:d*s-z*k)*q;
+       const light=taper*Math.min(1,Math.hypot(X,Y)*2.6)*(.36+.64*b)*(.82+.18*depth);
+       const w=Math.min(2.7,.58+.0015*r)*(.64+b*(foreground?1.68:.88))*q/r;
+       if(b>.54){
+         glow(g,X,Y,7*w,foreground?'148,80,255':'175,92,255',.49*light);
+         glow(g,X,Y,2.2*w,'184,130,255',.88*light);
+       }
+       g.globalAlpha=Math.min(1,light);
+       g.fillStyle=b>.54?'#f5f3ff':foreground?'#cab3ff':'#b195ff';
+       g.fillRect(X-w*.5,Y-w*.5,w,w);
+       if(foreground&&b>.90){
+         g.globalAlpha=light*.34;g.fillRect(X-w*3,Y-w*.13,w*6,w*.26);
+         g.fillRect(X-w*.13,Y-w*3,w*.26,w*6);
+       }
+       g.globalAlpha=1;
+     }
+   };
+ })();
+ function disk(ctx,id,x,y,r,yaw,tilt,roll,quality=1,opacity=1){
    const plate=plates.get(id),thumb=quality<.3;
    if(!clouds.has(id))clouds.set(id,field(id,9700));
    const stars=clouds.get(id);
@@ -62,11 +103,12 @@ const Cosmos=(()=>{
    const near=Math.exp(-h*3.8),bulge=[.255,.325,.132,.18][id];
    ctx.save();ctx.translate(x,y);ctx.rotate(roll);ctx.scale(r,r);
    ctx.globalCompositeOperation='lighter';
+   ctx.globalAlpha=opacity;
    mist(ctx,0,0,1.09,Math.hypot(h,.154*k),'100,131,193',.19+.12*near);
    mist(ctx,0,0,.81,Math.hypot(h*.74,.092*k),'206,162,130',.095+.21*near);
    function layer(source,dy,alpha){
      ctx.save();ctx.translate(0,dy);ctx.scale(1,aspect);ctx.rotate(yaw);
-     ctx.globalAlpha=Math.min(1,alpha);
+     ctx.globalAlpha=opacity*Math.min(1,alpha);
      ctx.drawImage(source,0,0,source.width,source.width,-1.1,-1.1,2.2,2.2);
      ctx.restore();
    }
@@ -79,24 +121,25 @@ const Cosmos=(()=>{
    }
    // Project the full 3D population. These points cross the edge of the thin
    // disc at different heights, even if the observer is exactly in its plane.
-   const n=thumb?560:quality<.65?2200:quality<.9?4200:8900;
+   const n=thumb?560:quality<.65?2200:quality<.9?4200:9700;
    const pixel=(thumb?.78:Math.min(1.4,.72+r*.00058))/r;
    function population(front){
      for(let i=0;i<7*n;i+=7){
        const Y=stars[i]*v+stars[i+1]*u;
        if((Y*k+stars[i+2]*s>0)!==front)continue;
        const distance=Y*k+stars[i+2]*s;
-       const perspective=1/(1-distance*.12);
+       // Foreground stars separate from the disc as the camera approaches.
+       const perspective=1/(1-distance*(.12+.16*Math.min(1,r/1150)));
        const X=(stars[i]*u-stars[i+1]*v)*perspective,V=(Y*s-stars[i+2]*k)*perspective;
        const lum=stars[i+6],w=pixel*(.48+.85*lum)*perspective;
        ctx.fillStyle=stars[i+3]===1?'#ffe2bd':'#bddeff';
-       ctx.globalAlpha=Math.min(.94,lum*perspective*(plate?.57:1)*(thumb?.7:1));
+       ctx.globalAlpha=opacity*Math.min(.94,lum*perspective*(plate?.57:1)*(thumb?.7:1));
        ctx.fillRect(X-w*.5,V-w*.5,w,w);
        if(lum>.925&&!thumb){
          ctx.globalAlpha=.073;ctx.fillRect(X-1.5*w,V-1.5*w,w*3,w*3);
        }
      }
-     ctx.globalAlpha=1;
+     ctx.globalAlpha=opacity;
    }
    population(false);
    const ratio=Math.hypot(h,.63*k);
@@ -118,6 +161,7 @@ const Cosmos=(()=>{
    }
    mist(ctx,0,0,.032,.029,'255,246,223',.68*(1-.77*near));
    population(true);
+   if(id===1&&!thumb)violet(ctx,r,u,v,s,k);
    ctx.restore();
  }
  function glow(c,x,y,r,rgb,opacity){

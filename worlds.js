@@ -15,8 +15,8 @@ precision highp float;
 in vec2 pos;
 out vec4 frag;
 uniform sampler2D surfaceMap, clouds, lights, oceans, relief, rings;
-uniform vec3 lightDir;
-uniform float yaw,pitch,roll,drift,pixel;
+uniform vec3 lightDir,starTint;
+uniform float yaw,pitch,roll,drift,pixel,ringOpacity;
 uniform int body;
 uniform bool clearSky;
 const float pi=3.14159265;
@@ -43,7 +43,7 @@ void main(){
   float halo=(.055*exp(-edge*11.)+.3*exp(-edge*55.)+.61*exp(-edge*175.))*(.09+litEdge);
   if(!isEarth)halo*=body==4||body==1?.02:.26;
   if(body==0){
-    air=vec3(1.,.68,.32);
+    air=clearSky?starTint:vec3(1.,.68,.32);
     float a=atan(p.y,p.x);
     float rays=.64+.16*sin(17.*a+1.6*sin(5.*a))+.13*sin(41.*a+drift*14.)+.07*sin(129.*a);
     halo=exp(-edge*10.)*.53+exp(-edge*2.7)*.39*rays+.36*exp(-edge*65.);
@@ -58,12 +58,20 @@ void main(){
     // Subtle backlit limbs preserve crescents without lighting the far side.
     float rim=pow(1.-z,4.)*smoothstep(-.35,.45,lit);
     // Broad scattering in giant-planet cloud decks, with a dark night side.
-    if(body>=6)col+=tex*.075*pow(max(lit,0.),.3)*pow(1.-z,2.);
+    if(body>=6){
+      // Warm forward scattering at the sunward limb of each cloud deck.
+      float scatter=pow(1.-z,2.)*smoothstep(-.18,.61,lit);
+      vec3 haze=body<=7?vec3(1.,.78,.55):vec3(.36,.74,1.);
+      col+=haze*.125*scatter;
+      col+=tex*.07*smoothstep(-.15,.26,lit)*(1.-smoothstep(.12,.59,lit));
+      col*=1.+.055*diff;
+    }
     if(body>1 && body!=4 && !isEarth)col+=tex*rim*.15;
     if(body==0){
       float f=texture(surfaceMap,uv*vec2(3.,2.)+drift).r;
       float detail=dot(tex,vec3(.23,.63,.14));
       col=mix(vec3(1.,.46,.115),vec3(1.26,1.09,.83),detail)+.12*f;
+      if(clearSky)col=starTint*(.63+.57*detail+.12*f)+.14*detail;
       col*=.68+.43*sqrt(z);
     }else if(isEarth){
       vec2 cuv=uv+vec2(drift,0.);
@@ -102,7 +110,7 @@ void main(){
   if(body==7&&abs(axis.z)>.003){
     float rz=-p.y*axis.y/axis.z;
     vec3 q=vec3(p,rz);
-    vec4 ring=ringSample(length(q));
+    vec4 ring=ringSample(length(q));ring.a*=ringOpacity;
     if((d>=1.||rz>z)&&ring.a>.001){
       float t=max(0.,-dot(q,sun));
       float shade=.23+.77*smoothstep(.94,1.025,length(q+t*sun));
@@ -150,12 +158,14 @@ function renderer(canvas,images,bodies){
   gl.activeTexture(gl.TEXTURE0);
   return {
     clear(){gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT);},
-    draw(id,x,y,r,yaw,pitch,roll,drift,light,clear=false){
+    draw(id,x,y,r,yaw,pitch,roll,drift,light,clear=false,tint=null,opacity=1){
       gl.bindTexture(gl.TEXTURE_2D,textures[bodies[id].map]);
       gl.uniform2f(loc('center'),2*x/canvas.width-1,1-2*y/canvas.height);
       gl.uniform2f(loc('scale'),2*r/canvas.width,2*r/canvas.height);
       gl.uniform3fv(loc('lightDir'),light);
-      gl.uniform1i(loc('body'),id);gl.uniform1i(loc('clearSky'),+clear);
+      gl.uniform1i(loc('body'),id);gl.uniform1i(loc('clearSky'),+(id===0?!!tint:clear));
+      if(id===7)gl.uniform1f(loc('ringOpacity'),opacity);
+      if(tint)gl.uniform3fv(loc('starTint'),tint);
       for(const [k,v] of Object.entries({pixel:.68/r,extent:id===0?3.8:id===7?2.4:1.42,yaw,pitch,roll,drift}))gl.uniform1f(loc(k),v);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     }

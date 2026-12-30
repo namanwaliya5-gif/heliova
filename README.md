@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong><a href="https://namanwaliya5-gif.github.io/heliova/">Open the live atlas ↗</a></strong> &nbsp; · &nbsp;
-  <strong><a href="https://namanwaliya5-gif.github.io/heliova/#tour">Play the tour</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://namanwaliya5-gif.github.io/heliova/#cinema">Watch in Cinema</a></strong> &nbsp; · &nbsp;
   <a href="#field-guide">Field guide</a> &nbsp; · &nbsp;
   <a href="#controls">Controls</a> &nbsp; · &nbsp;
   <a href="#run-locally">Run locally</a> &nbsp; · &nbsp;
@@ -15,21 +15,32 @@
 
 The atlas runs in a desktop or mobile browser. All maps and star data ship with the project. You can also [build a single HTML file](#run-locally) for offline use.
 
+## The flight
+
+[**Watch in Cinema**](https://namanwaliya5-gif.github.io/heliova/#cinema) for a centred view with short captions. Use **F** for fullscreen and **Space** to pause. Move the pointer or tap to bring back the controls. To start in fullscreen from the atlas, select **Cinema** or press **C**.
+
+| [Saturn’s rings ↗](https://namanwaliya5-gif.github.io/heliova/#saturn) | [Nebula ↗](https://namanwaliya5-gif.github.io/heliova/#nebula) |
+| :--- | :--- |
+| [![Ice and rock particles drifting through Saturn’s rings](docs/ice.webp)](https://namanwaliya5-gif.github.io/heliova/#saturn) | [![A ridge of amber dust cuts across a blue stellar nursery](docs/nebula.webp)](https://namanwaliya5-gif.github.io/heliova/#nebula) |
+| Zoom to about **15×** to follow individual fragments. The inner bands move faster. | Drag through four layers of gas and dust. Watch nearby stars move against the glowing ridge. |
+
+[**Infinite Deep Space**](https://namanwaliya5-gif.github.io/heliova/#infinite-deep-space) is a separate simulation. Scroll through the field, then reverse direction to find the same galaxies again. The atlas generates their positions as you travel.
+
 ## Explore the atlas
 
-[Start the 23-stop tour](https://namanwaliya5-gif.github.io/heliova/#tour) for a flight from Earth through all eight planet close-ups and out to the cosmic web. Select **Stop** to explore a scene yourself. Each preview below opens that destination directly.
+[Start the 24-stop tour](https://namanwaliya5-gif.github.io/heliova/#tour) for a flight from Earth through all eight planet close-ups and out to the cosmic web. Select **Stop** to explore a scene yourself. Each preview below opens that destination directly.
 
 | [Solar System ↗](https://namanwaliya5-gif.github.io/heliova/#solar-system) | [Stars ↗](https://namanwaliya5-gif.github.io/heliova/#stars) |
 | :--- | :--- |
 | [![Eight planetary orbits and the asteroid belt around the Sun](docs/system.webp)](https://namanwaliya5-gif.github.io/heliova/#solar-system) | [![The Sun at the centre of a field of nearby stars](docs/field0.webp)](https://namanwaliya5-gif.github.io/heliova/#stars) |
 | Choose **Overhead** and follow Mercury around the Sun. | Pick a star and drag. Nearby stars shift against the more distant ones. |
-| **[Milky Way ↗](https://namanwaliya5-gif.github.io/heliova/#milky-way)** | **[Deep Space ↗](https://namanwaliya5-gif.github.io/heliova/#andromeda)** |
-| [![Spiral arms around the central bar of the Milky Way model](docs/g0.webp)](https://namanwaliya5-gif.github.io/heliova/#milky-way) | [![The inclined disc and dark dust lanes of the Andromeda model](docs/g1.webp)](https://namanwaliya5-gif.github.io/heliova/#andromeda) |
+| **[Milky Way ↗](https://namanwaliya5-gif.github.io/heliova/#milky-way)** | **[Andromeda ↗](https://namanwaliya5-gif.github.io/heliova/#andromeda)** |
+| [![Spiral arms around the central bar of the Milky Way model](docs/g0.webp)](https://namanwaliya5-gif.github.io/heliova/#milky-way) | [![Violet stars trace the dust lanes around Andromeda’s bright core](docs/m31.webp)](https://namanwaliya5-gif.github.io/heliova/#andromeda) |
 | Select **Edge-on** to see the thin disc cut across the central bulge. | Compare Andromeda’s dust lanes with the arms of [Triangulum](https://namanwaliya5-gif.github.io/heliova/#triangulum) and [Whirlpool](https://namanwaliya5-gif.github.io/heliova/#whirlpool). |
 
 | [Black hole ↗](https://namanwaliya5-gif.github.io/heliova/#black-hole) | [Neutron star ↗](https://namanwaliya5-gif.github.io/heliova/#neutron-star) |
 | :--- | :--- |
-| [![A hot accretion disc curves above and below a dark central shadow](docs/black-hole.webp)](https://namanwaliya5-gif.github.io/heliova/#black-hole) | [![Two beams sweep out from a rotating neutron star](docs/neutron-star.webp)](https://namanwaliya5-gif.github.io/heliova/#neutron-star) |
+| [![A hot accretion disc curves above and below a dark central shadow](docs/lensing.webp)](https://namanwaliya5-gif.github.io/heliova/#black-hole) | [![Two beams sweep out from a rotating neutron star](docs/neutron-star.webp)](https://namanwaliya5-gif.github.io/heliova/#neutron-star) |
 | Tilt the disc to see how its far side appears to wrap around the shadow. | Follow the beams as they sweep around the pulsar’s rotation axis. |
 | **[Galaxy cluster ↗](https://namanwaliya5-gif.github.io/heliova/#galaxy-cluster)** | **[Cosmic web ↗](https://namanwaliya5-gif.github.io/heliova/#cosmic-web)** |
 | [![A concentration of warm and blue galaxy shapes around a cluster core](docs/galaxy-cluster.webp)](https://namanwaliya5-gif.github.io/heliova/#galaxy-cluster) | [![Luminous knots and filaments around dark voids in a 3D illustration](docs/cosmic-web.webp)](https://namanwaliya5-gif.github.io/heliova/#cosmic-web) |
@@ -68,7 +79,7 @@ The catalogues can overlap. Their counts do not give a unique star total. [See h
 
 ## Controls
 
-Drag or swipe to rotate. Scroll, pinch or use **+** and **−** to zoom. Keep zooming out to fly to the next stop. The planet fly-bys are arranged for viewing. Open [Solar System](https://namanwaliya5-gif.github.io/heliova/#solar-system) for orbital order.
+Drag or swipe to rotate. Scroll, pinch or use **+** and **−** to zoom. Zoom out gradually to fly between stops. Stop midway to hold the view, or reverse the scroll to return along your path. The planet fly-bys are arranged for viewing. Open [Solar System](https://namanwaliya5-gif.github.io/heliova/#solar-system) for orbital order.
 
 Zoom in as far as you like. At high magnification the camera enlarges the centre of the rendered image. Once a single pixel fills the view, further zoom changes the readout without revealing new detail. Press **R** or **Reset view** to return.
 
@@ -77,6 +88,8 @@ Tap a planet or star to visit it. On the web, copy the address to share the dest
 | Action | Keyboard |
 | :--- | :--- |
 | Worlds · Solar System · Stars · Milky Way · Deep Space | `1` · `2` · `5` · `3` · `4` |
+| Enter or leave Cinema · Toggle fullscreen | `C` · `F` |
+| Choose music or mute it · Change track | `M` · `L` |
 | Browse destinations | `←` / `→` |
 | Zoom in or out | `+` / `−` |
 | Pause or resume motion | `Space` |
@@ -85,7 +98,7 @@ Tap a planet or star to visit it. On the web, copy the address to share the dest
 
 - **Ask** searches local facts. Try `Earth and Mars` to compare radii and orbital periods, or `M31` to find Andromeda.
 - **Save image** exports a PNG without the interface. Use the eye button for a full view while exploring.
-- **?** starts a five-question quiz. Ambient audio is optional and generated on the device.
+- **?** starts a five-question quiz. Use **Music** to choose a local audio file or the soundtrack of an MP4. Playback starts on request. The file stays on your device and clears on reload.
 
 Heliova starts paused and skips camera inertia when your device requests reduced motion. On touch devices it limits render resolution and draws fewer points in dense scenes.
 
@@ -122,6 +135,7 @@ flowchart TD
     back --> frame["Combined scene"]
     scene --> frame
     globe --> frame
+    rings["Ring particles"] --> frame
     frame --> png["PNG export"]
     frame --> view["Interactive view"]
     ui["Labels and controls"] --> view
@@ -130,8 +144,9 @@ flowchart TD
 <details>
 <summary><strong>Rendering, orbital mathematics and source files</strong></summary>
 
+- [cinema.js](cinema.js) sets the camera path and dwell time for each destination. [rings.js](rings.js) blends Saturn’s bands into a field of orbiting fragments. Their sizes are exaggerated for visibility.
 - [flight.js](flight.js) defines the tour stops and smooth camera transitions. It tracks magnification on a logarithmic scale, keeping the size of the drawing buffers independent of zoom.
-- [beyond.js](beyond.js) draws seeded 3D galaxy distributions, stellar remnants and fictional scenes. In the multiverse only nearby layers are drawn, regardless of how far you travel.
+- [beyond.js](beyond.js) draws seeded 3D galaxy distributions, stellar remnants and fictional scenes. Only nearby layers are drawn in the multiverse and Infinite Deep Space. [The nebula generator](scripts/nebula.cjs) bakes four overlapping layers of turbulent gas with Node.js and ImageMagick.
 - [worlds.js](worlds.js) shades a sphere in GLSL. Earth combines a 4096 × 2048 day map with city lights, clouds, relief and a water mask. Saturn’s rings use a tilted plane. If WebGL 2 fails to initialise, [fallback.js](fallback.js) samples surface maps on the CPU.
 - [atlas.js](atlas.js) solves Kepler’s equation with Newton iterations. [solar.js](solar.js) projects the planets, orbit lines and asteroid belt through a shared perspective camera and lights each planet from the direction of the Sun.
 - [gaia.js](gaia.js) decodes 18-byte records from [gaiadata.js](gaiadata.js). [stars.js](stars.js) projects the active catalogue around the selected star. Brightness depends on absolute magnitude and camera distance.
@@ -148,7 +163,7 @@ Heliova is a visual atlas. Its simulated clock and fixed star positions make it 
 
 The orbit model starts 6,408 days after J2000 and uses fixed elements, with the Earth–Moon barycentre representing Earth. At 1×, each second advances the Solar System by two Earth days. One AU is an astronomical unit and one ly is a light-year.
 
-Rotation, lighting, cloud motion and the Moon’s position in close-up are illustrative. The distant sky includes generated stars. The guided flight changes scale between stops. It is not a continuous distance measurement. The galaxy models illustrate arm shapes, orientations and satellite positions. The black hole illustrates light bending, and the pulsar spins at a reduced speed. Stellar brightness and point sizes are compressed for visibility.
+Rotation, lighting, cloud motion and the Moon’s position in close-up are illustrative. The distant sky includes generated stars. The guided flight changes scale between stops. It is not a continuous distance measurement. The galaxy models illustrate arm shapes, orientations and satellite positions. The violet halos around Andromeda, nebula colours and stellar close-ups are artistic choices. Only the star maps use catalogue positions. The black hole illustrates light bending, and the pulsar spins at a reduced speed. Stellar brightness and point sizes are compressed for visibility.
 
 </details>
 

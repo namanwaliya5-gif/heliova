@@ -28,7 +28,7 @@ const Stellar=(()=>{
  }
  function magnitude(absolute,pc){return absolute+5*Math.log10(Math.max(.001,pc))-5}
  function distance(id){return Math.hypot(...xyz[id])*3.26156}
- function draw(ctx,cx,cy,r,focus,id,turn,tilt,zoom,gaia=false,quality=1){
+ function draw(ctx,cx,cy,r,focus,id,turn,tilt,zoom,gaia=false,quality=1,clean=false){
    const a=Math.cos(turn),b=Math.sin(turn),s=Math.sin(tilt),c=Math.cos(tilt);
    const depth=(gaia?42:12)/zoom,focal=2.35*r;
    const hits=[],labels=[];
@@ -58,7 +58,7 @@ const Stellar=(()=>{
    }
    ctx.globalAlpha=1;
    const selected=labels.find(p=>p.selected);
-   if(selected){
+   if(selected&&!clean&&zoom<=12){
      const {px,py}=selected;
      ctx.strokeStyle='#ebcc948e';ctx.lineWidth=1;
      for(let k=0;k<4;k++){

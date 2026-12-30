@@ -10,7 +10,7 @@ const Atlas = (() => {
     ['Moon','Natural satellite','moon',1737.4,27.322,0,'The Moon spins once per orbit around Earth. That keeps nearly the same hemisphere facing us. The dark plains are ancient lava flows.'],
     ['Mars','Rocky planet','mars',3389.5,686.98,1.52371034,'Iron oxides give Mars its rusty color. Look for the dark scar of Valles Marineris stretching across the equator.'],
     ['Jupiter','Gas giant','jupiter',69911,4332.59,5.202887,'Jupiter spins in under ten hours. Opposing jet streams draw its clouds into bands, with the Great Red Spot swirling between them.'],
-    ['Saturn','Gas giant','saturn',58232,10759.22,9.53667594,'Fragments of ice orbit Saturn in thin rings. Tilt the view edge-on and watch how little of the rings remains visible.'],
+    ['Saturn','Gas giant','saturn',58232,10759.22,9.53667594,'Zoom in to fly into the rings. Ice and rock fragments drift past one another. Their sizes are exaggerated so you can follow individual pieces.'],
     ['Uranus','Ice giant','uranus',25362,30688.5,19.18916,'Uranus rolls around the Sun on its side. Near each pole, a summer of almost continuous sunlight lasts about 21 Earth years.'],
     ['Neptune','Ice giant','neptune',24622,60182,30.06992,'Even in faint sunlight, winds sweep across Neptune faster than the speed of sound on Earth. One orbit takes nearly 165 years.']
   ].map(([name,type,map,radius,period,au,story],id)=>({id,name,type,map:map+'.jpg',radius,period,au,story}));

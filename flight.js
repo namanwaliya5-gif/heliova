@@ -1,20 +1,35 @@
 // Each stop is a camera composition. The fly-bys are not an ephemeris.
 const Flight=(()=>{
   const order=[[0,3],[0,1],[0,2],[0,5],[0,6],[0,7],[0,8],[0,9],[1,0],
-    [4,0],[3,11],[3,10],[2,0],[3,1],[3,2],[3,3],[3,4],[3,5],[3,6],
+    [4,0],[3,13],[3,11],[3,10],[2,0],[3,1],[3,2],[3,3],[3,4],[3,5],[3,6],
     [3,7],[3,8],[3,12],[3,9]];
   function next(mode,id){
     if(mode===0&&(id===0||id===4))return order[0];
     const i=order.findIndex(([m,n])=>m===mode&&(mode===1||mode===4||id===n));
-    return order[i+1]||null;
+    return i<0?null:order[i+1]||null;
   }
   const ease=t=>t*t*(3-2*t);
+  const stride=1.45;
+  function follow(at,to,dt){
+    const diff=to-at;
+    if(Math.abs(diff)<.00015)return to;
+    const step=Math.min(Math.abs(diff)*(1-Math.exp(-8*dt)),dt*.82);
+    return at+Math.sign(diff)*step;
+  }
+  function segment(at){
+    const last=order.length-1;
+    if(at>=last)return {index:last,t:0};
+    const i=Math.floor(at),phase=at-i;
+    if(phase>.92)return {index:i+1,t:0};
+    return {index:i,t:Math.max(0,(phase-.08)/.84)};
+  }
   const threshold=Math.log(1.7);
   // Log space keeps even repeated zooms reversible, without huge coordinates.
   function shift(value,factor){
     return factor>0&&Number.isFinite(factor)?value+Math.log(factor):value;
   }
   function lens(log,mode,galaxy){
+    if(mode===3&&galaxy===14)return {optical:1,span:1,depth:-log/Math.log(2)};
     const endless=mode===3&&galaxy===9;
     // Once a texel covers several pixels, magnify a viewport crop instead of
     // feeding enormous transforms to Canvas/WebGL or crossing the near plane.
@@ -36,6 +51,6 @@ const Flight=(()=>{
       oldX:-1.6*q,newX:1.48*(1-q),arc:Math.sin(q*Math.PI)*.24,
       fade:ease(Math.min(1,q*1.4)),q};
   }
-  return {next,order,threshold,shift,lens,label,pose};
+  return {next,order,stride,follow,segment,threshold,shift,lens,label,pose};
 })();
 if(typeof module!=='undefined')module.exports=Flight;

@@ -19,7 +19,7 @@ test('tour visits every planet, stellar remnants and structures before speculati
     visited.push(label);
   }
   assert.deepEqual(visited, ['Earth','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune',
-    'Solar System','Stars','Neutron Star','Black Hole','Milky Way','Andromeda','Triangulum',
+    'Solar System','Stars','Nebula','Neutron Star','Black Hole','Milky Way','Andromeda','Triangulum',
     'Whirlpool','Local Group','Galaxy Cluster','Supercluster','Cosmic Web','Observable Universe',
     'Wormhole','Multiverse']);
   assert.deepEqual(F.next(0,4), [0,3]);
@@ -76,7 +76,7 @@ test('all deep scenes render finite geometry, including remote multiverse layers
   }});
   global.document={createElement(){return {getContext:()=>ctx}}};
   try{
-    for(let i=4;i<=12;i++){
+    for(let i=4;i<=14;i++){
       const before=draws;
       B.draw(ctx,i,200,140,120,.5,.2,.7,0);
       assert.ok(draws>before);

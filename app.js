@@ -13,7 +13,13 @@
  let mode=0,target=3,galaxy=1,turn=0,tilt=.25,zoom=1,logZoom=0,goal=0,time=0,days=6408,speed=1,skyMode=-1;
  let play=!reduced,showClouds=true,showPaths=true,showNames=true,dirty=true,soft=false,renderer;
  let width,height,dpr,portrait,cx,cy,radius,ease=1,prev=0,toastTimer;
+ let cinema=false,paused=false,viewTurn,viewTilt,path=0;
+ let centreX,centreY,baseRadius;
+ const driftStars=Cinema.starfield(Atlas.random(936));
+ let journey=null;
  let travel=null,tour=false,dwell=0,depth=0,span=1;
+ const grains=$('grains'),ice=grains.getContext('2d');
+ let renderRings;
  const lensCanvas=$('lens'),lensCtx=lensCanvas.getContext('2d');
  const focus=[0,0,0],sequence=[0,1,4,2,3];
  const gaiaFeatured=Stellar.rows.slice(Stellar.hygCount).map((_,i)=>i+Stellar.hygCount).sort((a,b)=>Stellar.distance(a)-Stellar.distance(b)).slice(0,5);
@@ -68,6 +74,13 @@
      }catch(err){console.warn('Using stellar field for '+catalogue[i][0],err)}
    }
  }
+ async function loadNebula(){
+   try{
+     await load('nursery.webp');Beyond.install(images['nursery.webp']);
+     if(thumbs[23])galaxyThumb(13);
+     dirty=true;
+   }catch{console.warn('Using the stellar field without the cloud layers.')}
+ }
  function paintSky(){
    const g=sky.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
    Cosmos.sky(g,width,height,images[stars],mode===2||mode===3);skyMode=mode;
@@ -87,10 +100,23 @@
    cy=portrait?(height<741?96:108)+available*.48:height*(height<550?.44:.46);
    if(clean){cx=width/2;cy=height/2}
    const base=clean?Math.min(width*(mode===0?.35:.34),height*.408):r;
-   radius=base*(mode===4?1:zoom)*(.79+.21*ease*ease*(3-2*ease));
+   centreX=cx;centreY=cy;baseRadius=base;
+   viewTurn=turn;viewTilt=tilt;
+   let scale=1;
+   if(cinema&&!reduced){
+     const move=Cinema.camera(mode,sceneId(),dwell);
+     cx+=base*move.x;cy+=base*move.y;
+     viewTurn+=move.yaw;viewTilt+=move.pitch;scale=move.scale;
+   }
+   radius=scale*base*(mode===4?1:zoom)*(.79+.21*ease*ease*(3-2*ease));
    if(travel){
      const p=Flight.pose(travel.t);
-     if(mode===0){
+     if(mode===2&&travel.id===10){
+       radius*=1+2.3*(1-p.q);
+     }else if(mode===3&&galaxy===1&&travel.mode===2){
+       radius*=.045+.955*p.q;
+       cx+=base*1.33*(1-p.q);cy-=p.arc*base;
+     }else if(mode===0){
        cx+=p.newX*base;cy-=p.arc*base;
        radius*=Math.max(.001,p.arrive);
      }else if(mode===4)zoom*=1+9*(1-p.q);
@@ -114,17 +140,18 @@
      title=source[0];eyebrow=gaia?'Nearby stars · Gaia DR3':'Nearby stars · HYG';
      story=star?'Fly to a star by tapping its light. Drag to orbit your selection and watch closer stars move across the background.':'Our Sun sits at the centre of this local map. Choose a nearby star to move the camera there, then drag to orbit it.';
      stats=[['From the Sun',Stellar.distance(star).toFixed(2)+' ly'],[gaia?'Source':'Spectrum',gaia?(star?'Gaia DR3':'Sun'):source[6]||'Unknown'],['Catalogue',(gaia?stellarRows.length-Stellar.hygCount:Stellar.hygCount).toLocaleString('en-US')+' stars']];
-     jump='Find our galaxy';
+     jump='Visit Nebula';
    }else{
      title=g[0];eyebrow=g[1];story=g[2];
      const next=Flight.next(mode,currentGalaxy());
-     jump=next?'Visit '+catalogue[next[1]][0]:'Back to Earth';
+     jump=galaxy===14&&mode===3?'Visit Nebula':next?'Visit '+catalogue[next[1]][0]:'Back to Earth';
      stats=[['Type',g[4]],[mode===2?'Our location':'From Earth',mode===2?'Orion Spur':g[3]],[g[0]==='Whirlpool'?'Constellation':'Group',g[5]]];
    }
    if(mode===3&&galaxy>=4){
      stats=[['Contents',g[3]],[galaxy===8?'Diameter':'Feature',g[4]],['View',g[5]]];
    }
-   $('speculation').hidden=!(mode===3&&(galaxy===9||galaxy===12));
+   $('speculation').hidden=!(mode===3&&[9,12,14].includes(galaxy));
+   $('speculation').textContent=galaxy===14?'Endless simulation':'Speculative · Fiction';
    $('eyebrow').textContent=eyebrow;$('title').textContent=title;$('title').className=title.length>=12?'long compact':title.length>=8?'long':'';
    $('story').textContent=story;
    $('facts').replaceChildren(...stats.map(([k,v])=>{
@@ -181,6 +208,8 @@
    });
  }
  const currentGalaxy=()=>mode===2?0:galaxy;
+ const sceneId=()=>mode===0?target:mode===1||mode===4?0:currentGalaxy();
+ const stopIndex=()=>Flight.order.findIndex(([m,id])=>m===mode&&id===sceneId());
  function setTour(on){
    tour=on;dwell=0;
    const bt=$('tour');
@@ -190,13 +219,21 @@
    press(bt,on);dirty=true;
  }
  function reset(){
+   journey=null;
    travel=null;setTour(false);zoom=1;logZoom=goal=depth=0;span=1;
    velocityX=velocityY=0;turn=mode===0?longitude[target]:mode===1?5.6:mode===4?-.41:0;
    tilt=mode===4?.42:mode>=2?catalogue[currentGalaxy()][7]:mode===1?.59:target===7?.38:.25;
    press($('angle'),false);
    dirty=true;
  }
+ const destination=()=>mode===0?bodies[target].name.toLowerCase():mode===1?'solar-system':mode===4?(gaia?'gaia'+(star?'-'+stellarRows[star][7]:''):'stars'+(star?'-'+star:'')):mode===2?'milky-way':nameKey(galaxy);
+ function saveRoute(key){
+   if(location.hash!=='#'+key&&location.protocol!=='file:'){
+     try{history.replaceState(null,'','#'+key)}catch{/* A sandboxed embed can disable navigation. */}
+   }
+ }
  function visit(view,i,catalog){
+   journey=null;
    travel=null;setTour(false);
    const nextGaia=view===4&&(catalog??(i===undefined?gaia:i>=Stellar.hygCount));
    const transfer=view===4&&mode===4&&gaia===nextGaia;
@@ -212,13 +249,10 @@
    if(view===3)galaxy=i||1;
    if(transfer){logZoom=Math.min(logZoom,Math.log(15));goal=star?Math.log(2.3):0;dirty=true}else reset();
    ease=reduced||transfer?1:0;
-   const key=mode===0?bodies[target].name.toLowerCase():mode===1?'solar-system':mode===4?(gaia?'gaia'+(star?'-'+stellarRows[star][7]:''):'stars'+(star?'-'+star:'')):mode===2?'milky-way':nameKey(galaxy);
-   if(location.hash!=='#'+key&&location.protocol!=='file:'){
-     try{history.replaceState(null,'','#'+key)}catch{/* A sandboxed embed can disable navigation. */}
-   }
+   saveRoute(cinema?'cinema':destination());
    if(skyMode!==mode)paintSky();
    pins.length=0;labels.replaceChildren();info();drawRail();
-   if(!reduced&&document.querySelector('.readout'))document.querySelector('.readout').animate([{opacity:0},{opacity:1}],{duration:380});
+   if(!reduced&&!cinema&&document.querySelector('.readout'))document.querySelector('.readout').animate([{opacity:0},{opacity:1}],{duration:380});
  }
  // Keep both bodies in 3D during fly-bys. The previous scene shares the
  // same viewport and is discarded once the next camera settles.
@@ -226,17 +260,68 @@
    const next=Flight.next(mode,mode===0?target:currentGalaxy());
    if(!next)return;
    const continuous=tour;
-   const old={mode,id:mode===0?target:currentGalaxy(),turn,tilt,r:radius||1,x:cx,y:cy,
+   const old={mode,id:sceneId(),turn:viewTurn??turn,tilt:viewTilt??tilt,r:radius||1,x:cx,y:cy,
+     w:width,h:height,
      focus:focus.slice(),star,gaia,zoom,t:0};
+   if(!reduced&&([2,3].includes(mode)!==[2,3].includes(next[0]))){
+     old.sky=document.createElement('canvas');
+     old.sky.width=sky.width;old.sky.height=sky.height;
+     old.sky.getContext('2d').drawImage(sky,0,0);
+   }
    visit(next[0],next[1],next[0]===4?gaia:undefined);
    setTour(continuous);
-   if(!reduced){travel=old;ease=1;}
+   if(!reduced){travel=old;ease=1;if(cinema)film.classList.add('dim');}
+   else if(cinema)sceneLabel();
+ }
+ // Manual flight is a reversible position along the same route as the tour.
+ // Scroll controls progress, including midway between two scenes. A narrow
+ // zone around each stop lets the visitor settle there without pixel hunting.
+ function scrub(dt){
+   const j=journey;
+   const last=Flight.order.length-1;
+   j.at=Flight.follow(j.at,j.to,dt);
+   const {index,t}=Flight.segment(j.at);
+   function settle(i){
+     const [m,id]=Flight.order[i],saved=j.views.get(i);
+     visit(m,m===4?saved?.star??0:id,m===4?gaia:undefined);
+     if(saved){turn=saved.turn;tilt=saved.tilt}
+     zoom=span=ease=1;goal=logZoom=depth=0;
+     layout();
+   }
+   if(index===last){
+     if(stopIndex()!==last)settle(last);
+     travel=null;goal=logZoom=-(j.at-last)*Flight.stride;
+   }else if(t===0){
+     if(travel||stopIndex()!==index)settle(index);
+     j.views.set(index,{turn,tilt,star});
+   }else{
+     if(!travel||j.pair!==index){
+       if(travel||stopIndex()!==index)settle(index);
+       zoom=span=ease=1;goal=logZoom=depth=0;layout();
+       j.views.set(index,{turn,tilt,star});
+       advance();
+       const saved=j.views.get(index+1);
+       if(saved){turn=saved.turn;tilt=saved.tilt}
+       j.pair=index;
+     }
+     travel.t=t;
+   }
+   journey=j;
+   if(j.at===j.start&&j.to===j.start){
+     goal=j.close;journey=null;
+   }
+   dirty=true;
  }
  function departing(){
    const from=travel,p=Flight.pose(from.t);
-   const r=from.r*p.depart;
+   const original=from.r*Math.min(width/from.w,height/from.h);
+   const pair=from.mode===2&&mode===3&&galaxy===1;
+   const anchored=from.mode===1||from.mode===4||mode===2||mode===1;
+   const separation=pair?baseRadius:0;
+   const r=pair?(original+(separation-original)*p.q)/(1+3.75*p.q):original*p.depart;
    if(r<.8)return;
-   const x=from.x+from.r*p.oldX,y=from.y+from.r*p.arc;
+   const x=pair?from.x*width/from.w*(1-p.q)+(centreX-separation*.78)*p.q:anchored?from.x*width/from.w*(1-p.q)+cx*p.q:from.x*width/from.w+original*p.oldX;
+   const y=pair?from.y*height/from.h*(1-p.q)+(centreY+separation*.83)*p.q:anchored?from.y*height/from.h*(1-p.q)+cy*p.q:from.y*height/from.h+original*p.arc;
    if(from.mode===0){
      const id=from.id;
      globe(id,x*dpr,y*dpr,r*worldSize(id)*dpr,from.turn+.15*p.q,from.tilt,
@@ -249,11 +334,14 @@
        globe(id,pt.x*dpr,pt.y*dpr,pt.ri*(1-p.q)*dpr,longitude[id],id===7?.38:.2,pt.light);
      }
    }else if(from.mode===4){
-     Stellar.draw(paper,x,y,r,from.focus,from.star,from.turn,from.tilt,from.zoom,from.gaia,quality);
+     Stellar.draw(paper,x,y,r,from.focus,from.star,from.turn,from.tilt,from.zoom,from.gaia,quality,clean);
    }else{
      const k=from.id;
-     if(k>=4)Beyond.draw(paper,k,x,y,r,from.turn,from.tilt,.62);
-     else Cosmos.disk(paper,k,x,y,r*(portrait?1.13:1.31),from.turn,from.tilt,k===1?-.44:k===3?.25:-.28,.62);
+     if(k>=4)Beyond.draw(paper,k,x,y,r*(portrait?.98:1.09),from.turn,from.tilt,quality);
+     else if(pair){
+       const yaw=from.turn+Math.atan2(Math.sin(viewTurn+.12-from.turn),Math.cos(viewTurn+.12-from.turn))*p.q;
+       Cosmos.disk(paper,0,x,y,r*(portrait?1.13:1.31),yaw,from.tilt+(.83-from.tilt)*p.q,-.28,quality);
+     }else Cosmos.disk(paper,k,x,y,r*(portrait?1.13:1.31),from.turn,from.tilt,k===1?-.44:k===3?.25:-.28,quality);
    }
  }
  function marker(index,name,x,y,action,beacon=false){
@@ -271,7 +359,21 @@
  function world(){
    const r=radius*worldSize(target);
    const light=target===3?[-.86,.34,.35]:[-.83,.34,.52];
-   globe(target,cx*dpr,cy*dpr,r*dpr,turn,tilt,light,!showClouds);
+   if(target===7){
+     const dive=cinema&&!reduced?Math.sin(Math.PI*Math.min(1,dwell/Cinema.duration(0,7)))**4:0;
+     const magnify=zoom*17**dive,size=r*17**dive*dpr;
+     const ring=Rings.approach(magnify,viewTilt,roll[7]);
+     const x=cx*dpr+size*ring.x,y=cy*dpr+size*ring.y;
+     renderer.draw(7,x,y,size,viewTurn,viewTilt,roll[7],0,light,false,null,1-ring.resolved);
+     if(ring.resolved>0){
+       if(grains.width!==display.width||grains.height!==display.height){
+         grains.width=display.width;grains.height=display.height;
+       }
+       grains.hidden=false;ice.clearRect(0,0,grains.width,grains.height);
+       renderRings??=Rings.create(images['saturn_ring_alpha.png'],mobile);
+       renderRings(ice,grains.width,grains.height,x,y,size,viewTilt,roll[7],time,ring.resolved);
+     }
+   }else globe(target,cx*dpr,cy*dpr,r*dpr,viewTurn,viewTilt,light,!showClouds);
    if(target===3&&zoom<5){
      const mx=cx+r*1.09,my=cy-r*.81,mr=r*.108;
      globe(4,mx*dpr,my*dpr,mr*dpr,.2,.04,light);
@@ -281,7 +383,7 @@
  }
  function system(){
    const r=radius*(portrait?1.09:1.36);
-   const positions=Solar.scene(paper,cx,cy,r,turn,tilt,days,showPaths&&!clean,physical);
+   const positions=Solar.scene(paper,cx,cy,r,viewTurn,viewTilt,days,showPaths&&!clean,physical);
    const boxes=[];
    for(const {x,y,id,ri} of positions){
      const w=bodies[id].name.length*(portrait?5.5:6.7)+16;
@@ -303,14 +405,20 @@
    for(let j=0;j<3;j++)focus[j]+=(target[j]-focus[j])*blend;
    flying=target.some((v,j)=>Math.abs(v-focus[j])>.0001);
    const bottom=portrait?document.querySelector('.readout').offsetTop-24:height-165;
-   const view=Stellar.draw(paper,cx,cy,radius,focus,star,turn,tilt,zoom,gaia,quality);
+   const view=Stellar.draw(paper,cx,cy,radius,focus,star,viewTurn,viewTilt,zoom,gaia,quality,clean);
+   const selected=view.labels.find(p=>p.selected);
+   if(selected&&zoom>12&&!travel){
+     const r=radius*.012*(zoom-12);
+     const tint=Stellar.tone[star].split(',').map(n=>Number(n)/255);
+     renderer.draw(0,selected.px*dpr,selected.py*dpr,r*dpr,viewTurn,viewTilt,0,(time*.001)%1,[0,0,1],false,tint);
+   }
    hits=view.hits;
    if(!showNames||clean)return;
    for(const el of pins)if(el)el.hidden=true;
    const boxes=[];
    for(const {i,px,py,selected} of view.labels.sort((a,b)=>Number(b.selected)-Number(a.selected))){
      const label=stellarRows[i][0],w=label.length*6.5+22;
-     const y=py+(selected?23:9);
+     const y=py+(selected?Math.max(23,12+radius*.012*(zoom-12)):9);
      if(px<w/2||px>width-w/2||(!portrait&&px<width*.325)||y<(portrait?99:65)||y>bottom)continue;
      if(boxes.some(([x1,y1,w1])=>Math.abs(px-x1)<(w+w1)*.5&&Math.abs(y-y1)<24))continue;
      boxes.push([px,y,w]);
@@ -321,12 +429,16 @@
    const id=currentGalaxy(),g=catalogue[id],r=radius*(portrait?1.13:1.31);
    const a=id===1?-.44:id===3?.25:-.28;
    if(id>=4){
-     Beyond.draw(paper,id,cx,cy,radius*(portrait?.98:1.09),turn,tilt,quality,depth);
+     Beyond.draw(paper,id,cx,cy,radius*(portrait?.98:1.09),viewTurn,viewTilt,quality,depth);
      return;
    }
-   Cosmos.disk(paper,id,cx,cy,r,turn,tilt,a,quality);
+   Cosmos.disk(paper,id,cx,cy,r,viewTurn,viewTilt,a,quality);
+   if(id===1&&!travel){
+     Cosmos.disk(paper,0,cx-radius*.78,cy+radius*.83,r/4.75,viewTurn+.12,.83,-.28,.60);
+     if(showNames&&!clean)marker(1,'Milky Way',cx-radius*.78,cy+radius*.83+24,()=>visit(2));
+   }
    function position(xx,yy){
-     const [px,py]=project([xx,yy,0],turn,tilt);
+     const [px,py]=project([xx,yy,0],viewTurn,viewTilt);
      return [cx+r*(px*Math.cos(a)-py*Math.sin(a)),cy+r*(py*Math.cos(a)+px*Math.sin(a))];
    }
    if(id===1||id===3){
@@ -346,24 +458,27 @@
    const modal=!!document.querySelector('dialog[open]');
    if(!dirty&&gap<(soft&&mode<2?48:mode>=2||mobile?29:16))return;
    const dt=Math.min(.1,gap/1000);prev=now;
-   if(tour&&!modal&&!pointers.size&&!travel){
+   const held=cinema&&paused;
+   if(held&&!dirty&&!flying&&Math.abs(goal-logZoom)<.0001)return;
+   if(tour&&!held&&!modal&&!pointers.size&&!travel){
      dwell+=dt;
-     if(mode===3&&galaxy===9){if(reduced)setTour(false);else goal-=dt*.46;}
-     else if(dwell>=(mode===2?5:mode===0?2.5:3.3))advance();
+     if(mode===3&&galaxy===9){if(reduced){if(cinema)pauseFilm(true);else setTour(false)}else goal-=dt*.46;}
+     else if(dwell>=(cinema?Cinema.duration(mode,sceneId()):mode===2?5:mode===0?2.5:3.3))advance();
    }
-   if(travel&&!modal){
-     travel.t+=dt/(tour?2.3:1.32);
-     if(travel.t>=1){travel=null;dirty=true;}
+   if(journey&&!modal)scrub(dt);
+   if(travel&&!journey&&!modal&&!held){
+     travel.t+=dt/(cinema?2.85:tour?2.3:1.32);
+     if(travel.t>=1){travel=null;dirty=true;if(cinema)sceneLabel()}
    }
-   if(!travel&&!tour&&goal<=-Flight.threshold&&!(mode===3&&galaxy===9)&&!modal)advance();
+   if(!journey&&!travel&&!tour&&goal<=-Flight.threshold&&!(mode===3&&(galaxy===9||galaxy===14))&&!modal)advance();
    if(!dirty&&!tour&&!travel&&!flying&&(!play||modal||pointers.size>0)&&Math.abs(goal-logZoom)<.0001&&ease===1&&Math.abs(velocityX)+Math.abs(velocityY)<.001)return;
-   if(play&&!modal&&!pointers.size){
+   if(play&&!held&&!modal&&!pointers.size){
      time+=dt*speed;
      if(mode===0)turn+=(target===2||target===8?-1:1)*dt*.021*speed;
      else if(mode===1)days+=dt*speed*2;
      else turn+=(mode===4?.037:.018)*dt*speed;
    }
-   if(!pointers.size&&!reduced&&!modal){
+   if(!pointers.size&&!reduced&&!modal&&!held){
      turn+=velocityX*dt;tilt=clamp(tilt+velocityY*dt,-1.53,1.53);
      const damping=Math.exp(-8*dt);velocityX*=damping;velocityY*=damping;
    }
@@ -373,7 +488,7 @@
    const optics=Flight.lens(logZoom,mode,galaxy);
    zoom=optics.optical;span=optics.span;depth=optics.depth;
    ease=Math.min(1,ease+dt*2.3);
-   layout();hits=[];renderer.clear();paper.clearRect(0,0,width,height);
+   grains.hidden=true;layout();hits=[];renderer.clear();paper.clearRect(0,0,width,height);
    if(mode===0)world();else if(mode===1)system();else if(mode===4)starMap(dt);else galaxies();
    if(travel){
      if(mode!==0){
@@ -382,6 +497,21 @@
        paper.fillRect(0,0,width,height);paper.restore();
      }
      departing();
+   }
+   const velocity=travel?Math.sin(Math.PI*travel.t)*1.8:Math.min(1,Math.abs(goal-logZoom)*3);
+   if(travel?.sky){
+     paper.save();paper.globalCompositeOperation='destination-over';
+     paper.globalAlpha=1-Flight.pose(travel.t).q;
+     paper.drawImage(travel.sky,0,0,width,height);paper.restore();
+   }
+   if((cinema||journey)&&!reduced){
+     if(journey)path=journey.at*.53;
+     else if(!held&&!modal)path+=dt*(.027+.28*velocity);
+     driftStars(paper,width,height,path,velocity,mobile);
+   }
+   if(music&&!held){
+     const level=.56+.16*velocity;
+     score.volume+= (level-score.volume)*(1-Math.exp(-4*dt));
    }
    labels.hidden=!!travel||span<1;
    lensCanvas.hidden=span>=1;
@@ -395,18 +525,39 @@
      const crop=img=>lensCtx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
      lensCtx.globalCompositeOperation='source-over';crop(sky);
      lensCtx.globalCompositeOperation=mode===3&&galaxy===10?'source-over':'screen';crop(layer);
-     lensCtx.globalCompositeOperation='source-over';crop(display);
+     lensCtx.globalCompositeOperation='source-over';crop(display);if(!grains.hidden)crop(grains);
    }
-   layer.style.mixBlendMode=mode===3&&galaxy===10?'normal':'screen';
-   const readout=depth>0?'Layer '+(1+Math.floor(depth)):Flight.label(logZoom);
+   layer.style.mixBlendMode=travel?.sky||mode===3&&galaxy===10?'normal':'screen';
+   const readout=journey&&travel?Math.round(100*travel.t)+'%':mode===3&&galaxy===14?'∞ '+Math.floor(depth):depth>0?'Layer '+(1+Math.floor(depth)):Flight.label(logZoom);
    if($('magnification').textContent!==readout)$('magnification').textContent=readout;
    dirty=false;
  }
  function changeZoom(factor){
-   if(tour)setTour(false);
+   if(cinema){
+     if(travel)return;
+     if(!paused)pauseFilm(true);
+   }else if(tour)setTour(false);
    if(!Number.isFinite(factor)||factor<=0)return;
+   const out=-Math.log(factor),index=stopIndex();
+   if(!cinema&&!reduced&&!journey&&!travel&&index>=0&&index<Flight.order.length-1&&out>goal){
+     journey={at:index,to:index,start:index,pair:-1,close:0,views:new Map([[index,{turn,tilt,star}]])};
+     journey.to+=(out-goal)/Flight.stride;
+     goal=logZoom=0;dirty=true;return;
+   }
+   if(journey){
+     const j=journey;
+     // Cancel queued travel immediately when the wheel reverses.
+     if((j.to-j.at)*out<0)j.to=j.at;
+     const want=j.to+(out-j.close)/Flight.stride;
+     j.close=Math.max(0,(j.start-want)*Flight.stride);
+     j.to=clamp(want,j.start,j.at+1.4);
+     dirty=true;return;
+   }
    goal=Flight.shift(goal,factor);
-   if(!(mode===3&&galaxy===9))goal=Math.max(-Flight.threshold,goal);
+   if(!(mode===3&&(galaxy===9||galaxy===14))){
+     goal=Math.max(-Flight.threshold,goal);
+     if(cinema&&goal<=-Flight.threshold){pauseFilm(false);advance();return}
+   }
    dirty=true;
  }
  const pointers=new Map();let distance=0,start;
@@ -414,7 +565,8 @@
  space.onpointerdown=e=>{
    if(e.target.closest('button')||e.button>0)return;
    velocityX=velocityY=0;lastMove=performance.now();
-   if(tour)setTour(false);
+   if(cinema){reveal();if(travel)return}
+   else if(tour)setTour(false);
    space.setPointerCapture(e.pointerId);
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
    start=pointers.size===1?[e.clientX,e.clientY]:null;
@@ -423,6 +575,10 @@
  space.onpointermove=e=>{
    const p=pointers.get(e.pointerId);if(!p)return;
    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+   if(cinema&&!paused){
+     if(start&&Math.hypot(p.x-start[0],p.y-start[1])<4)return;
+     pauseFilm(true);
+   }
    if(pointers.size>=2){const d=gap();if(distance>0)changeZoom(d/distance);distance=d;velocityX=velocityY=0}
    else{
      press($('angle'),false);
@@ -437,7 +593,7 @@
  space.onpointerup=e=>{
    if(!pointers.delete(e.pointerId))return;
    if(performance.now()-lastMove>100||start)velocityX=velocityY=0;
-   if(start&&!travel){
+   if(start&&!travel&&!cinema){
      const hit=hits.slice().reverse().find(([x,y,r])=>Math.hypot(cx+(e.clientX-cx)*span-x,cy+(e.clientY-cy)*span-y)<r);
      if(mode===4){
        let closest=Infinity,choice;
@@ -457,7 +613,9 @@
  $('zoomIn').onclick=()=>changeZoom(1.31);$('zoomOut').onclick=()=>changeZoom(1/1.31);
  $('recenter').onclick=reset;$('home').onclick=()=>visit(0,3);
  $('jump').onclick=()=>{
-   if(mode<2||mode===4)visit(sequence[sequence.indexOf(mode)+1]);
+   if(mode===4)visit(3,13);
+   else if(mode<2)visit(sequence[sequence.indexOf(mode)+1]);
+   else if(galaxy===14&&mode===3)visit(3,13);
    else if(galaxy===9&&mode===3)visit(0,3);
    else advance();
  };
@@ -465,18 +623,14 @@
    if(tour){setTour(false);return}
    visit(0,3);setTour(true);
  };
- document.querySelectorAll('[data-mode]').forEach(bt=>bt.onclick=()=>visit(+bt.dataset.mode));
+ document.querySelectorAll('[data-mode]').forEach(bt=>bt.onclick=()=>visit(+bt.dataset.mode,+bt.dataset.mode===3?14:undefined));
  $('angle').onclick=()=>{
    const on=$('angle').getAttribute('aria-pressed')!=='true';
    velocityX=velocityY=0;
    tilt=mode===1?(on?Math.PI/2:.59):(on?0:catalogue[currentGalaxy()][7]);
    press($('angle'),on);dirty=true;
  };
- $('clean').onclick=()=>{
-   clean=!clean;document.body.classList.toggle('clean',clean);press($('clean'),clean);
-   $('clean').title=clean?'Show controls (H)':'Hide controls (H)';
-   $('clean').setAttribute('aria-label',$('clean').title);dirty=true;
- };
+ $('clean').onclick=()=>setClean(!clean);
  $('scale').onclick=()=>{
    if(mode===1){physical=!physical;info();dirty=true;}
    else if(mode===4&&Stellar.gaiaIds.size)visit(4,0,!gaia);
@@ -492,24 +646,138 @@
  $('motion').onclick=()=>{setTour(false);play=!play;motion();dirty=true};
  $('speed').onclick=()=>{speed=({1:4,4:16,16:.25,.25:1})[speed];$('speed').textContent=speed+'×';dirty=true};
  $('guide').onclick=()=>$('manual').showModal();$('close').onclick=()=>$('manual').close();
- $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{note('Fullscreen is unavailable in this browser.')}};
- if(!document.fullscreenEnabled)$('fullscreen').hidden=true;
- let ac,gain;
- $('audio').onclick=async()=>{
-   try{
-     if(!ac){
-       ac=new AudioContext();gain=ac.createGain();gain.gain.value=0;gain.connect(ac.destination);
-       for(const hz of [82.41,123.47,164.86,246.94,329.63]){
-         const wave=ac.createOscillator(),v=ac.createGain(),pulse=ac.createOscillator(),depth=ac.createGain();
-         wave.frequency.value=hz;v.gain.value=.09;depth.gain.value=.07;pulse.frequency.value=hz/3600;
-         pulse.connect(depth).connect(v.gain);wave.connect(v).connect(gain);pulse.start();wave.start();
-       }
-     }
-     await ac.resume();
-     const active=$('audio').getAttribute('aria-pressed')!=='true';press($('audio'),active);
-     gain.gain.setTargetAtTime(active?.19:0,ac.currentTime,.18);
-   }catch{note('Audio is unavailable in this browser.')}
+ // One player for both views. Only a user gesture starts audio or fullscreen.
+ const score=$('score'),film=$('film'),track=$('track');
+ let localURL='';
+ function chooseTrack(){track.value='';track.click()}
+ $('choose').onclick=chooseTrack;
+ track.onchange=()=>{
+   const file=track.files?.[0];
+   if(!file)return;
+   if(localURL)URL.revokeObjectURL(localURL);
+   localURL=URL.createObjectURL(file);
+   score.src=localURL;
+   if($('manual').open)$('manual').close();
+   muted=false;music=true;
+   if(cinema&&paused)pauseFilm(false);
+   else syncMusic();
+   note(file.name.replace(/\.[^.]+$/,''));
  };
+ score.onerror=()=>{
+   music=false;score.removeAttribute('src');syncMusic();
+   note('Unable to play this file. Choose an MP3 or WAV with L.');
+ };
+ let music=false,muted=false,priorMusic=false,startedFull=false;
+ let hideControls,hideCaption,restorePlay,restoreClean,requestId=0;
+ function syncMusic(){
+   for(const b of [$('audio'),$('filmSound')]){
+     press(b,music);
+     b.title=!score.src?'Choose music (M)':music?'Mute music (M)':'Play music (M)';
+     b.setAttribute('aria-label',b.title);
+   }
+   const id=++requestId;
+   if(!music||document.hidden||(cinema&&paused)){score.pause();return}
+   if(!score.paused)return;
+   score.play().catch(()=>{
+     if(id!==requestId)return;
+     music=false;syncMusic();note('Press M or the music button to start sound.');
+   });
+ }
+ function toggleMusic(){
+   if(!score.src){chooseTrack();return}
+   music=!music;muted=!music;
+   if(cinema&&paused&&music)pauseFilm(false);
+   else syncMusic();
+   reveal();
+ }
+ $('audio').onclick=$('filmSound').onclick=toggleMusic;
+ score.volume=.56;syncMusic();
+ document.addEventListener('visibilitychange',syncMusic);
+ function reveal(){
+   if(!cinema)return;
+   clearTimeout(hideControls);
+   film.classList.remove('idle');
+   if(!paused)hideControls=setTimeout(()=>film.classList.add('idle'),2600);
+ }
+ function sceneLabel(){
+   if(!cinema)return;
+   const n=stopIndex();
+   $('chapter').textContent='Heliova  /  '+String(n+1).padStart(2,'0')+' — '+Flight.order.length;
+   $('sceneName').textContent=mode===4?'Nearby Stars':$('title').textContent;
+   $('filmPrev').disabled=n===0;$('filmNext').disabled=n===Flight.order.length-1;
+   clearTimeout(hideCaption);
+   film.classList.remove('dim');
+   if(!paused)hideCaption=setTimeout(()=>film.classList.add('dim'),2800);
+ }
+ function pauseFilm(stop){
+   paused=stop;dirty=true;
+   $('filmPlay').querySelector('use').setAttribute('href',stop?'#play':'#pause');
+   $('filmPlay').title=stop?'Resume (Space)':'Pause (Space)';
+   $('filmPlay').setAttribute('aria-label',stop?'Resume':'Pause');
+   reveal();sceneLabel();syncMusic();
+ }
+ function setClean(value){
+   clean=value;document.body.classList.toggle('clean',clean);press($('clean'),clean);
+   $('clean').title=clean?'Show controls (H)':'Hide controls (H)';
+   $('clean').setAttribute('aria-label',$('clean').title);dirty=true;
+ }
+ async function fullscreen(){
+   try{
+     if(document.fullscreenElement)await document.exitFullscreen();
+     else await document.documentElement.requestFullscreen();
+   }catch{note('Fullscreen unavailable. You can keep watching in this window.')}
+ }
+ function screenState(){
+   const full=!!document.fullscreenElement;
+   for(const el of [$('fullscreen'),$('filmFull')]){
+     el.hidden=!document.fullscreenEnabled;
+     el.title=full?'Exit fullscreen':'Fullscreen';el.setAttribute('aria-label',el.title);
+   }
+   if(cinema&&startedFull&&!full)leaveCinema();
+   startedFull=cinema&&full;
+ }
+ function startCinema(gesture){
+   if(cinema)return;
+   restorePlay=play;restoreClean=clean;priorMusic=music;
+   cinema=true;film.hidden=false;document.body.classList.add('cinema');
+   startedFull=!!document.fullscreenElement;
+   setClean(true);play=!reduced;path=0;
+   visit(0,3);setTour(true);
+   if(gesture&&score.src&&!muted)music=true;
+   pauseFilm(reduced);
+   if(gesture&&!startedFull&&document.fullscreenEnabled)fullscreen();
+ }
+ function leaveCinema(){
+   if(!cinema)return;
+   cinema=false;paused=false;film.hidden=true;document.body.classList.remove('cinema');
+   clearTimeout(hideControls);clearTimeout(hideCaption);
+   setClean(restoreClean);setTour(false);travel=null;play=restorePlay;motion();
+   music=priorMusic&&!muted;syncMusic();
+   if(startedFull&&document.fullscreenElement)fullscreen();
+   startedFull=false;
+   if(location.hash==='#cinema')saveRoute(destination());
+   $('cinema').focus({preventScroll:true});
+ }
+ function stepFilm(delta){
+   const stop=Flight.order[stopIndex()+delta];
+   if(!stop)return;
+   if(delta===1&&!paused&&!travel)advance();
+   else{visit(...stop);setTour(true);ease=1;sceneLabel()}
+   reveal();
+ }
+ $('cinema').onclick=()=>startCinema(true);
+ $('filmExit').onclick=leaveCinema;
+ $('filmPlay').onclick=()=>pauseFilm(!paused);
+ $('filmPrev').onclick=()=>stepFilm(-1);
+ $('filmNext').onclick=()=>stepFilm(1);
+ $('fullscreen').onclick=$('filmFull').onclick=fullscreen;
+ document.addEventListener('fullscreenchange',screenState);screenState();
+ addEventListener('pointermove',reveal);
+ film.addEventListener('focusin',reveal);
+ film.addEventListener('click',e=>{
+   if(e.detail>0)e.target.closest('button')?.blur();
+   reveal();
+ });
  $('photo').onclick=()=>{
    const c=document.createElement('canvas');c.width=sky.width;c.height=sky.height;
    const g=c.getContext('2d');
@@ -517,7 +785,7 @@
    else{
      g.drawImage(sky,0,0);
      g.globalCompositeOperation=mode===3&&galaxy===10?'source-over':'screen';g.drawImage(layer,0,0);
-     g.globalCompositeOperation='source-over';g.drawImage(display,0,0);
+     g.globalCompositeOperation='source-over';g.drawImage(display,0,0);if(!grains.hidden)g.drawImage(grains,0,0);
    }
    c.toBlob(blob=>{
      if(!blob)return note('Unable to capture this view.');
@@ -529,9 +797,23 @@
    if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return;
    if(e.key===' '&&e.target.closest('button'))return;
    const k=e.key.toLowerCase();
-   if(k==='h'||(clean&&k==='escape'))$('clean').click();else if(k===' ')$('motion').click();else if(k==='r')reset();
+   if(k==='c'){if(!e.repeat)cinema?leaveCinema():startCinema(true)}
+   else if(k==='l'){if(!e.repeat)chooseTrack()}
+   else if(k==='m'){if(!e.repeat)toggleMusic()}
+   else if(k==='f'){if(!e.repeat&&document.fullscreenEnabled)fullscreen()}
+   else if(cinema){
+     if(k==='escape'||k==='h')leaveCinema();
+     else if(k===' '){if(!e.repeat)pauseFilm(!paused)}
+     else if(k==='arrowright'||k==='arrowleft')stepFilm(k==='arrowright'?1:-1);
+     else if(k==='='||k==='+')changeZoom(1.2);
+     else if(k==='-')changeZoom(.83);
+     else if(k==='r'){goal=logZoom=0;dirty=true}
+     else return;
+   }
+   else if(k==='h'||(clean&&k==='escape'))$('clean').click();else if(k===' ')$('motion').click();else if(k==='r')reset();
    else if(k==='='||k==='+')changeZoom(1.2);else if(k==='-')changeZoom(.83);
-   else if(/^[12345]$/.test(k))visit(Number(k)-1);
+   else if(k==='4')visit(3,14);
+   else if(/^[1235]$/.test(k))visit(Number(k)-1);
    else if(k==='arrowleft'||k==='arrowright'){
       const d=k==='arrowright'?1:-1;
       if(mode===4){
@@ -550,7 +832,10 @@
    const id=catalogue.findIndex((g,i)=>nameKey(i)===slug);
    const local=/^stars(?:-(\d+))?$/.exec(slug);
    const gdr=/^gaia(?:-(\d+))?$/.exec(slug);
+   if(slug==='cinema'){startCinema(false);return}
+   if(cinema)leaveCinema();
    if(slug==='tour'){visit(0,3);setTour(true)}
+   else if(slug==='infinite'||slug==='deep-space')visit(3,14);
    else if(slug==='solar-system')visit(1);
    else if(local)visit(4,Neighbors[+local[1]]?+local[1]:0,false);
    else if(gdr&&Stellar.gaiaIds.size)visit(4,Stellar.gaiaIds.get(gdr[1])??0,true);
@@ -559,7 +844,7 @@
    else visit(0,world<0?3:world);
  }
  window.addEventListener('hashchange',route);
- $('loading').hidden=true;motion();resize();route();requestAnimationFrame(frame);loadGalaxies();
+ $('loading').hidden=true;motion();resize();route();requestAnimationFrame(frame);loadNebula();loadGalaxies();
 })().catch(error=>{
  console.error(error);
  document.getElementById('loading').textContent=location.protocol==='file:'?'Open the offline edition or serve the source over localhost.':'Could not load the atlas. Check your connection and refresh.';

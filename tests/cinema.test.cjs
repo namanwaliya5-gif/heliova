@@ -1,0 +1,178 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const root=path.join(__dirname,'..');
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const C=require('../cinema'),F=require('../flight'),A=global.Atlas=require('../atlas');
+
+test('Cinema camera stays finite and eases to rest across the whole flight',()=>{
+ for(const [mode,id] of F.order){
+   const duration=C.duration(mode,id);
+   let prev=C.camera(mode,id,0);
+   assert.deepEqual(C.camera(mode,id,-1),prev);
+   for(let k=1;k<=240;k++){
+     const p=C.camera(mode,id,duration*k/240);
+     for(const key in p)assert.ok(Math.abs(p[key]-prev[key])<.011);
+     assert.ok(p.scale>.7&&p.scale<1.85);
+     prev=p;
+   }
+   assert.deepEqual(C.camera(mode,id,duration+10),prev);
+ }
+ assert.ok(C.duration(0,6)>C.duration(0,1));
+ assert.ok(C.duration(0,7)>C.duration(0,2));
+});
+test('foreground particles remain bounded on a narrow screen at high speed',()=>{
+ const field=C.starfield(A.random(936));
+ for(const mobile of [true,false]){
+   let count=0;
+   const g={save(){},restore(){},beginPath(){},stroke(){count++},
+     moveTo(x,y){assert.ok(x>=0&&x<=390&&y>=0&&y<=844)},
+     lineTo(x,y){assert.ok(Number.isFinite(x+y))}};
+   field(g,390,844,10987.42,2,mobile);
+   assert.ok(count>5&&count<=(mobile?300:780));
+ }
+});
+
+// Execute the actual input handlers and frame loop with a controlled clock.
+// Unit tests for the separate renderers cover geometry and catalogue data.
+async function runAtlas(hash='',reduced=false){
+ const handlers={},frames=[],elements={},html=read('index.html');
+ const location={protocol:'https:',hash};
+ const listen=(name,fn)=>{handlers[name]=fn};
+ const noop=()=>{};
+ const pen=new Proxy({},{get:(o,k)=>o[k]??noop});
+ function element(){
+   const classes=new Set();
+   classes.toggle=(k,on)=>on?classes.add(k):classes.delete(k);
+   classes.remove=k=>classes.delete(k);
+   return {style:{},classList:classes,addEventListener:noop,clientWidth:1366,clientHeight:768,
+     getContext:()=>pen,append:noop,replaceChildren:noop,animate:noop,before:noop,focus:noop,
+     setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]},querySelector:element,
+     paused:true,async play(){this.paused=false},pause(){this.paused=true},
+     click(){this.onclick()},closest:()=>null};
+ }
+ for(const [,id] of (html+read('app.js')).matchAll(/ id="([^"]+)"/g))elements[id]=element();
+ const urls=[];
+ elements.track.click=()=>{elements.track.called=true};
+ const doc={body:element(),getElementById:id=>elements[id],querySelector:q=>q==='dialog[open]'?null:element(),
+   querySelectorAll:()=>[],createElement:element,createTextNode:element,addEventListener:listen,fullscreenEnabled:true,
+   async exitFullscreen(){doc.fullscreenElement=null;handlers.fullscreenchange()},
+   documentElement:{async requestFullscreen(){doc.fullscreenElement=this;handlers.fullscreenchange()}}};
+ const ctx=vm.createContext({
+   console,document:doc,location,URL:{createObjectURL:file=>{urls.push(file);return 'blob:track'},revokeObjectURL:noop},history:{replaceState(_a,_b,url){location.hash=url}},
+   Image:class{set src(_v){this.onload()}},matchMedia:q=>({matches:reduced&&q.includes('reduced-motion')}),
+   requestAnimationFrame:fn=>frames.push(fn),devicePixelRatio:1,setTimeout:noop,clearTimeout:noop,
+   addEventListener:listen,setInterval:noop,Atlas:A,Neighbors:[["Sol"]],Flight:F,Cinema:C,Rings:{approach:require('../rings').approach,create:()=>noop},
+   GPU:{extras:[],renderer:()=>({clear:noop,draw:noop})},Solar:{scene:()=>[]},
+   Cosmos:{catalogue:require('../cosmos').catalogue,sky:noop,glow:noop,disk:noop,file:i=>i,install:noop},
+   Beyond:{catalogue:require('../beyond').catalogue,draw:noop,install:noop},
+   Stellar:{rows:[['Sol',0,0,0,1,1,'G']],xyz:[[0,0,0]],featured:[0],tone:['255,255,255'],glyph:element,
+     hygCount:1,distance:()=>0,gaiaIds:new Map(),draw:()=>({labels:[],hits:[]})}
+ });
+ ctx.window=ctx;
+ await vm.runInContext(read('app.js'),ctx);
+ let time=0;
+ const frame=(n=1)=>{while(n--)for(const fn of frames.splice(0))fn(time+=100)};
+ const key=key=>handlers.keydown({key,target:doc.body,preventDefault:noop});
+ frame();
+ assert.equal(elements.loading.hidden,true);
+ return {e:elements,frame,key,doc,location};
+}
+
+test('Cinema toggles music and fullscreen, freezes midway, reaches all stops and restores the atlas',async()=>{
+ const {e,frame,key,doc,location}=await runAtlas();
+ assert.ok(e.score.paused);
+ key('m');assert.equal(e.track.called,true);
+ e.track.files=[{name:'Local Track.mp3'}];e.track.onchange();
+ assert.equal(e.score.src,'blob:track');
+ e.cinema.click();frame(44);
+ assert.equal(location.hash,'#cinema');
+ assert.ok(doc.fullscreenElement);assert.ok(!e.score.paused);
+ assert.equal(e.title.textContent,'Mercury');
+ key(' ');frame(130);assert.equal(e.title.textContent,'Mercury');assert.ok(e.score.paused);
+ key(' ');assert.ok(!e.score.paused);
+ key('m');assert.ok(e.score.paused);
+ const visited=new Set(['Earth']);
+ for(let i=0;i<2400;i++){frame();visited.add(e.sceneName.textContent)}
+ assert.equal(visited.size,24);
+ assert.ok(visited.has('Saturn')&&visited.has('Black Hole')&&visited.has('Milky Way'));
+ assert.equal(e.sceneName.textContent,'Multiverse');assert.equal(e.speculation.hidden,false);
+ assert.match(e.magnification.textContent,/Layer/);
+ await doc.exitFullscreen();assert.equal(e.film.hidden,true);
+ assert.equal(location.hash,'#multiverse');assert.ok(e.score.paused);
+});
+test('shared Cinema links never request fullscreen or play sound without an input',async()=>{
+ const {e,frame,key,location,doc}=await runAtlas('#cinema',true);
+ frame(160);assert.equal(e.title.textContent,'Earth');
+ assert.ok(!doc.fullscreenElement&&e.score.paused);
+ e.filmNext.click();frame();assert.equal(e.title.textContent,'Mercury');
+ e.filmPrev.click();frame();assert.equal(e.title.textContent,'Earth');
+ key('Escape');assert.equal(location.hash,'#earth');assert.equal(e.film.hidden,true);
+});
+
+test('manual zoom can stop and reverse between the Milky Way and Andromeda',async()=>{
+ const {e,frame,location}=await runAtlas('#milky-way');
+ frame(10);
+ for(let k=0;k<3;k++)e.zoomOut.click();
+ frame(28);
+ const middle=e.magnification.textContent;
+ assert.match(middle,/^\d+%$/);
+ frame(45);assert.equal(e.magnification.textContent,middle);
+ for(let k=0;k<3;k++)e.zoomIn.click();
+ frame(28);assert.equal(location.hash,'#milky-way');assert.equal(e.magnification.textContent,'1×');
+});
+test('the infinite field stays reversible and can cross zero without changing view',async()=>{
+ const {e,frame,location}=await runAtlas('#infinite');
+ for(let i=0;i<32;i++)e.zoomOut.click();frame(24);
+ assert.equal(location.hash,'#infinite-deep-space');assert.match(e.magnification.textContent,/^∞ 12/);
+ for(let i=0;i<32;i++)e.zoomIn.click();frame(24);
+ assert.equal(e.magnification.textContent,'∞ 0');
+});
+test('Saturn keeps a thin distant ring, then resolves into orbiting particles',()=>{
+ const R=require('../rings');
+ assert.equal(R.approach(1,.38,.32).resolved,0);
+ assert.equal(R.approach(8,.38,.32).resolved,1);
+ assert.ok(R.speed(1.35)>R.speed(2.2));
+ for(let i=0;i<40;i++){
+   const pt=R.project(1.75,i,.001,.4,.32);
+   assert.ok(Math.abs(Math.hypot(...pt)-Math.hypot(1.75,.001))<1e-9);
+ }
+});
+
+test('the Stars shortcut and the next two steps follow the same route as Cinema',async()=>{
+ const {e,frame,location}=await runAtlas('#stars');
+ for(const id of ['nebula','neutron-star','black-hole']){
+   e.jump.click();frame(24);assert.equal(location.hash,'#'+id);
+ }
+});
+
+test('M31 has a repeatable field of violet lights at different projected depths',()=>{
+ const cosmos=require('../cosmos');
+ function render(id,yaw){
+   const pts=[];
+   const ctx={save(){},restore(){},translate(){},scale(){},rotate(){},
+     createRadialGradient(){return {addColorStop(){}}},
+     fillRect(x,y,w,h){if(this.fillStyle==='#cab3ff')pts.push([x,y,w,h])}};
+   cosmos.disk(ctx,id,0,0,300,yaw,.3,-.44);
+   return pts;
+ }
+ const before=render(1,0),after=render(1,.4);
+ assert.ok(before.length>100&&before.some(p=>p[0]<0)&&before.some(p=>p[0]>0));
+ assert.deepEqual(before,render(1,0));
+ assert.notEqual(after[0][0]-before[0][0],after[1][0]-before[1][0]);
+ assert.equal(render(0,0).length,0);
+});
+
+test('fast scrolling through the star field cannot skip the nebula or remnants',async()=>{
+ const {e,frame,location}=await runAtlas('#solar-system');
+ const stops=new Set([location.hash]);
+ for(let i=0;i<34;i++){
+   e.zoomOut.click();frame(3);stops.add(location.hash);
+ }
+ frame(42);
+ assert.deepEqual([...stops].slice(0,7),['#solar-system','#stars','#nebula','#neutron-star','#black-hole','#milky-way','#andromeda']);
+ for(let i=0;i<36;i++){e.zoomIn.click();frame(3)}
+ frame(40);assert.equal(location.hash,'#solar-system');
+});
