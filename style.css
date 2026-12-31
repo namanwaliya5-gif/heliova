@@ -218,3 +218,80 @@ body.cinema:has(#film.idle) #space{cursor:none}
  #caption{bottom:max(100px,calc(12% + 44px));text-align:center;left:3%;right:3%}
 }
 @media(max-height:460px){#caption{bottom:69px}#transport{bottom:7px;padding:2px 6px}#chapter{font-size:9px}}
+
+/* The free camera leaves the centre of the viewport clear. */
+#enter3d{position:fixed;top:20px;left:50%;transform:translateX(-50%);border:1px solid #b8d6ff44;border-radius:25px;background:#070d19c9;color:#ffe0b1;text-decoration:none;padding:9px 17px;z-index:5;font-size:13px}
+body.cinema #enter3d,body:not(.clean) #enter3d{display:none}
+#universe{--edge:clamp(15px,3vw,46px);--pad:clamp(18px,3.5vh,42px);position:fixed;inset:0;isolation:isolate;background:#02040a;font-family:'Segoe UI',system-ui,sans-serif}
+#viewport,#viewport canvas,#tags{position:absolute;inset:0;height:100%;width:100%}
+#viewport{touch-action:none;cursor:grab}
+#viewport:active{cursor:grabbing}
+#viewport>*{pointer-events:none}
+#tags span{position:absolute;left:0;top:0;font:12px var(--mono);text-shadow:1px 1px 5px black;color:#cad8ec;background:#020611a8;padding:2px 6px;border-radius:5px}
+#universe button{min-width:40px;height:42px;border-radius:28px;font-size:13px;gap:8px;color:#e0e9fc;touch-action:manipulation}
+#universe button:hover{color:white;background:#ffffff12}
+#universe button[aria-pressed=true]{background:#b0cbee19;color:#ffda9f}
+#universe .topbar,#universe .bottom{pointer-events:none;position:absolute;left:var(--edge);right:var(--edge);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+#universe .topbar{top:max(var(--pad),env(safe-area-inset-top))}
+#universe .bottom{bottom:max(var(--pad),env(safe-area-inset-bottom))}
+#universe :is(.topbar,.bottom)>*{pointer-events:auto;justify-self:start}
+#universe :is(.topbar,.bottom)>:last-child{justify-self:end}
+#universe #launch{letter-spacing:.24em;font-size:15px;font-weight:500;gap:11px}
+#launch svg{width:35px;height:35px;color:#ffd29a}
+#universe .capsule,#universe #places,#lift,#stick,#universe #revealView{border:1px solid #b2ccf431;display:flex;align-items:center;padding:3px;background:#081323b5;backdrop-filter:blur(16px);box-shadow:0 4px 26px #0003;border-radius:32px}
+#universe #places{min-width:162px;justify-content:space-between;padding:0 15px 0 20px;font-weight:500;font-size:15px;height:48px}
+#places svg{color:#ffdc9e;width:16px}
+#universe .modes button{padding:0 20px;gap:9px;font-weight:550;font-size:14px}
+#universe .modes button[aria-pressed=true]{background:#f4d19d;color:#142034}
+#universe .modes button[aria-pressed=true] svg{stroke-width:2}
+#universe #rate{font:13px var(--mono);width:46px;color:#ffda9f}
+#zone,#universe .kicker,#discover b{font:11px var(--mono);text-transform:uppercase;letter-spacing:.15em;color:#fcd29c}
+#zone{margin-bottom:4px}
+#travelled{color:#b2c1d9;font-size:13px}
+#statusFlight{text-shadow:0 1px 6px black}
+#hint3,#load3{pointer-events:none;position:absolute;left:50%;transform:translateX(-50%);text-align:center;bottom:calc(var(--pad) + 64px);font-size:13px;color:#dfebff;text-shadow:0 2px 5px black;width:max-content;max-width:92vw;background:#03091691;border-radius:25px;padding:5px 13px}
+#load3{top:48%;bottom:auto}
+#universe dialog{padding:30px;background:linear-gradient(150deg,#112036fa,#070c17fa);max-height:83dvh;overscroll-behavior:contain}
+#universe dialog::backdrop{background:#02040a9e;backdrop-filter:blur(5px)}
+#universe .dismiss{position:absolute;right:15px;top:13px}
+#universe h2{font-weight:450;font-size:30px;letter-spacing:-.03em;margin:13px 0}
+#universe h3{font-size:13px;margin:23px 0 10px;color:#bed3eb;font-weight:500}
+#universe .choices{display:flex;flex-wrap:wrap;gap:6px}
+#universe .choices button{height:35px;border:1px solid #c6daf62b;padding:0 13px;background:#829ec70e}
+#universe .choices button:hover{border-color:#f7cf92;color:#ffdaa1}
+#universe .toAtlas{margin-top:24px;display:block;font-size:14px}
+#universe p{font-size:14px;color:#bbc9df}
+#universe b{color:#f5f7fd}
+#discover{position:absolute;top:calc(var(--pad) + 92px);left:var(--edge);width:min(238px,25vw);border-left:1px solid #f6ce8c78;padding:6px 0 6px 15px;font-size:13px;line-height:1.6;color:#e2ebfc;text-shadow:1px 1px 6px #000}
+#discover div{margin:8px 0}
+#stick,#lift,#aim,#universe #revealView{display:none}
+#universe.flying #aim{display:block;position:absolute;left:50%;top:50%;border:1px solid #ffffffa6;box-shadow:0 0 6px #0008;width:11px;height:11px;transform:translate(-50%,-50%);border-radius:50%}
+#universe.minimal>:not(#viewport,dialog,#revealView),#universe.minimal #tags,#universe.minimal #aim{display:none!important}
+#universe.minimal #revealView{display:flex;position:absolute;right:16px;bottom:16px;opacity:.6}
+#universe.flying #discover{display:none}
+#universe.flying #stick,#universe.flying #lift{display:flex;position:absolute;bottom:calc(var(--pad) + 74px);touch-action:none}
+#universe.flying #stick{width:104px;height:104px;left:var(--edge);border-radius:50%;justify-content:center;background:radial-gradient(#0f1c2c55,#101e32a3)}
+#stick i{border-radius:50%;background:#d6e8ff4a;border:1px solid #dbebff88;width:37px;height:37px;pointer-events:none}
+#universe.flying #lift{right:var(--edge);flex-direction:column}
+#universe #lift button{touch-action:none;font-size:20px}
+#universe #lift #boost{font-size:12px}
+@media(max-width:760px),(max-height:530px){
+ #universe{--edge:12px;--pad:14px}
+ #universe #launch b,#statusFlight,#universe #expandView{display:none}
+ #universe .topbar,#universe .bottom{display:flex;justify-content:space-between;gap:5px}
+ #universe #places{font-size:13px;min-width:0;padding:0 11px;max-width:46vw;height:43px}
+ #universe #place{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #universe button{min-width:35px;height:37px}
+ #universe .modes button{padding:0 12px;gap:5px;font-size:13px}
+ #universe .modes svg{width:15px}
+ #universe #rate{width:37px;font-size:12px}
+ #universe .bottom{justify-content:center;gap:10px}
+ #hint3{bottom:69px;font-size:12px}
+ #discover{top:77px;right:16px;width:auto;padding:0;border:0;text-align:center;font-size:12px;line-height:1.32;background:#02061375}
+ #discover div{margin:4px}
+ #universe.flying #hint3{top:75px;bottom:auto}
+ #universe.flying #stick,#universe.flying #lift{bottom:78px}
+ #universe dialog{padding:24px 18px}
+}
+@media(max-width:375px){#universe .modes button svg{display:none}#universe .modes button{padding:0 9px}#universe #launch{min-width:28px}#launch svg{width:28px}}
+@media(max-height:540px) and (orientation:landscape){#discover{width:24vw;text-align:left;max-height:55vh;overflow:auto}#hint3{display:none}#universe.flying #stick,#universe.flying #lift{bottom:18px}}

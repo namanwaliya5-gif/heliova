@@ -11,9 +11,42 @@
   <a href="#how-it-works">How it works</a>
 </p>
 
+**[Explore in 3D ↗](https://namanwaliya5-gif.github.io/heliova/#explore-earth)** · [Saturn](https://namanwaliya5-gif.github.io/heliova/#explore-saturn) · [Milky Way](https://namanwaliya5-gif.github.io/heliova/#explore-milky-way) · [Deep space](https://namanwaliya5-gif.github.io/heliova/#explore-deep-space) · [Classic atlas](https://namanwaliya5-gif.github.io/heliova/#earth)
+
 **Heliova** is an interactive 3D space atlas built with JavaScript, WebGL 2 and Canvas. Turn [Earth](https://namanwaliya5-gif.github.io/heliova/#earth) until city lights trace the coast, tilt [Saturn](https://namanwaliya5-gif.github.io/heliova/#saturn) until its rings almost disappear, or fly to [Sirius](https://namanwaliya5-gif.github.io/heliova/#stars-9) and look back at the Sun.
 
 The atlas runs in a desktop or mobile browser. All maps and star data ship with the project. You can also [build a single HTML file](#run-locally) for offline use.
+
+## Fly anywhere
+
+The landing view opens in **Orbit**. Drag straight over the north pole and keep going to see the far side. Pull back to see the Moon separate from Earth. Click the destination name at the top for 29 places to start, including the asteroid belt, Jupiter’s four Galilean moons and a pulsar. The menu also leads back to the classic atlas.
+
+Switch to **Free flight** to leave the selected object. For a first flight, [start above the Milky Way](https://namanwaliya5-gif.github.io/heliova/#explore-milky-way), fly forward and turn across a spiral arm. Nearby stars move faster across the view. Distances, sizes and speed are compressed for exploration.
+
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Turn in any direction | Drag or arrow keys | Drag |
+| Approach or retreat | Wheel or + / − | Pinch |
+| Move forward, back or sideways | W S A D | Left stick |
+| Rise or descend | E / Q | Right arrows |
+| Roll | Z / X | Twist two fingers |
+| Accelerate | Hold Shift | Fast |
+| Change mode or reset | V / R | Orbit, Free flight or reset |
+| Pause time, show paths or hide the interface | Space / L / H | Clock, orbit icon or eye |
+
+Time moves the planets and satellites independently of the pilot. Use the multiplier to accelerate or reverse it. The camera follows a moving world in Orbit. Free flight uses its local motion near the surface. Distances between systems, rotation rates, extra moon textures, the comet flyby, star clouds, black hole and jets are illustrative. Nearby catalogue stars use the HYG positions with a common scale factor. The surrounding galaxy regions are generated as you move. This is an explorable model, not a survey of every object.
+
+### Webb discoveries in 3D
+
+These are artistic interpretations. The links to NASA describe the observations.
+
+| Visit | What Webb found |
+| --- | --- |
+| [Hebe](https://namanwaliya5-gif.github.io/heliova/#explore-hebe) | [Evidence of very early stars in two clusters](https://science.nasa.gov/missions/webb/evidence-stacks-up-nasas-webb-details-some-of-first-stars-to-form/) |
+| [MoM-z14](https://namanwaliya5-gif.github.io/heliova/#explore-mom-z14) | [A galaxy observed about 280 million years after the Big Bang](https://science.nasa.gov/missions/webb/nasa-webb-pushes-boundaries-of-observable-universe-closer-to-big-bang/) |
+| [3I/ATLAS](https://namanwaliya5-gif.github.io/heliova/#explore-3i-atlas) | [Methane gas in an interstellar comet](https://science.nasa.gov/blogs/3iatlas/2026/06/01/nasas-webb-detects-methane-on-interstellar-comet-3i-atlas/) |
+
+[Camera maths](navigator.js) · [Perspective ray casting](cosmosview.js) · [Stellar populations](starlight.js) · [Flight controls](explore.js) · [Navigation tests](tests/navigator.test.cjs)
 
 ## The flight
 
@@ -84,6 +117,8 @@ In **Stars**, select the catalogue name to switch datasets.
 The catalogues can overlap. Their counts do not give a unique star total. [See how the sample was selected](#data-and-credits).
 
 ## Controls
+
+The following controls apply to the [classic atlas](https://namanwaliya5-gif.github.io/heliova/#earth). For the landing view, see [Fly anywhere](#fly-anywhere).
 
 The atlas opens with the sky filling the screen. Use the **eye** in the lower right or press **H** to reveal the controls, music, and facts about the current scene. Press **H** again to hide them.
 

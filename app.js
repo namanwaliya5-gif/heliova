@@ -1,5 +1,6 @@
 'use strict';
 (async function init(){
+ if(typeof Explore!=='undefined'&&Explore.active())return Explore.start();
  const $=id=>document.getElementById(id);
  const {bodies,planets,project}=Atlas;
  const catalogue=Cosmos.catalogue.concat(Beyond.catalogue);
@@ -851,6 +852,7 @@
  display.addEventListener('webglcontextlost',e=>{e.preventDefault();note('Graphics interrupted. Refresh to restart the atlas.')});
  setupGuide(visit,()=>mode===4?10+catalogue.length+star:mode>=2?10+currentGalaxy():target,catalogue);
  function route(){
+   if(typeof Explore!=='undefined'&&Explore.active()){location.reload();return}
    const slug=location.hash.slice(1).toLowerCase();
    const world=bodies.findIndex(b=>b.name.toLowerCase()===slug);
    const id=catalogue.findIndex((g,i)=>nameKey(i)===slug);
@@ -875,7 +877,7 @@
  $('loading').hidden=true;setClean(true);motion();resize();route();requestAnimationFrame(frame);loadNebula();loadGalaxies();
 })().catch(error=>{
  console.error(error);
- document.getElementById('loading').textContent=location.protocol==='file:'?'Open the offline edition or serve the source over localhost.':'Could not load the atlas. Check your connection and refresh.';
+ (document.getElementById('load3')||document.getElementById('loading')).textContent=location.protocol==='file:'?'Open the offline edition or serve the source over localhost.':'Could not load the atlas. Check your connection and refresh.';
 });
 
 function setupGuide(visit,current,catalogue){
