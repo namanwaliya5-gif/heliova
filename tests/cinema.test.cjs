@@ -37,7 +37,7 @@ test('foreground particles remain bounded on a narrow screen at high speed',()=>
 
 // Execute the actual input handlers and frame loop with a controlled clock.
 // Unit tests for the separate renderers cover geometry and catalogue data.
-async function runAtlas(hash='',reduced=false){
+async function runAtlas(hash='',reduced=false,solarScene=()=>[]){
  const handlers={},frames=[],elements={},html=read('index.html');
  const location={protocol:'https:',hash};
  const listen=(name,fn)=>{handlers[name]=fn};
@@ -48,7 +48,7 @@ async function runAtlas(hash='',reduced=false){
    classes.toggle=(k,on)=>on?classes.add(k):classes.delete(k);
    classes.remove=k=>classes.delete(k);
    return {style:{},classList:classes,addEventListener:noop,clientWidth:1366,clientHeight:768,
-     getContext:()=>pen,append:noop,replaceChildren:noop,animate:noop,before:noop,focus:noop,
+     setPointerCapture:noop,getContext:()=>pen,append:noop,replaceChildren:noop,animate:noop,before:noop,focus:noop,
      setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]},querySelector:element,
      paused:true,async play(){this.paused=false},pause(){this.paused=true},
      click(){this.onclick()},closest:()=>null};
@@ -63,11 +63,11 @@ async function runAtlas(hash='',reduced=false){
    async exitFullscreen(){doc.fullscreenElement=null;handlers.fullscreenchange()},
    documentElement:{async requestFullscreen(){doc.fullscreenElement=this;handlers.fullscreenchange()}}};
  const ctx=vm.createContext({
-   console,document:doc,location,URL:{createObjectURL:file=>{urls.push(file);return 'blob:track'},revokeObjectURL:noop},history:{replaceState(_a,_b,url){location.hash=url}},
+   console,performance,document:doc,location,URL:{createObjectURL:file=>{urls.push(file);return 'blob:track'},revokeObjectURL:noop},history:{replaceState(_a,_b,url){location.hash=url}},
    Image:class{set src(_v){this.onload()}},matchMedia:q=>({matches:reduced&&q.includes('reduced-motion')}),
    requestAnimationFrame:fn=>frames.push(fn),devicePixelRatio:1,setTimeout:noop,clearTimeout:noop,
    addEventListener:listen,setInterval:noop,Atlas:A,Neighbors:[["Sol"]],Flight:F,Cinema:C,Rings:{approach:require('../rings').approach,create:()=>noop},
-   GPU:{extras:[],renderer:()=>({clear:noop,draw:noop})},Solar:{scene:()=>[]},
+   GPU:{extras:[],renderer:()=>({clear:noop,draw:noop})},Solar:{scene:solarScene},
    Cosmos:{catalogue:require('../cosmos').catalogue,sky:noop,glow:noop,disk:noop,file:i=>i,install:noop},
    Beyond:{catalogue:require('../beyond').catalogue,draw:noop,install:noop},
    Stellar:{rows:[['Sol',0,0,0,1,1,'G']],xyz:[[0,0,0]],featured:[0],tone:['255,255,255'],glyph:element,
@@ -143,10 +143,11 @@ test('Saturn keeps a thin distant ring, then resolves into orbiting particles',(
  }
 });
 
-test('the Stars shortcut and the next two steps follow the same route as Cinema',async()=>{
+test('zooming out of Stars follows the same route as Cinema',async()=>{
  const {e,frame,location}=await runAtlas('#stars');
  for(const id of ['nebula','neutron-star','black-hole']){
-   e.jump.click();frame(24);assert.equal(location.hash,'#'+id);
+   for(let i=0;i<5;i++)e.zoomOut.click();
+   frame(38);assert.equal(location.hash,'#'+id);
  }
 });
 
@@ -262,4 +263,44 @@ test('the galaxy film respects reduced motion until play is selected',async()=>{
  assert.equal(location.hash,'#flythrough');
  e.filmPlay.click();frame(90);assert.match(e.magnification.textContent,/^∞ [1-9]/);
  assert.ok(e.score.paused);
+});
+
+test('Earth opens without destination buttons and the eye reveals the controls',async()=>{
+ const {e,doc,key,location}=await runAtlas('#earth');
+ assert.doesNotMatch(read('index.html'),/id="(?:rail|views)"|data-mode=/);
+ assert.ok(doc.body.classList.has('clean'));
+ assert.ok(e.jump.hidden);
+ assert.equal(e.where.textContent,'Earth');
+ e.clean.click();
+ assert.equal(e.clean['aria-expanded'],'true');
+ assert.ok(!doc.body.classList.has('clean'));
+ key('Escape');
+ assert.ok(doc.body.classList.has('clean'));
+ assert.equal(location.hash,'#earth');
+});
+
+test('tapping a planet in the orbital view moves through intermediate frames before arrival',async()=>{
+ const scene=()=>[{id:5,x:815,y:420,ri:8,z:0,light:[0,0,1]}];
+ const {e,frame,location}=await runAtlas('#solar-system',false,scene);
+ frame(6);
+ const touch={clientX:815,clientY:420,target:e.space,button:0,pointerId:1};
+ e.space.onpointerdown(touch);
+ e.space.onpointerup(touch);
+ assert.equal(location.hash,'#solar-system');
+ frame(5);
+ assert.match(e.magnification.textContent,/^\d+%$/);
+ frame(30);assert.equal(location.hash,'#mars');
+ for(let n=0;n<5;n++)e.zoomOut.click();
+ frame(30);assert.equal(location.hash,'#solar-system');
+});
+
+test('pinching from Earth travels into solar orbit without using destination buttons',async()=>{
+ const {e,frame,location}=await runAtlas('#earth');
+ const touch=(pointerId,clientX)=>({pointerId,clientX,clientY:300,target:e.space,button:0});
+ e.space.onpointerdown(touch(1,100));e.space.onpointerdown(touch(2,600));
+ e.space.onpointermove(touch(2,220));
+ e.space.onpointerup(touch(2,220));e.space.onpointerup(touch(1,100));
+ frame(32);
+ assert.equal(location.hash,'#solar-system');
+ assert.equal(e.magnification.textContent,'1×');
 });

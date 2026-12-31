@@ -85,11 +85,13 @@ The catalogues can overlap. Their counts do not give a unique star total. [See h
 
 ## Controls
 
+The atlas opens with the sky filling the screen. Use the **eye** in the lower right or press **H** to reveal the controls, music, and facts about the current scene. Press **H** again to hide them.
+
 Drag or swipe to rotate. Scroll, pinch or use **+** and **−** to zoom. Zoom out gradually to fly between stops. Stop midway to hold the view, or reverse the scroll to return along your path. Zoom out from [Earth](https://namanwaliya5-gif.github.io/heliova/#earth) or another planet to follow it into its orbit. Scroll farther out through the stars and galaxies. The guided Tour and Cinema include all eight close-ups and two fictional scenes.
 
 Zoom in as far as you like. At high magnification the camera enlarges the centre of the rendered image. Once a single pixel fills the view, further zoom changes the readout without revealing new detail. Press **R** or **Reset view** to return.
 
-Tap a planet or star to visit it. On the web, copy the address to share the destination.
+Tap a planet in the Solar System to fly in along its orbit, or select a star in the nearby map. On the web, copy the address to share the destination.
 
 | Action | Keyboard |
 | :--- | :--- |
@@ -99,11 +101,11 @@ Tap a planet or star to visit it. On the web, copy the address to share the dest
 | Browse destinations | `←` / `→` |
 | Zoom in or out | `+` / `−` |
 | Pause or resume motion | `Space` |
-| Hide or show controls · Restore controls | `H` · `Esc` |
+| Toggle controls · Close controls or Cinema | `H` · `Esc` |
 | Reset the camera | `R` |
 
 - **Ask** searches local facts. Try `Earth and Mars` to compare radii and orbital periods, or `M31` to find Andromeda.
-- **Save image** exports a PNG without the interface. Use the eye button for a full view while exploring.
+- **Save image** exports a PNG without the interface. Use the same eye button to return to the full view.
 - **?** starts a five-question quiz. Select **Cinema**, **Tour**, **Fly forever** or the music control to hear **Beyond the Stars**. Shared links open quietly. Press **L** to try your own audio or MP4 soundtrack. It stays on your device until you reload or restore the original in the field guide.
 
 Heliova starts paused and skips camera inertia when your device requests reduced motion. On touch devices it limits render resolution and draws fewer points in dense scenes.
