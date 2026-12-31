@@ -240,3 +240,26 @@ test('zoom from Earth reaches the endless field with no fictional cutaway, then 
  for(let i=0;i<105;i++){e.zoomIn.click();frame(7)}
  frame(50);assert.equal(location.hash,'#earth');
 });
+
+test('galaxy flight starts directly in silent Cinema, pauses and exits to the same view',async()=>{
+ const {e,frame,key,doc,location}=await runAtlas('#flythrough');
+ assert.equal(location.hash,'#flythrough');
+ assert.equal(e.sceneName.textContent,'Infinite Deep Space');
+ assert.equal(e.speculation.hidden,false);
+ assert.ok(e.score.paused&&!doc.fullscreenElement);
+ frame(70);
+ const at=e.magnification.textContent;
+ assert.match(at,/^∞ [1-9]/);
+ key(' ');frame(70);assert.equal(e.magnification.textContent,at);
+ key(' ');frame(70);assert.notEqual(e.magnification.textContent,at);
+ key('Escape');assert.equal(location.hash,'#infinite-deep-space');
+ assert.ok(e.film.hidden&&e.score.paused);
+});
+
+test('the galaxy film respects reduced motion until play is selected',async()=>{
+ const {e,frame,location}=await runAtlas('#flythrough',true);
+ frame(100);assert.equal(e.magnification.textContent,'∞ 0');
+ assert.equal(location.hash,'#flythrough');
+ e.filmPlay.click();frame(90);assert.match(e.magnification.textContent,/^∞ [1-9]/);
+ assert.ok(e.score.paused);
+});

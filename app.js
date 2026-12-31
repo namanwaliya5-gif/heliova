@@ -103,7 +103,7 @@
    centreX=cx;centreY=cy;baseRadius=base;
    viewTurn=turn;viewTilt=tilt;
    let scale=1;
-   if(cinema&&!reduced){
+   if(cinema&&!reduced&&!endless()){
      const move=Cinema.camera(mode,sceneId(),dwell);
      cx+=base*move.x;cy+=base*move.y;
      viewTurn+=move.yaw;viewTilt+=move.pitch;scale=move.scale;
@@ -503,7 +503,7 @@
      time+=dt*speed;
      if(mode===0)turn+=(target===2||target===8?-1:1)*dt*.021*speed;
      else if(mode===1){if(!travel)days+=dt*speed*2}
-     else if(!endless()||tour)turn+=(mode===4?.037:.018)*dt*speed;
+     else if(!endless())turn+=(mode===4?.037:.018)*dt*speed;
    }
    if(!pointers.size&&!reduced&&!modal&&!held){
      turn+=velocityX*dt;tilt=clamp(tilt+velocityY*dt,-1.53,1.53);
@@ -531,7 +531,7 @@
      paper.globalAlpha=1-Flight.pose(travel.t).q;
      paper.drawImage(travel.sky,0,0,width,height);paper.restore();
    }
-   if((cinema||journey)&&!reduced){
+   if((cinema||journey)&&!reduced&&!endless()){
      if(journey)path=journey.at*.53;
      else if(!held&&!modal)path+=dt*(.027+.28*velocity);
      driftStars(paper,width,height,path,velocity,mobile);
@@ -690,6 +690,7 @@
    setTour(false);play=!play;motion();dirty=true;
  };
  $('speed').onclick=()=>{speed=({1:4,4:16,16:.25,.25:1})[speed];$('speed').textContent=speed+'×';dirty=true};
+ $('flyLink').onclick=()=>$('manual').close();
  $('guide').onclick=()=>$('manual').showModal();$('close').onclick=()=>$('manual').close();
  // One player for both views. Only a user gesture starts audio or fullscreen.
  const score=$('score'),film=$('film'),track=$('track');
@@ -794,13 +795,18 @@
    if(cinema&&startedFull&&!full)leaveCinema();
    startedFull=cinema&&full;
  }
- function startCinema(gesture){
+ function startCinema(gesture,flyThrough=false){
    if(cinema)return;
    restorePlay=play;restoreClean=clean;priorMusic=music;
    cinema=true;film.hidden=false;document.body.classList.add('cinema');
    startedFull=!!document.fullscreenElement;
    setClean(true);play=!reduced;path=0;
-   visit(0,3);setTour(true);
+   if(flyThrough){
+     visit(3,14);
+     ease=1;
+     saveRoute('flythrough');
+   }else visit(0,3);
+   setTour(true);
    if(gesture&&score.src&&!muted)music=true;
    pauseFilm(reduced);
    if(!gesture&&score.src&&!music)note('Press M or tap the sound button for music');
@@ -814,7 +820,7 @@
    music=priorMusic&&!muted;syncMusic();
    if(startedFull&&document.fullscreenElement)fullscreen();
    startedFull=false;
-   if(location.hash==='#cinema')saveRoute(destination());
+   if(location.hash==='#cinema'||location.hash==='#flythrough')saveRoute(destination());
    $('cinema').focus({preventScroll:true});
  }
  function stepFilm(delta){
@@ -891,7 +897,11 @@
    const id=catalogue.findIndex((g,i)=>nameKey(i)===slug);
    const local=/^stars(?:-(\d+))?$/.exec(slug);
    const gdr=/^gaia(?:-(\d+))?$/.exec(slug);
-   if(slug==='cinema'){startCinema(false);return}
+   if(slug==='cinema'||slug==='flythrough'){
+     if(cinema)leaveCinema();
+     startCinema(false,slug==='flythrough');
+     return;
+   }
    if(cinema)leaveCinema();
    if(slug==='tour'){visit(0,3);setTour(true)}
    else if(slug==='infinite'||slug==='deep-space')visit(3,14);

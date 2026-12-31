@@ -17,6 +17,12 @@ The atlas runs in a desktop or mobile browser. All maps and star data ship with 
 
 ## The flight
 
+[![A simulated web of golden galaxy clusters surrounds a dark void. Open the moving view.](docs/galaxy-flight.webp)](https://namanwaliya5-gif.github.io/heliova/#flythrough)
+
+**[Fly through the cosmic web ↗](https://namanwaliya5-gif.github.io/heliova/#flythrough)** opens directly inside the simulated galaxy field. Nearby spirals drift past faster than distant clusters. Press **Space** to pause, scroll or pinch to retrace the route, and press **Space** again to resume. Sound starts off. Press **M** to enable it. With reduced motion enabled, press **Play** to begin.
+
+The renderer places bright galaxies along the same curved filaments as the faint background points. Each region has a fixed seed, so reversing direction brings the same galaxies back into view. These positions are generated for the flight. The [nearby star maps](#which-stars-are-closest-to-home) use catalogue measurements.
+
 [**Watch in Cinema**](https://namanwaliya5-gif.github.io/heliova/#cinema) for a centred view with short captions. Use **F** for fullscreen and **Space** to pause. Move the pointer or tap to bring back the controls. To start in fullscreen from the atlas, select **Cinema** or press **C**.
 
 | [Saturn’s rings ↗](https://namanwaliya5-gif.github.io/heliova/#saturn) | [Nebula ↗](https://namanwaliya5-gif.github.io/heliova/#nebula) |
