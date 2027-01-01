@@ -3,6 +3,7 @@
 </h1>
 
 <p align="center">
+  <strong><a href="https://namanwaliya5-gif.github.io/heliova/space-explorer/">3D space explorer and destination guide ↗</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://namanwaliya5-gif.github.io/heliova/">Open the live atlas ↗</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://namanwaliya5-gif.github.io/heliova/#cinema">Watch in Cinema</a></strong> &nbsp; · &nbsp;
   <a href="#field-guide">Field guide</a> &nbsp; · &nbsp;

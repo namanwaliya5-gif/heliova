@@ -55,6 +55,7 @@ const Explore=(()=>{
      <p><b>Keyboard</b> · W/S forward and back, A/D sideways, Q/E down and up. Arrows turn, Z/X roll, Shift boosts. V switches camera modes, R returns to your destination. Space pauses time. H hides controls.</p>
      <p><b>Simulation</b> · The clock runs at two model days per second at 1×. It changes planetary orbits. Spin, comet motion, moon positions and distant scenes are illustrative. Select the time multiplier to speed up or reverse.</p>
      <p>Sizes and gaps are compressed for travel. HYG supplies 3,934 nearby catalogue entries including the Sun. Other stars and galaxies are generated. Webb destinations are artist’s models, with links to the science. Extra moons use tinted, illustrative surfaces.</p>
+     <a class="toAtlas" href="https://namanwaliya5-gif.github.io/heliova/space-explorer/">Heliova website · Search all 29 destinations →</a>
      <a class="toAtlas" href="#earth">Classic atlas, credits & Cinema →</a>
     </dialog>`;
    document.body.replaceChildren(document.querySelector('.symbols'),root);
