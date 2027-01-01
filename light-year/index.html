@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://namanwaliya5-gif.github.io/heliova/light-year/">
 <link rel="icon" type="image/svg+xml" href="../space-explorer/orbit.svg">
 <link rel="stylesheet" href="../space-explorer/guide.css?v=2">
-<link rel="stylesheet" href="../space-explorer/learn.css?v=1">
+<link rel="stylesheet" href="../space-explorer/learn.css?v=2">
 <meta property="og:title" content="How far is a light-year? Distance calculator | Heliova">
 <meta property="og:url" content="https://namanwaliya5-gif.github.io/heliova/light-year/">
 <meta property="og:type" content="website">
@@ -58,7 +58,14 @@
    <div id="feedback" role="status"></div>
   </div>
   <div class="reading" aria-live="polite" aria-atomic="true">
-   <div><span id="origin">Light travel in a vacuum</span><h2 id="measurement">1 light-year</h2><p id="years"></p><a id="visit" class="link" hidden>Open in 3D ↗</a></div>
+   <div>
+    <span id="origin">Light travel in a vacuum</span>
+    <h2 id="measurement">1 light-year</h2>
+    <p id="years"></p>
+    <button type="button" id="changeOrigin" hidden></button>
+    <a id="visit" class="link" hidden>Open in 3D ↗</a>
+    <div id="related" hidden></div>
+   </div>
    <dl>
     <div><dt>Kilometres</dt><dd id="km">9,460,730,472,580.8</dd></div>
     <div><dt>Light travel time</dt><dd id="duration">1 year</dd></div>
@@ -71,7 +78,7 @@
    <div class="row"><label for="range">Travel through distance</label><span>Logarithmic scale</span></div>
    <input id="range" type="range" min="0" max="1000" step="0.01" value="535" aria-label="Distance on a logarithmic scale">
    <div class="row endpoints"><span>1 light-second</span><span>3 million light-years</span></div>
-   <div id="stops"><button>Moon</button><button>Sun</button><button>1 ly</button><button>Proxima Centauri</button><button>Sirius</button><button>Milky Way centre</button><button>Andromeda</button></div>
+   <div id="stops"><button>Moon</button><button>Sun</button><button>1 ly</button><button lang="hi">दस प्रकाश वर्ष</button><button>Proxima Centauri</button><button>Sirius</button><button>Milky Way centre</button><button lang="hi">पच्चीस लाख प्रकाश वर्ष</button><button>Andromeda</button></div>
   </div>
   <noscript>Enable JavaScript for live calculations, or use the distance table below.</noscript>
  </section>
@@ -93,13 +100,15 @@
  </section>
  <section class="section notes"><h2>How the calculator works</h2>
   <p>One Julian year lasts 365.25 days. Multiply its 31,557,600 seconds by the speed of light in a vacuum, 299,792.458 km/s, to get 9,460,730,472,580.8 km. Enter a number alone for light-years, or add km, mi, AU or pc. Try “1 light minute” or “10 lakh light years”.</p>
-  <p>The slider covers equal ratios in equal steps. For planets we measure the size of each orbit from the Sun, since the distance from Earth changes. Star distances use HYG coordinates relative to the Sun. Galaxy distances are rounded. The calculator assumes a constant distance and does not model the expansion of the universe.</p>
-  <p>Sources · <a href="https://ssd.jpl.nasa.gov/astro_par.html">NASA JPL constants</a> · <a href="https://science.nasa.gov/exoplanets/what-is-a-light-year/">NASA on light-years</a> · <a href="https://science.nasa.gov/moon/facts/">Moon</a> · <a href="https://science.nasa.gov/svs/milky-way-center-in-multiple-wavelengths/">Milky Way</a> · <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/">M31</a> · <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-33/">M33</a> · <a href="https://github.com/namanwaliya5-gif/heliova#data-and-credits">HYG sources and licences</a></p>
+  <p>The slider covers equal ratios in equal steps. Enter a distance to see up to three catalogue matches within 5% of it. Each link shows the reference point and opens the object in 3D.</p>
+  <p lang="hi">“दस प्रकाश वर्ष” या “पच्चीस लाख प्रकाश वर्ष” लिखें। नतीजे में हर तारे या आकाशगंगा की अनुमानित दूरी और उसका 3D लिंक मिलेगा। मंगल के लिए “पृथ्वी से मंगल कितनी दूर है?” लिखें।</p>
+  <p>Planets show the size of their orbit around the Sun by default. Try “Mars from Earth” for an estimate based on your device clock. We use the Earth–Moon centre of mass for Earth and the orbital model for 1800–2050. Star distances use HYG coordinates relative to the Sun. Galaxy distances are rounded. The calculator assumes a constant distance and does not model the expansion of the universe.</p>
+  <p>Sources · <a href="https://ssd.jpl.nasa.gov/astro_par.html">NASA JPL constants</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">JPL orbital elements</a> · <a href="https://science.nasa.gov/exoplanets/what-is-a-light-year/">NASA on light-years</a> · <a href="https://science.nasa.gov/moon/facts/">Moon</a> · <a href="https://science.nasa.gov/svs/milky-way-center-in-multiple-wavelengths/">Milky Way</a> · <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/">M31</a> · <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-33/">M33</a> · <a href="https://github.com/namanwaliya5-gif/heliova#data-and-credits">HYG sources and licences</a></p>
  </section>
 </main>
 <footer class="wrap"><a href="../space-explorer/">← Heliova explorer</a><a href="../light-year/">Light-year calculator</a><a href="../solar-system/">Compare planets</a></footer>
 <script defer src="../atlas.js?v=7"></script>
-<script defer src="../distances.js?v=1"></script>
+<script defer src="../distances.js?v=2"></script>
 <script defer src="../neighbors.js?v=4"></script>
-<script defer src="app.js?v=1"></script>
+<script defer src="app.js?v=2"></script>
 </body></html>

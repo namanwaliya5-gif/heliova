@@ -4,6 +4,31 @@
  const input=$('find'),range=$('range'),matches=$('matches'),feedback=$('feedback');
  const stops=[...document.querySelectorAll('#stops button')];
  const show=(id,msg)=>$(id).textContent=msg;
+ function showDestinations(row){
+   const related=$('related'),change=$('changeOrigin');
+   const items=row.route?[]:D.byDistance(row.km,rows);
+   related.hidden=!items.length;
+   related.replaceChildren();
+   if(items.length){
+     const heading=document.createElement('p');
+     heading.textContent='Within 5% of this distance';
+     related.append(heading);
+     for(const item of items){
+       const link=document.createElement('a'),detail=document.createElement('small');
+       link.href='../#'+item.route;
+       link.textContent=item.name+' · '+D.context(item.km)+' ↗';
+       detail.textContent=item.origin+' · Open in 3D';
+       link.append(detail);
+       related.append(link);
+     }
+   }
+   change.hidden=!row.earthKm;
+   change.onclick=null;
+   if(row.earthKm){
+     change.textContent=row.geocentric?'Show orbit size from the Sun':'Estimate distance from Earth';
+     change.onclick=()=>select(row.geocentric?rows.find(r=>r.id===row.id):D.earthView(row));
+   }
+ }
  function render(row,updateSlider=true){
    const {km,name,origin,route}=row,ly=km/D.LY;
    const digits=route?(origin.startsWith('Approximate')?2:4):7;
@@ -12,23 +37,24 @@
    show('measurement',route?name:label);
    show('origin',origin);
    show('years',route||ly<.01?years:'');
-   show('km',D.decimal(km,route?digits:15));
+   show('km',D.readable(route?Number(km.toPrecision(digits)):km));
    show('mi',D.decimal(km/1.609344,digits));
    show('duration',D.lightTime(km));
    show('pc',D.decimal(km/D.PC,digits));
    show('au',D.decimal(km/D.AU,digits));
    $('visit').hidden=!route;
    if(route)$('visit').href='../#'+route;
+   showDestinations(row);
    if(updateSlider)range.value=D.toStep(km);
    range.setAttribute('aria-valuetext',label);
    range.style.setProperty('--progress',Number(range.value)/10+'%');
-   for(const el of stops)el.setAttribute('aria-pressed',String(el.textContent===name||el.textContent==='1 ly'&&Math.abs(ly-1)<1e-10));
+   for(const el of stops)el.setAttribute('aria-pressed',String(el.textContent===name||!route&&D.parse(el.textContent)===km));
    document.body.dataset.field=ly>=1e5?'outer':ly>=100?'galaxy':ly<.001?'solar':'stars';
    if(km<D.C||ly>3e6)feedback.textContent='Beyond the slider range. The numbers below reflect your entry.';
  }
  function clear(){matches.replaceChildren();matches.hidden=true;feedback.textContent=''}
  function select(row){
-   input.value=row.name;clear();render(row);
+   input.value=row.name+(row.geocentric?' from Earth':'');clear();render(row);
  }
  function lookup(){
    clear();

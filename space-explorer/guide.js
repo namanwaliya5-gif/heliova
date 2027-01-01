@@ -15,16 +15,19 @@
     for(const section of groups)section.hidden=!section.querySelector('a:not([hidden])');
     answer.replaceChildren();
     const hits=D.lookup(query.value,rows,4);
+    const related=hits.length&&!hits[0].route?D.byDistance(hits[0].km,rows):[];
     answer.hidden=!hits.length;
-    for(const hit of hits){
+    for(const hit of [...hits,...related]){
       const el=document.createElement('a'),name=document.createElement('strong'),info=document.createElement('span');
-      const ly=hit.km/D.LY;
-      el.href='../light-year/?q='+encodeURIComponent(hit.route?hit.name:query.value.trim());
-      name.textContent=(hit.route?hit.name+' · ':'')+(ly<.001?D.lightTime(hit.km)+' by light':D.decimal(ly,4)+(Math.abs(ly-1)<1e-10?' light-year':' light-years'));
-      info.textContent=hit.origin+' · '+D.decimal(hit.km,6)+' km'+(ly<.001?'':' · '+D.lightTime(hit.km)+' by light');
+      const target=hit.name+(hit.geocentric?' from Earth':'');
+      el.href='../light-year/?q='+encodeURIComponent(hit.route?target:query.value.trim());
+      name.textContent=(hit.route?hit.name+' · ':'')+D.context(hit.km);
+      const km=hit.route?Number(hit.km.toPrecision(4)):hit.km;
+      info.textContent=(related.includes(hit)?'Within 5% · ':'')+hit.origin+' · '+D.readable(km)+' km';
       el.append(name,info);answer.append(el);
       if(hit.route){
         const visit=document.createElement('a');visit.href='../#'+hit.route;
+        visit.setAttribute('aria-label','View '+hit.name+' in 3D');
         visit.textContent='View in 3D ↗';visit.className='jump3';answer.append(visit);
       }else el.style.gridColumn='1/-1';
     }

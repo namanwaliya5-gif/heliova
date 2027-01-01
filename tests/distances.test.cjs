@@ -40,3 +40,49 @@ test('the distance scale is monotonic, invertible and clamped at both ends',()=>
  }
  assert.equal(D.toStep(1),0);assert.equal(D.toStep(4e6*D.LY),1000);
 });
+test('spoken numbers and light-year questions work without changing star names',()=>{
+ for(const q of ['एक प्रकाश वर्ष में कितने किलोमीटर होते हैं?', 'one light year kya hota hai','What is a light-year?'])near(D.parse(q),D.LY);
+ for(const q of ['दस प्रकाश वर्ष','ten light-years','What is there at ten light years?', 'das light year'])near(D.parse(q),10*D.LY);
+ for(const q of ['पच्चीस लाख प्रकाश वर्ष','पच्चीस लाख प्रकाश वर्ष दूर क्या है?', 'ढाई million light years','twenty-five lakh ly'])near(D.parse(q),2.5e6*D.LY);
+ assert.equal(D.parse('Ross 154'),null);
+ assert.equal(D.lookup('Ross 154',rows)[0].name,'Ross 154');
+ assert.equal(D.lookup('How far is the Moon from Earth?',rows)[0].km,384400);
+});
+test('distance searches link to the closest catalogue objects within five percent',()=>{
+ const find=q=>D.byDistance(D.lookup(q,rows)[0].km,rows);
+ assert.deepEqual(find('पच्चीस लाख प्रकाश वर्ष').map(r=>r.route),['explore-andromeda']);
+ assert.deepEqual(find('1 ly'),[]);
+ const matches=find('दस प्रकाश वर्ष');
+ assert.equal(matches.length,3);
+ assert.deepEqual(matches.slice(0,2).map(r=>r.name),['Ross 154','Ross 248']);
+ for(const r of matches)assert.ok(r.route&&Math.abs(r.km/(10*D.LY)-1)<=.05);
+ assert.deepEqual(D.byDistance(100,[94,105,102,106,95].map(km=>({km}))).map(r=>r.km),[102,105,95]);
+ assert.deepEqual(D.byDistance(NaN,rows),[]);
+ assert.equal(D.context(D.LY),'1 light-year');
+ assert.equal(D.readable(D.LY),'9,460,730,472,580.8');
+});
+test('JPL orbit estimates use a common epoch and exclude unsupported objects and dates',()=>{
+ const p=D.positions(A,new Date('2000-01-01T12:00:00Z'));
+ for(const [id,x,y] of [[3,-.17717,.96721],[5,1.39067,-.01339]]){
+   assert.ok(Math.abs(p[id][0]-x)<.00001&&Math.abs(p[id][1]-y)<.00001);
+ }
+ for(const i of A.planets)for(const j of A.planets){
+   const d=D.separation(p,i,j);
+   assert.equal(d,D.separation(p,j,i));
+   assert.ok(i===j?d===0:d>0);
+ }
+ for(const year of [1799,2051])assert.equal(D.positions(A,new Date(Date.UTC(year,0,1))),null);
+ assert.equal(D.separation(null,3,5),null);
+ assert.equal(D.separation(p,3,4),null);
+});
+test('Earth estimates are dated and leave the solar orbit distance intact',()=>{
+ const date=new Date('2027-01-01T00:00:00Z');
+ const sample=D.catalogue(A,[],date),km=D.separation(D.positions(A,date),3,5);
+ for(const q of ['पृथ्वी से मंगल कितनी दूर है?', 'मंगल पृथ्वी से कितनी दूर है?', 'How far is Mars from Earth?', 'Earth to Mars']){
+   const hit=D.lookup(q,sample)[0];
+   near(hit.km,km);assert.match(hit.origin,/2027-01-01 UTC/);assert.equal(hit.route,'explore-mars');
+ }
+ for(const q of ['Mars','सूर्य से मंगल कितनी दूर है?', 'How far is Mars from the Sun?'])near(D.lookup(q,sample)[0].km,A.bodies[5].au*D.AU);
+ assert.notEqual(D.lookup('Mars from Earth',D.catalogue(A,[],new Date('2027-06-01')))[0].km,km);
+ assert.deepEqual(D.lookup('Mars from Earth',D.catalogue(A,[],new Date('2100-01-01'))),[]);
+});

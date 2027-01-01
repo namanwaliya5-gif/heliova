@@ -94,3 +94,14 @@ th:first-child{text-align:left}
  .solar-system .actions{gap:20px}
 }
 @media(max-width:410px){td:nth-child(4),th:nth-child(4){display:none}.examples b{max-width:58%}}
+.reading>div{min-width:0}
+#related{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+#related p,#related small{font-size:13px;line-height:1.45;color:var(--soft);margin:0}
+#related a,#related small{display:block}
+#related a{padding:9px 0;color:#fff;font-size:16px;font-variant-numeric:tabular-nums}
+#related a:hover,#related a:focus-visible{color:var(--gold)}
+#related a+a{border-top:1px solid var(--line)}
+#changeOrigin{font-size:14px;color:#deebff;background:#102240;border:1px solid #94b6df61;border-radius:24px;padding:11px 16px;margin-top:18px}
+#changeOrigin:hover{border-color:var(--gold)}
+#gap{font-variant-numeric:tabular-nums;margin:12px auto 0;line-height:1.6;color:#d1e6ff}
+#gap:empty{display:none}

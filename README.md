@@ -20,9 +20,9 @@ The atlas runs in a desktop or mobile browser. All maps and star data ship with 
 
 ## Distances and planet sizes
 
-[How far is a light-year?](https://namanwaliya5-gif.github.io/heliova/light-year/) Search for a nearby star, enter a distance like `10 light years` or `25 लाख प्रकाश वर्ष`, or move the logarithmic slider from one light-second to three million light-years. In Orbit, select the distance below the destination name to see its source and conversions.
+[How far is a light-year?](https://namanwaliya5-gif.github.io/heliova/light-year/) Search for a nearby star, enter a distance like `10 light years` or `25 लाख प्रकाश वर्ष`, or move the logarithmic slider from one light-second to three million light-years. Type `दस प्रकाश वर्ष` or `पच्चीस लाख प्रकाश वर्ष` for up to three destinations within 5% of the requested distance. Each result shows its own distance and links to a 3D view. In Orbit, select the distance below the destination name to see its source and conversions.
 
-[Compare two planets](https://namanwaliya5-gif.github.io/heliova/solar-system/) at the same diameter scale, then switch to close-up to examine the surfaces. The table lists orbital periods and the time for sunlight to cross each planet’s orbital semimajor axis. Flight distances remain compressed for navigation.
+[Compare two planets](https://namanwaliya5-gif.github.io/heliova/solar-system/) at the same diameter scale, then switch to close-up to examine the surfaces. The estimated separation uses the visitor’s clock and [JPL orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) for 1800–2050, using the Earth–Moon barycentre for Earth. Search `Mars from Earth` or `पृथ्वी से मंगल कितनी दूर है?` to see the same estimate in the calculator. The table lists orbital periods and the time for sunlight to cross each planet’s orbital semimajor axis. Flight distances remain compressed for navigation.
 
 ## Fly anywhere
 
