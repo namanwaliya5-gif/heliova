@@ -65,10 +65,12 @@ function starlight(canvas,small){
      const scale=F*R/Math.max(1,D),c=Math.cos(g.tilt),s=Math.sin(g.tilt);
      if(D>R*1.65&&!point(a,d,e,scale*1.74))return;
      const data=disks[g.kind];
-     const along=sat((D/R-.55)*1.35),dim=(.29+.71*along)*opacity;
+     const along=sat((D/R-.55)*1.35),dim=(.17+.83*along)*opacity;
+     // Keep bright, dense cores from washing out the sky when flying inside.
+     const maxMist=small?56:84;
      if(point(a,d,e,scale)){
        const k=F*R/Z;
-       mist(1,k*.67,dim*.64);mist(8,k*.23,dim*.73);mist(2,k*.068,.9*dim);
+       mist(1,k*.67,dim*.53);mist(8,k*.23,dim*.48);mist(2,k*.068,.57*dim);
      }
      const n=Math.min(data.length/7,Math.ceil(scale*scale*.17+60));
 
@@ -79,7 +81,7 @@ function starlight(canvas,small){
        const lum=data[i+6],warm=data[i+3]>.85,ratio=F*R/Z;
        const size=clamp(ratio*.002,.72*pixels,4.8*pixels);
        const light=dim*lum*Math.min(1.25,.74*spread)*Math.min(1,scale/65+.16);
-       if(j%6===0)mist(warm?1:g.kind===1?5:3,clamp(ratio*.12,1,180),light*.19);
+       if(j%6===0)mist(warm?1:g.kind===1?5:3,clamp(ratio*.088,1,maxMist),light*(warm?.08:.22));
        if(lum>.82)mist(warm?8:0,size*5,.82*light);
        dot(warm?1:0,size,light);
      }
@@ -118,8 +120,8 @@ function starlight(canvas,small){
        const side=id===25?(j%2?1:-1):0;
        if(!point(a+x*size+side*R*.49,d+y*size+side*R*.18,e+z*size+side*R*.29,30))continue;
        const rad=F*R/Z,col=id===25?(t>.5?3:0):(t>.3?4:8);
-       if(j%4===0)mist(col,rad*.24,.062);
-       dot(col,clamp(rad*.005,.65,3.5),.25+t*.64);
+       if(j%4===0)mist(col,Math.min(rad*.14,64),.032);
+       dot(col,clamp(rad*.003,.54,2.4),.14+t*.58);
        if(t>.96)mist(2,rad*.042,.62);
      }
    }
@@ -134,17 +136,17 @@ function starlight(canvas,small){
          if(id===22){
            const th=q*5+.35,r=.68-.4*q;
            if(!point(a+R*(Math.cos(th)*r+x*.34),d+R*(Math.sin(th)*r+y*.29),e+R*z*.6,100))continue;
-           if(j%3===0)mist(q>.6?7:k>.62?3:6,R*F/Z*(.12+.25*t),.036);
+           if(j%3===0)mist(q>.6?7:k>.62?3:6,Math.min(R*F/Z*(.07+.19*t),96),.016);
            if(t>.84)dot(2,1.1*pixels,t*.68);
          }else if(id===23){
            const ang=time*1.64,r=R*q*(j%2?1:-1);
            if(!point(a+r*(.43*Math.cos(ang)+x*.17),d+r*.86,e+r*(.43*Math.sin(ang)+z*.17)))continue;
-           mist(k>.5?3:6,clamp(F*R/Z*.057,1,54),.15*(1-q));
+           mist(k>.5?3:6,clamp(F*R/Z*.035,1,38),.064*(1-q));
            if(t>.92)dot(2,1,.9);
          }else{
            const radius=11+q*q*31,ang=k*tau+time*19/radius;
            if(!point(a+radius*Math.sin(ang),d+y*1.36,e+radius*Math.cos(ang)))continue;
-           mist(q>.52?4:8,clamp(F*R/Z*.041,1,35),.31*(1-q));
+           mist(q>.52?4:8,clamp(F*R/Z*.031,1,26),.18*(1-q));
            dot(q>.25?4:1,clamp(F*R/Z*.004,.75,3),1-q);
          }
        }

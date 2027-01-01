@@ -11,7 +11,7 @@
   <a href="#how-it-works">How it works</a>
 </p>
 
-**[Explore in 3D ↗](https://namanwaliya5-gif.github.io/heliova/#explore-earth)** · [Saturn](https://namanwaliya5-gif.github.io/heliova/#explore-saturn) · [Milky Way](https://namanwaliya5-gif.github.io/heliova/#explore-milky-way) · [Deep space](https://namanwaliya5-gif.github.io/heliova/#explore-deep-space) · [Classic atlas](https://namanwaliya5-gif.github.io/heliova/#earth)
+**[Start free flight ↗](https://namanwaliya5-gif.github.io/heliova/#fly-earth)** · [Saturn](https://namanwaliya5-gif.github.io/heliova/#explore-saturn) · [Milky Way](https://namanwaliya5-gif.github.io/heliova/#explore-milky-way) · [Deep space](https://namanwaliya5-gif.github.io/heliova/#explore-deep-space) · [Classic atlas](https://namanwaliya5-gif.github.io/heliova/#earth)
 
 **Heliova** is an interactive 3D space atlas built with JavaScript, WebGL 2 and Canvas. Turn [Earth](https://namanwaliya5-gif.github.io/heliova/#earth) until city lights trace the coast, tilt [Saturn](https://namanwaliya5-gif.github.io/heliova/#saturn) until its rings almost disappear, or fly to [Sirius](https://namanwaliya5-gif.github.io/heliova/#stars-9) and look back at the Sun.
 
@@ -21,7 +21,7 @@ The atlas runs in a desktop or mobile browser. All maps and star data ship with 
 
 The landing view opens in **Orbit**. Drag straight over the north pole and keep going to see the far side. Pull back to see the Moon separate from Earth. Click the destination name at the top for 29 places to start, including the asteroid belt, Jupiter’s four Galilean moons and a pulsar. The menu also leads back to the classic atlas.
 
-Switch to **Free flight** to leave the selected object. For a first flight, [start above the Milky Way](https://namanwaliya5-gif.github.io/heliova/#explore-milky-way), fly forward and turn across a spiral arm. Nearby stars move faster across the view. Distances, sizes and speed are compressed for exploration.
+Switch to **Free flight** to leave the selected object. For a first flight, [start above the Milky Way](https://namanwaliya5-gif.github.io/heliova/#fly-milky-way), fly forward and turn across a spiral arm. Nearby stars move faster across the view. Distances, sizes and speed are compressed for exploration. Copy the address to share the starting destination and camera mode. The link opens at the initial viewpoint for that destination.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |

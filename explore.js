@@ -13,7 +13,7 @@ const Explore=(()=>{
    ['Galaxies',[12,13,14,15]],
    ['Webb discoveries · 2026',[21,25,26]]
  ];
- const active=()=>!location.hash||/^#explore(?:-|$)/.test(location.hash);
+ const active=()=>!location.hash||/^#(?:explore|fly)(?:-|$)/.test(location.hash);
  const $=id=>document.getElementById(id);
  const icon=k=>'<svg aria-hidden="true"><use href="#'+k+'"/></svg>';
  const svg=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
@@ -59,7 +59,7 @@ const Explore=(()=>{
     </dialog>`;
    document.body.replaceChildren(document.querySelector('.symbols'),root);
    document.body.className='exploring';
-   addEventListener('hashchange',()=>{if(!active())location.reload();else navigate()});
+
    const surface=$('viewport'),touches=new Map(),held=new Set(),stick=$('stick');
    const imgs={},maps=[...Atlas.bodies.map(b=>b.map),'earth_clouds.jpg','earth_nightmap.jpg','saturn_ring_alpha.png','earth_specular_map.jpg'];
    await Promise.all(maps.map(k=>new Promise(resolve=>{
@@ -91,25 +91,31 @@ const Explore=(()=>{
      for(const cv of [$('spheres'),$('cosmic')]){cv.width=w;cv.height=h}
      dirty=true;lastSky='';
    }
-   function reset(id){
-     anchor=id;
+   function reset(id,free=false){
+     p=locations(Atlas,days);anchor=id;
      const view=pose(id,p,w/h);
      axes=view.axes;range=desired=view.range;eye=add(p[anchor],axes[2],range);wheel=0;
      paths=id===10||id===11||id>=16&&id<=20;
      pressed('lines',paths);$('place').textContent=names[id];
      const info=research[id];$('discover').hidden=!info;
      if(info)$('discover').innerHTML='<b>WEBB · 2026 &nbsp; / &nbsp; ARTIST’S MODEL</b><div>'+info[0]+'</div><a target="_blank" rel="noopener" href="'+info[1]+'">NASA report ↗</a>';
-     flight=false;setMode(false);dirty=true;
-     if(location.protocol!=='file:')try{history.replaceState(null,'','#'+slugs[id])}catch{}
+     stop();flight=false;setMode(free);
    }
-   function navigate(){const id=slugs.indexOf(location.hash.slice(1));reset(id<0?3:id)}
+   function navigate(){
+     const hash=location.hash.slice(1);
+     const id=slugs.indexOf(hash.replace(/^fly-/,'explore-'));
+     reset(id<0?3:id,/^fly(?:-|$)/.test(hash));
+   }
    function setMode(free){
      if(!free&&flight){
        range=desired=distance(eye,p[anchor]);
        if(range<.00001){range=desired=pose(anchor,p,w/h).range}
        else axes=N.frame(delta(eye,p[anchor]),axes[1]);
      }
+     if(!free)stop();
      wheel=0;flight=free;root.classList.toggle('flying',free);dirty=true;
+     const route='#'+(free?slugs[anchor].replace(/^explore-/,'fly-'):slugs[anchor]);
+     if(location.protocol!=='file:'&&location.hash!==route)try{history.replaceState(null,'',route)}catch{}
      pressed('orbitMode',!free);pressed('flyMode',free);
      tip(free?(small?'Drag to look · Move with the left stick':'Drag to look · WASD to fly · Q/E down & up · Shift to boost'):
        (small?'Drag to orbit · Pinch to travel':'Drag to orbit · Scroll to travel · Click a world to visit'));
@@ -188,7 +194,9 @@ const Explore=(()=>{
    $('lines').onclick=()=>{paths=!paths;pressed('lines',paths);dirty=true};
    $('expandView').hidden=!document.fullscreenEnabled;
    $('expandView').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{tip('Fullscreen unavailable')}};
-   $('revealView').onclick=$('hideView').onclick=()=>root.classList.toggle('minimal');
+   $('revealView').onclick=$('hideView').onclick=()=>{
+     stop();root.classList.toggle('minimal');
+   };
    const modal=()=>document.querySelector('dialog[open]');
    for(const [key,id] of [['places','targets'],['pilotHelp','instructions']]){
      const dlg=$(id);
@@ -286,9 +294,15 @@ const Explore=(()=>{
      requestAnimationFrame(frame);
      const dt=previous?clamp((now-previous)*.001,0,.08):.016;previous=now;
      if(document.hidden||modal())return;
-     if(!dirty&&!held.size&&!wheel&&!stickX&&!stickY&&(flight||range===desired)&&(paused||norm(eye)>12000))return;
+     if(!dirty&&!held.size&&!wheel&&!stickX&&!stickY&&(flight||range===desired)){
+       if(paused)return;
+       // Continue orbital time even when the distant field needs no repaint.
+       if(norm(eye)>12000){days+=dt*rate*2;time+=dt*rate;return}
+     }
      motion(dt);render(now);dirty=false;
    }
+   addEventListener('hashchange',()=>{if(!active())location.reload();else navigate()});
+   if(!active()){location.reload();return}
    addEventListener('resize',resize);resize();clock();navigate();
    $('load3').hidden=true;requestAnimationFrame(frame);
  }

@@ -12,7 +12,10 @@ const Navigator3D=(()=>{
   const distance=(p,q)=>norm(delta(p,q));
   const zero=[0,0,0];
   function frame(back,up=[0,1,0]){
-    const b=unit(back),r=unit(cross(Math.abs(dot(b,up))>.9999999?[1,0,0]:up,b));
+    const b=unit(back);
+    // On returning to orbit after a roll, up may be parallel to the radius.
+    const reference=Math.abs(dot(b,up))>.9999999?(Math.abs(b[0])<.9?[1,0,0]:[0,1,0]):up;
+    const r=unit(cross(reference,b));
     return [r,cross(b,r),b];
   }
   // Intrinsic rotations. Rebuild an orthonormal frame, never clamp latitude.
@@ -73,7 +76,7 @@ const Navigator3D=(()=>{
     let back=id<10&&id!==0?unit(mul(p[id],-1)):[.3,.56,1];
     if(id===20)back=[-.94,.12,.32];
     else if(id===21)back=[-.36,.32,1];
-    else if(id===24)back=[.2,.22,1];
+    else if(id===24)back=[-.92,.34,.38];
     else if(id>=16&&id<=19)back=[.85,.35,-.5];
     else if(id>0&&id<10){
       const [x,,z]=back;
