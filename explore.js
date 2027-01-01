@@ -39,6 +39,7 @@ const Explore=(()=>{
      <div class="capsule" id="views3"><button id="lines" aria-label="Toggle orbit lines and labels" title="Orbits & labels (L)">${icon('orbit')}</button><button id="backHome" aria-label="Reset view" title="Reset view (R)">${icon('reset')}</button>
      <button id="hideView" title="Hide controls (H)" aria-label="Hide controls">${svg('M2 12Q12 -1 22 12Q12 25 2 12Z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0')}</button></div>
     </div>
+    <button id="cruise" aria-pressed="false" title="Cruise forward or stop (T)">Fly past</button>
     <div id="hint3"></div><button id="revealView" aria-label="Show controls">${icon('plus')}</button>
     <div id="discover" hidden></div>
     <a id="distanceLink" href="https://namanwaliya5-gif.github.io/heliova/light-year/" hidden></a>
@@ -47,14 +48,16 @@ const Explore=(()=>{
     <div id="load3" role="status">Preparing the sky…</div>
     <dialog id="targets"><button class="dismiss" aria-label="Close">${icon('cross')}</button>
       <div class="kicker">HELIOVA &nbsp; / &nbsp; NAVIGATION</div><h2>Destinations</h2>
-      ${groups.map(([title,ids])=>'<h3>'+title+'</h3><div class="choices">'+ids.map(id=>'<button data-to="'+id+'">'+names[id]+'</button>').join('')+'</div>').join('')}
+      ${groups.map(([title,ids])=>'<h3>'+title+'</h3><div class="choices">'+ids.map(id=>'<button data-to="'+id+'">'+(id===23?'Neutron star · Pulsar':names[id])+'</button>').join('')+'</div>').join('')}
+      <a class="toAtlas" href="#observable-universe">Observable universe · cosmic web →</a>
+      <a class="toAtlas" href="#wormhole">Wormhole · hypothetical model →</a>
       <a class="toAtlas" href="https://namanwaliya5-gif.github.io/heliova/light-year/">Search stars and convert light-years →</a>
       <a class="toAtlas" href="#earth">Classic atlas · Cinema, tour & more →</a>
     </dialog>
     <dialog id="instructions"><button class="dismiss" aria-label="Close">${icon('cross')}</button>
      <div class="kicker">HELIOVA &nbsp; / &nbsp; 3D</div><h2>Fly anywhere</h2>
-     <p><b>Orbit</b> · Drag across a pole or around a world. Scroll or pinch to approach and pull away. Twist two fingers to roll. Select the name above to jump to another destination.</p>
-     <p><b>Free flight</b> · Drag to look around. Fly with the left stick and change altitude with ↑ and ↓ on the right. Pinch to move. Tap a planet to follow it.</p>
+     <p><b>Orbit</b> · Drag across a pole or around a world. Scroll or pinch to approach and pull away. Select the name above to jump to another destination.</p>
+     <p><b>Free flight</b> · Choose Fly past to cruise past a world. Drag to steer and press Stop to coast to a halt. Fly manually with the left stick and change altitude with ↑ and ↓ on the right. Pinch to move. Tap a bright galaxy to approach it. Distant galaxies are simulated and keep the same coordinates when you return.</p>
      <p><b>Keyboard</b> · W/S forward and back, A/D sideways, Q/E down and up. Arrows turn, Z/X roll, Shift boosts. V switches camera modes, R returns to your destination. Space pauses time. H hides controls.</p>
      <p><b>Simulation</b> · The clock runs at two model days per second at 1×. It changes planetary orbits. Spin, comet motion, moon positions and distant scenes are illustrative. Select the time multiplier to speed up or reverse.</p>
      <p>Sizes and gaps are compressed for travel. HYG supplies 3,934 nearby catalogue entries including the Sun. Other stars and galaxies are generated. Webb destinations are artist’s models, with links to the science. Extra moons use tinted, illustrative surfaces.</p>
@@ -65,7 +68,7 @@ const Explore=(()=>{
    document.body.className='exploring';
 
    const surface=$('viewport'),touches=new Map(),held=new Set(),stick=$('stick');
-   const imgs={},maps=[...Atlas.bodies.map(b=>b.map),'earth_clouds.jpg','earth_nightmap.jpg','saturn_ring_alpha.png','earth_specular_map.jpg'];
+   const imgs={},maps=[...Atlas.bodies.map(b=>b.map),'earth_clouds.jpg','earth_normal_map.jpg','earth_nightmap.jpg','saturn_ring_alpha.png','earth_specular_map.jpg'];
    await Promise.all(maps.map(k=>new Promise(resolve=>{
      const img=imgs[k]=new Image();img.onload=resolve;
      img.onerror=()=>{
@@ -79,7 +82,18 @@ const Explore=(()=>{
    const worlds=SpaceView.create($('spheres'),imgs),sky=starlight($('cosmic'),small);
    let days=6408,time=0,p=locations(Atlas,days),eye,axes,range,desired,anchor=3,flight=false,paths=false;
    let w,h,ratio,focal,previous=0,dirty=true,paused=reduced,rate=1,boost=false,stickX=0,stickY=0;
-   let startPoint=null,hit=[],hintTimer,lastSky='',nextPaint=0,wheel=0;
+   let region=null,cruise=false,travel=0,startPoint=null,hit=[],hintTimer,lastSky='',nextPaint=0,wheel=0;
+   // Load the deep-sky layers separately so Earth can appear immediately.
+   if(typeof Cosmos!=='undefined')for(const k of ['disc-0.jpg','disc-1.jpg','disc-2.jpg','disc-3.jpg','nursery.webp','stars_milky_way.jpg']){
+     const img=new Image();
+     img.onload=()=>{
+       if(k.startsWith('disc'))Cosmos.install(+k[5],img);
+       else if(k==='nursery.webp')Beyond.install(img);
+       else Remnants.sky(img);
+       dirty=true;lastSky='';
+     };
+     img.src=window.HELIOVA_MAPS?.[k]||'maps/'+k;
+   }
    const tags=names.map(name=>{
      const tag=document.createElement('span');tag.textContent=name;tag.hidden=true;$('tags').append(tag);return tag;
    });
@@ -95,10 +109,12 @@ const Explore=(()=>{
      for(const cv of [$('spheres'),$('cosmic')]){cv.width=w;cv.height=h}
      dirty=true;lastSky='';
    }
+   const target=()=>region?.p||p[anchor];
    function reset(id,free=false){
-     p=locations(Atlas,days);anchor=id;
+     region=null;
+     p=locations(Atlas,days);anchor=id;travel=0;
      const view=pose(id,p,w/h);
-     axes=view.axes;range=desired=view.range;eye=add(p[anchor],axes[2],range);wheel=0;
+     axes=view.axes;range=desired=view.range;eye=add(target(),axes[2],range);wheel=0;
      paths=id===10||id===11||id>=16&&id<=20;
      pressed('lines',paths);$('place').textContent=names[id];
      const point=distances.get(id),badge=$('distanceLink');
@@ -113,23 +129,64 @@ const Explore=(()=>{
      if(info)$('discover').innerHTML='<b>WEBB · 2026 &nbsp; / &nbsp; ARTIST’S MODEL</b><div>'+info[0]+'</div><a target="_blank" rel="noopener" href="'+info[1]+'">NASA report ↗</a>';
      stop();flight=false;setMode(free);
    }
+   function focusGalaxy(g,free=false,approach=false){
+     const index=N.galaxies.indexOf(g);
+     const start=eye,up=axes?.[1];
+     reset(index<0?15:index+12);
+     if(index<0){
+       region=g;
+       $('place').textContent='Simulated · '+g.cell.join(' / ');
+       axes=N.frame([.18,.54,1]);
+       desired=range=g.r*2.65*Math.max(1,h/w);
+     }
+     if(approach){
+       axes=N.frame(delta(start,g.p),up);
+       range=distance(start,g.p);
+       desired=Math.min(range*.64,g.r*2.56*Math.max(1,h/w));
+     }
+     eye=add(g.p,axes[2],range);setMode(free);
+     tip('Drag to orbit · Pinch or scroll to enter this galaxy');
+   }
    function navigate(){
      const hash=location.hash.slice(1);
+     const field=/^(explore|fly)-field-(-?\d{1,8})_(-?\d{1,8})_(-?\d{1,8})$/.exec(hash);
+     if(field){
+       const g=N.region(+field[2],+field[3],+field[4],Atlas.random);
+       if(g)return focusGalaxy(g,field[1]==='fly');
+     }
      const id=slugs.indexOf(hash.replace(/^fly-/,'explore-'));
-     reset(id<0?3:id,/^fly(?:-|$)/.test(hash));
+     reset(id<0?3:id,!hash||/^fly(?:-|$)/.test(hash));
    }
+   function coast(on){
+     cruise=on;dirty=true;
+     pressed('cruise',on);$('cruise').textContent=on?'Stop':'Fly past';
+   }
+   $('cruise').onclick=()=>{
+     if(cruise){coast(false);return}
+     if(!flight)setMode(true);
+     const toward=delta(target(),eye),dist=norm(toward);
+     // An aimed launch misses the limb by a small margin. Steering is
+     // unrestricted immediately afterwards, with no tracking of the target.
+     if(dist&&radii[anchor]&&N.dot(unit(toward),axes[2])<-.999){
+       const miss=radii[anchor]*(anchor===7?2.62:1.44);
+       axes=N.rotate(axes,Math.asin(Math.min(.94,miss/dist)),0);
+     }
+     wheel=0;coast(true);tip('Drag to steer · Stop or press T to brake');
+   };
    function setMode(free){
      if(!free&&flight){
-       range=desired=distance(eye,p[anchor]);
+       range=desired=distance(eye,target());
        if(range<.00001){range=desired=pose(anchor,p,w/h).range}
-       else axes=N.frame(delta(eye,p[anchor]),axes[1]);
+       else axes=N.frame(delta(eye,target()),axes[1]);
      }
      if(!free)stop();
      wheel=0;flight=free;root.classList.toggle('flying',free);dirty=true;
-     const route='#'+(free?slugs[anchor].replace(/^explore-/,'fly-'):slugs[anchor]);
+     const slug=region?'explore-field-'+region.cell.join('_'):slugs[anchor];
+     const route='#'+(free?slug.replace(/^explore-/,'fly-'):slug);
      if(location.protocol!=='file:'&&location.hash!==route)try{history.replaceState(null,'',route)}catch{}
      pressed('orbitMode',!free);pressed('flyMode',free);
-     tip(free?(small?'Drag to look · Move with the left stick':'Drag to look · WASD to fly · Q/E down & up · Shift to boost'):
+     if(!free&&anchor===15){tip('Tap a galaxy to approach · Drag to orbit · Scroll or pinch to enter');return}
+     tip(free?(small?'Fly past to launch · Drag to steer · Left stick to move':'Fly past to launch · Drag to steer · WASD to move · Q/E for height'):
        (small?'Drag to orbit · Pinch to travel':'Drag to orbit · Scroll to travel · Click a world to visit'));
    }
    function clock(){
@@ -139,7 +196,7 @@ const Explore=(()=>{
    }
    function zoom(amount){
      if(!Number.isFinite(amount))return;
-     if(flight)wheel=clamp(wheel+amount,-3,3);
+     if(flight){coast(false);wheel=clamp(wheel+amount,-3,3)}
      else desired=clamp(desired*Math.exp(-amount),radii[anchor]*1.066||.002,1e12);
      dirty=true;
    }
@@ -149,20 +206,22 @@ const Explore=(()=>{
    }
    function pair(){
      const [a,b]=touches.values();
-     return [Math.hypot(a.x-b.x,a.y-b.y),Math.atan2(a.y-b.y,a.x-b.x)];
+     return Math.hypot(a.x-b.x,a.y-b.y);
    }
    surface.onpointerdown=e=>{
      if(e.button>0)return;
      surface.setPointerCapture(e.pointerId);
      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+     if(touches.size>1)for(const pointer of touches.values())pointer.pinched=true;
      startPoint=touches.size===1?[e.clientX,e.clientY]:null;
    };
    surface.onpointermove=e=>{
      const t=touches.get(e.pointerId);if(!t)return;
+     if(touches.size>2||touches.size===1&&t.pinched)return;
      const dx=e.clientX-t.x,dy=e.clientY-t.y;
      if(touches.size===2){
-       const [d,a]=pair();t.x=e.clientX;t.y=e.clientY;
-       const [l,b]=pair();if(l>5&&d>5){zoom(Math.log(l/d)*1.45);rotate(0,0,b-a)}
+       const d=pair();t.x=e.clientX;t.y=e.clientY;
+       const l=pair();if(l>5&&d>5)zoom(Math.log(l/d)*1.45);
      }else{
        t.x=e.clientX;t.y=e.clientY;
        if(startPoint&&Math.hypot(t.x-startPoint[0],t.y-startPoint[1])>4)startPoint=null;
@@ -172,7 +231,17 @@ const Explore=(()=>{
    surface.onpointerup=e=>{
      if(!touches.delete(e.pointerId)||!startPoint)return;
      const selected=hit.find(b=>Math.hypot(e.clientX*ratio-b.x,e.clientY*ratio-b.y)<Math.max(16*ratio,b.size));
-     if(selected&&(flight||selected.id!==anchor))reset(selected.id);
+     if(selected&&(flight||selected.id!==anchor))reset(selected.id,flight);
+     else if(!selected&&sky.targets){
+       let nearest=null,score=Infinity;
+       for(const t of sky.targets){
+         const d=Math.hypot(e.clientX*ratio-t.x,e.clientY*ratio-t.y);
+         if(d<Math.max(10*ratio,t.size*.65)&&d<score){
+           nearest=t.g;score=d;
+         }
+       }
+       if(nearest)focusGalaxy(nearest,false,true);
+     }
      startPoint=null;
    };
    surface.onlostpointercapture=surface.onpointercancel=e=>{if(touches.delete(e.pointerId))startPoint=null};
@@ -187,19 +256,19 @@ const Explore=(()=>{
      stick.firstElementChild.style.transform='translate('+stickX*box.width*.32+'px,'+stickY*box.height*.32+'px)';
    }
    function stopStick(){stickX=stickY=0;stick.firstElementChild.style.transform=''}
-   stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);steer(e)};
+   stick.onpointerdown=e=>{coast(false);stick.setPointerCapture(e.pointerId);steer(e)};
    stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))steer(e)};
    stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=stopStick;
    for(const [id,key] of [['ascent','e'],['descent','q']]){
      const el=$(id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);held.add(key)};
      el.onlostpointercapture=el.onpointerup=el.onpointercancel=()=>held.delete(key);
    }
-   function stop(){held.clear();stopStick();touches.clear();wheel=0}
+   function stop(){coast(false);held.clear();stopStick();touches.clear();wheel=0}
    addEventListener('blur',stop);
    document.addEventListener('visibilitychange',()=>{stop();previous=0;dirty=true});
    $('boost').onclick=()=>{boost=!boost;pressed('boost',boost)};
    $('launch').onclick=()=>reset(3);
-   $('backHome').onclick=()=>reset(anchor);
+   $('backHome').onclick=()=>region?focusGalaxy(region):reset(anchor);
    $('orbitMode').onclick=()=>setMode(false);$('flyMode').onclick=()=>setMode(true);
    $('timer').onclick=()=>{paused=!paused;clock()};
    $('rate').onclick=()=>{const rates=[1,5,20,-1,.1];rate=rates[(rates.indexOf(rate)+1)%rates.length];paused=false;clock();tip('Model time · '+rate*2+' days per second')};
@@ -217,18 +286,19 @@ const Explore=(()=>{
      dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
      dlg.onclose=()=>{dirty=true};
    }
-   for(const el of root.querySelectorAll('[data-to]'))el.onclick=()=>{$('targets').close();reset(+el.dataset.to)};
+   for(const el of root.querySelectorAll('[data-to]'))el.onclick=()=>{$('targets').close();reset(+el.dataset.to,flight)};
    addEventListener('keydown',e=>{
      if(e.ctrlKey||e.metaKey||e.altKey||modal())return;
      const k=e.key.toLowerCase();
      if(k===' '&&e.target.closest('button')&&e.target.matches(':focus-visible'))return;
-     const keys={v:flight?'orbitMode':'flyMode',r:'backHome',' ':'timer',l:'lines',h:'hideView',f:'expandView',g:'places','?':'pilotHelp'};
+     const keys={t:'cruise',v:flight?'orbitMode':'flyMode',r:'backHome',' ':'timer',l:'lines',h:'hideView',f:'expandView',g:'places','?':'pilotHelp'};
      if(Object.hasOwn(keys,k)){if(!e.repeat)$(keys[k]).click()}
      else if(['=','+','-'].includes(k))zoom(k==='-'?-.29:.29);
      else if(['w','a','s','d','q','e','z','x','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
        if(!flight&&k.length===1&&'wasdqe'.includes(k))setMode(true);
+       if(k==='s'||k==='w')coast(false);
        held.add(k);
-     }else if(k==='escape')root.classList.remove('minimal');
+     }else if(k==='escape'){coast(false);root.classList.remove('minimal')}
      else if(k==='c')location.hash='cinema';
      else return;
      e.preventDefault();
@@ -243,7 +313,7 @@ const Explore=(()=>{
      if(!flight){
        const error=Math.log(desired/range);
        range=Math.abs(error)<.0001||reduced?desired:range*Math.exp(error*(1-Math.exp(-13*dt)));
-       eye=add(p[anchor],axes[2],range);
+       eye=add(target(),axes[2],range);
        eye=N.move(eye,[0,0,0],p);
      }else{
        // Travel with a nearby world's orbital velocity until clear of it.
@@ -254,9 +324,12 @@ const Explore=(()=>{
        }
        if(follow>=0)eye=add(eye,delta(p[follow],last[follow]),clamp((1-best)*1.6,0,1));
        const step=wheel*(1-Math.exp(-13*dt));wheel-=step;if(Math.abs(wheel)<.0002)wheel=0;
+       const start=eye;
        const thrust=(held.has('shift')||boost?5:1)*dt;
-       const shift=add(add(mul(axes[0],(key('d','a')+stickX)*thrust),axes[1],key('e','q')*thrust),axes[2],(key('s','w')+stickY)*thrust-step);
-       eye=N.move(eye,mul(shift,N.speed(eye,p)),p);
+       const shift=add(add(mul(axes[0],(key('d','a')+stickX)*thrust),axes[1],key('e','q')*thrust),axes[2],(key('s','w')+stickY-(cruise?.62:0))*thrust-step);
+       const speed=region?Math.min(N.speed(eye,p),distance(eye,region.p)+region.r*.13):N.speed(eye,p);
+       eye=N.move(eye,mul(shift,speed),p);
+       travel+=distance(start,eye);
      }
    }
    const paint=[0,1,2,3,4,5,6,7,8,9,,,,,,,1,4,4,1,,4,,0,0,,,0,0];
@@ -265,8 +338,13 @@ const Explore=(()=>{
    function render(now){
      const key=[...eye,...axes.flat(),paths,w,h].map(x=>typeof x==='number'?x.toPrecision(6):x).join(',');
      const dynamic=norm(eye)<5000;
-     if(lastSky!==key||dynamic&&!paused&&now>=nextPaint){
-       sky(eye,axes,focal,p,days,time,paths);nextPaint=now+70;lastSky=key;
+     const focus=region||N.galaxies[anchor-12];
+     sky.focus=focus?.p;
+     sky.coverage=focus?focus.r/Math.max(1,distance(eye,focus.p)):0;
+     const moving=!!(cruise||held.size||touches.size||wheel||stickX||stickY||(!flight&&range!==desired));
+     if(lastSky!==key||sky.moving&&!moving||dynamic&&!paused&&now>=nextPaint){
+       sky.moving=moving;
+       sky(eye,axes,focal,p,days,time,paths);nextPaint=now+(anchor===24?260:anchor===23?94:70);lastSky=key;
      }
      const objects=[];
      for(let id=0;id<radii.length;id++){
@@ -282,7 +360,7 @@ const Explore=(()=>{
          map:paint[id],tint:hue[id]||[1,1,1]});
      }
      objects.sort((a,b)=>b.D-a.D);
-     worlds(objects,axes,focal,time*.001%1);
+     worlds(objects.filter(o=>o.id!==23&&o.id!==24),axes,focal,time*.001%1);
      hit=objects.reverse().filter(o=>!o.behind&&o.size>1.2);
      const visible=new Set(),spots=[];
      if(paths){
@@ -297,16 +375,16 @@ const Explore=(()=>{
      tags.forEach((el,i)=>{if(!el.hidden&&!visible.has(i))el.hidden=true});
      const d=norm(eye);
      const zone=d<450?'Solar System':d<20000?'Stellar neighbourhood':d<210000?'Milky Way':d<1200000?'Local Group':'Deep space';
-     const label=flight?zone:(research[anchor]?'Webb · 2026':names[anchor]);
+     const label=region?'Simulated galaxy':flight?zone:anchor===23?'Neutron star · model':anchor===24?'Black hole · model':(research[anchor]?'Webb · 2026':names[anchor]);
      if($('zone').textContent!==label)$('zone').textContent=label;
-     const text=flight?'Free flight · '+(boost||held.has('shift')?'Boost':'Cruise'):range>1000000?'Intergalactic view':range>40000?'Galactic view':range>650?'Stellar view':range>45?'System view':'Orbital view';
+     const text=flight?(cruise?'Cruising':boost||held.has('shift')?'Boost':'Free flight')+(travel?' · '+(travel<10?travel.toFixed(1):Math.round(travel).toLocaleString('en-US'))+' sim units':''):range>1000000?'Intergalactic view':range>40000?'Galactic view':range>650?'Stellar view':range>45?'System view':'Orbital view';
      if($('travelled').textContent!==text)$('travelled').textContent=text;
    }
    function frame(now){
      requestAnimationFrame(frame);
      const dt=previous?clamp((now-previous)*.001,0,.08):.016;previous=now;
      if(document.hidden||modal())return;
-     if(!dirty&&!held.size&&!wheel&&!stickX&&!stickY&&(flight||range===desired)){
+     if(!dirty&&!sky.moving&&!cruise&&!held.size&&!wheel&&!stickX&&!stickY&&(flight||range===desired)){
        if(paused)return;
        // Continue orbital time even when the distant field needs no repaint.
        if(norm(eye)>12000){days+=dt*rate*2;time+=dt*rate;return}

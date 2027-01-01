@@ -12,7 +12,7 @@ const SpaceView=(()=>{
  uniform vec2 halfSize;
  uniform float focal,spin,tilt,drift;
  uniform int id;
- uniform sampler2D ground,clouds,cities,rings,water;
+ uniform sampler2D ground,clouds,cities,rings,water,relief;
  out vec4 frag;
  const float PI=3.14159265;
  vec4 bands(float radius){
@@ -28,7 +28,7 @@ const SpaceView=(()=>{
    vec3 east=vec3(axis.y,-axis.x,0.);
    vec3 sun=normalize(lightDir);
    float edge=max(0.,b-1.);
-   bool star=id==0||id==23||id>=27;
+   bool star=id==0||id>=27;
    vec3 air=id==3?vec3(.15,.53,1.):vec3(.34,.56,.88);
    float halo=(.42*exp(-edge*64.)+.09*exp(-edge*12.)+.44*exp(-edge*200.));
    halo*=.09+smoothstep(-.4,.65,dot(impact,sun));
@@ -44,18 +44,28 @@ const SpaceView=(()=>{
      float lod=max(0.,log2(max(1.,t)*650./focal));
      vec3 tex=textureLod(ground,uv,lod).rgb;
      float d=dot(n,sun),lit=pow(max(0.,d),.69),rim=pow(1.-z,3.);
-     vec3 surface=tex*tint*(.073+1.19*lit);
+     vec3 surface=tex*tint*(.028+1.16*lit);
+     if(id>=6&&id<=9){
+       vec3 haze=id<=7?vec3(1.,.78,.55):vec3(.36,.74,1.);
+       surface+=haze*.106*pow(1.-z,2.)*smoothstep(-.15,.63,d);
+     }
      if(id==3){
-       float a=clamp(textureLod(clouds,uv+vec2(drift,0.),lod).r*1.13,0.,1.);
-       vec3 night=textureLod(cities,uv,lod).rgb*vec3(1.51,1.13,.8)*(.95-.59*a)+tex*.074;
+       vec2 cuv=uv+vec2(drift,0.);
+       float a=smoothstep(.04,.96,textureLod(clouds,cuv,lod).r);
+       float occlusion=textureLod(clouds,cuv+vec2(-.0017,-.00085),lod).r;
+       vec2 slope=textureLod(relief,uv,lod).rg-.5;
+       float diffuse=pow(max(0.,d+dot(slope,vec2(-.57,.41))),.71);
+       surface=tex*vec3(1.04,1.075,1.11)*(.064+1.11*diffuse)*(1.-.23*occlusion);
+       surface+=vec3(.004,.022,.062)*lit*textureLod(water,uv,lod).r;
+       vec3 night=textureLod(cities,uv,lod).rgb*vec3(1.51,1.13,.8)*(.95-.59*a)+tex*.026;
        float glint=textureLod(water,uv,lod).r*pow(max(0.,dot(reflect(-sun,n),-v)),58.);
-       vec3 day=mix(surface+glint*vec3(.68,.63,.51),vec3(1.,.99,.97)*(.18+.95*lit),a);
+       vec3 day=mix(surface+glint*vec3(.68,.63,.51),vec3(1.,.99,.97)*(.16+.93*lit),a);
        surface=mix(night,day,smoothstep(-.095,.1,d));
        surface+=vec3(.009,.026,.050)+vec3(.23,.06,.019)*exp(-abs(d)*21.);
-       surface+=vec3(.17,.54,1.)*(rim+.72*pow(1.-z,10.))*(.1+smoothstep(-.25,.54,d));
+       surface+=vec3(.14,.45,.94)*(.81*rim+.64*pow(1.-z,10.))*(.1+smoothstep(-.25,.54,d));
      }else if(star){
        surface=tint*(.47+tex.g*1.27)*(.78+.46*sqrt(z));
-       if(id==23)surface=vec3(.61,.88,1.)*(1.+z);
+
      }else if(id==24)surface=vec3(.001,.002,.005);
      else if(id==7&&abs(dot(axis,sun))>.0001){
        float h=-dot(n,axis)/dot(axis,sun);
@@ -98,8 +108,8 @@ const SpaceView=(()=>{
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
      gl.generateMipmap(gl.TEXTURE_2D);
    }
-   ['ground','clouds','cities','rings','water'].forEach((key,i)=>gl.uniform1i(u(key),i));
-   ['earth_clouds.jpg','earth_nightmap.jpg','saturn_ring_alpha.png','earth_specular_map.jpg'].forEach((k,i)=>bind(k,i+1));
+   ['ground','clouds','cities','rings','water','relief'].forEach((key,i)=>gl.uniform1i(u(key),i));
+   ['earth_clouds.jpg','earth_nightmap.jpg','saturn_ring_alpha.png','earth_specular_map.jpg','earth_normal_map.jpg'].forEach((k,i)=>bind(k,i+1));
    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
    return function draw(list,axes,focal,drift){
      const w=canvas.width,h=canvas.height;

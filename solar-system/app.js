@@ -51,7 +51,7 @@
    const km=Distances.separation(Distances.positions(Atlas,now),pair[0].id,pair[1].id);
    $('gap').textContent=km?'Estimated separation on '+now.toISOString().slice(0,10)+' UTC · '+Distances.decimal(km,4)+' km · '+Distances.lightTime(km)+' by light':'';
    try{
-     await Promise.all(['earth_nightmap.jpg','earth_clouds.jpg','earth_specular_map.jpg','saturn_ring_alpha.png',...pair.map(b=>b.map)].map(load));
+     await Promise.all(['earth_nightmap.jpg','earth_normal_map.jpg','earth_clouds.jpg','earth_specular_map.jpg','saturn_ring_alpha.png',...pair.map(b=>b.map)].map(load));
      if(token!==updateId)return;
      if(!renderers)renderers=blocks.map(block=>SpaceView.create(block.querySelector('canvas'),maps));
      ready=true;draw();

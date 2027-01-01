@@ -53,7 +53,7 @@ const Cosmos=(()=>{
  function mist(ctx,x,y,rx,ry,color,opacity){
    ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);glow(ctx,0,0,1,color,opacity);ctx.restore();
  }
- // The lilac light belongs only to this illustration of M31. These points
+ // Cool foreground light in the M31 illustration. These points
  // stay in a fixed volume, separate from the measured nearby-star catalogues.
  const violet=(()=>{
    const rnd=random(312031),normal=()=>rnd()+rnd()+rnd()-1.5;
@@ -70,21 +70,21 @@ const Cosmos=(()=>{
      const taper=Math.min(1,r/136);
      for(const [x,y,z,w] of knots){
        const d=x*v+y*u,X=x*u-y*v,Y=d*s-z*k;
-       mist(g,X,Y,w*1.94,w*(.53+.8*Math.abs(s)),'148,69,250',(.061+.038*d)*taper);
+       mist(g,X,Y,w*1.94,w*(.53+.8*Math.abs(s)),'98,143,199',(.023+.011*d)*taper);
      }
      for(const [x,y,z,b,foreground] of points){
        const d=x*v+y*u,depth=foreground?z:d*k+z*s;
        const q=1/(1-depth*(.12+.16*Math.min(1,r/1150)));
        const X=(foreground?x-.24*v*z:x*u-y*v)*q;
        const Y=(foreground?y+.32*(s-.296)*z:d*s-z*k)*q;
-       const light=taper*Math.min(1,Math.hypot(X,Y)*2.6)*(.36+.64*b)*(.82+.18*depth);
+       const light=.51*taper*Math.min(1,Math.hypot(X,Y)*2.6)*(.36+.64*b)*(.82+.18*depth);
        const w=Math.min(2.7,.58+.0015*r)*(.64+b*(foreground?1.68:.88))*q/r;
        if(b>.54){
-         glow(g,X,Y,7*w,foreground?'148,80,255':'175,92,255',.49*light);
-         glow(g,X,Y,2.2*w,'184,130,255',.88*light);
+         glow(g,X,Y,7*w,foreground?'112,152,221':'121,155,220',.49*light);
+         glow(g,X,Y,2.2*w,'169,196,244',.88*light);
        }
        g.globalAlpha=Math.min(1,light);
-       g.fillStyle=b>.54?'#f5f3ff':foreground?'#cab3ff':'#b195ff';
+       g.fillStyle=b>.54?'#f5f3ff':foreground?'#cab3ff':'#96bee2';
        g.fillRect(X-w*.5,Y-w*.5,w,w);
        if(foreground&&b>.90){
          g.globalAlpha=light*.34;g.fillRect(X-w*3,Y-w*.13,w*6,w*.26);
@@ -94,12 +94,14 @@ const Cosmos=(()=>{
      }
    };
  })();
- function disk(ctx,id,x,y,r,yaw,tilt,roll,quality=1,opacity=1){
+ function disk(ctx,id,x,y,r,yaw,tilt,roll,quality=1,opacity=1,variant=null){
    const plate=plates.get(id),thumb=quality<.3;
+   const variantHue=variant?.tone;
+   const hue=variantHue===4?'255,170,104':variantHue===0?'186,214,255':'255,215,168';
    if(!clouds.has(id))clouds.set(id,field(id,9700));
    const stars=clouds.get(id);
    const u=Math.cos(yaw),v=Math.sin(yaw),s=Math.sin(tilt),k=Math.cos(tilt),h=Math.abs(s);
-   const aspect=(s<0?-1:1)*Math.hypot(s,.008*k);
+   const aspect=(variant?.stretch||1)*(s<0?-1:1)*Math.hypot(s,.008*k);
    const near=Math.exp(-h*3.8),bulge=[.255,.325,.132,.18][id];
    ctx.save();ctx.translate(x,y);ctx.rotate(roll);ctx.scale(r,r);
    ctx.globalCompositeOperation='lighter';
@@ -115,13 +117,24 @@ const Cosmos=(()=>{
    // Use the small disc for distant spirals. Bring in the full-resolution
    // texture only as a galaxy approaches, blending across the boundary.
    if(plate){
-     const high=thumb?Math.min(1,Math.max(0,(r-105)/50)):1;
+     // Vary the inclination and stellar populations, keeping each cell fixed.
+     const high=thumb?Math.min(1,Math.max(0,(r-74)/45)):1;
      if(high<1)layer(plate.diffuse,0,1-high);
      if(high>0)for(const distance of [-.052,-.024,0,.024,.052]){
        const outer=Math.abs(distance)>.03;
        layer(plate.diffuse,distance*k,high*(outer?.068:.135)*(1+near*.8));
      }
      if(high>0)layer(plate.image,0,.93*high);
+     if(variant?.cell&&r>44){
+       const scatter=random(Math.imul(variant.cell[0],92341)^Math.imul(variant.cell[1],41981)^Math.imul(variant.cell[2],234697));
+       for(let j=0;j<54;j++){
+         const t=scatter()*tau,dist=.26+.62*scatter(),z=(scatter()-.5)*.086;
+         const angle=t+yaw,d=dist*Math.sin(angle);
+         ctx.globalAlpha=opacity;
+         mist(ctx,dist*Math.cos(angle),d*aspect+z*k,.028+.12*scatter(),.045+.04*scatter(),
+           j%3?hue:'157,185,255',.025+.09*scatter());
+       }
+     }
    }
    // Project the full 3D population. These points cross the edge of the thin
    // disc at different heights, even if the observer is exactly in its plane.
@@ -148,11 +161,11 @@ const Cosmos=(()=>{
    population(false);
    const ratio=Math.hypot(h,.63*k);
    mist(ctx,0,0,bulge,bulge*ratio,'255,186,115',.31);
-   mist(ctx,0,0,bulge*.61,bulge*.61*ratio,'255,215,168',.25);
+   mist(ctx,0,0,bulge*.61,bulge*.61*ratio,hue,.25);
    mist(ctx,0,0,bulge*.25,bulge*.25*ratio,'255,231,191',.49);
    // Only foreground absorption can eclipse the bulge. Flip the near side
    // when crossing the disc and blend to a narrow dust belt at grazing angles.
-   if(plate&&!thumb){
+   if(plate&&(!thumb||r>100)){
      ctx.save();ctx.globalCompositeOperation='source-over';
      ctx.beginPath();ctx.rect(-1.12,s<0?-1.12:0,2.24,1.12);ctx.clip();
      layer(plate.dust,.005*k,.12+.77*near);
@@ -192,6 +205,6 @@ const Cosmos=(()=>{
    }
    ctx.restore();
  }
- return {catalogue,disk,field,sky,glow,install,file,mist};
+ return {catalogue,disk,field,sky,glow,install,file,mist,ready:id=>plates.has(id)};
 })();
 if(typeof module!=='undefined')module.exports=Cosmos;

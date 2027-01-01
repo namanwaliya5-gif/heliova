@@ -26,9 +26,9 @@ The atlas runs in a desktop or mobile browser. All maps and star data ship with 
 
 ## Fly anywhere
 
-The landing view opens in **Orbit**. Drag straight over the north pole and keep going to see the far side. Pull back to see the Moon separate from Earth. Click the destination name at the top for 29 places to start, including the asteroid belt, Jupiter’s four Galilean moons and a pulsar. The menu also leads back to the classic atlas.
+The landing view opens in **Free flight**. Select **Fly past** to cruise past Earth and drag to steer. Press **Stop** to hold your position. Choose **Orbit** to circle a destination. Drag straight over the north pole and keep going to see the far side. Pull back to see the Moon separate from Earth. Click the destination name at the top for 29 places to start, including the asteroid belt, Jupiter’s four Galilean moons and a pulsar. The menu also leads back to the classic atlas.
 
-Switch to **Free flight** to leave the selected object. For a first flight, [start above the Milky Way](https://namanwaliya5-gif.github.io/heliova/#fly-milky-way), fly forward and turn across a spiral arm. Nearby stars move faster across the view. Distances, sizes and speed are compressed for exploration. Copy the address to share the starting destination and camera mode. The link opens at the initial viewpoint for that destination.
+In [Deep space](https://namanwaliya5-gif.github.io/heliova/#explore-deep-space), select a galaxy, then scroll or pinch to move inside it. A simulated field address keeps its coordinates when shared. For a first flight, [start above the Milky Way](https://namanwaliya5-gif.github.io/heliova/#fly-milky-way), fly forward and turn across a spiral arm. Nearby stars move faster across the view. Distances, sizes and speed are compressed for exploration. Copy the address to share the starting destination and camera mode. The link opens at the initial viewpoint for that destination.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
@@ -36,7 +36,8 @@ Switch to **Free flight** to leave the selected object. For a first flight, [sta
 | Approach or retreat | Wheel or + / − | Pinch |
 | Move forward, back or sideways | W S A D | Left stick |
 | Rise or descend | E / Q | Right arrows |
-| Roll | Z / X | Twist two fingers |
+| Cruise or brake | T | Fly past / Stop |
+| Roll | Z / X | Pinch keeps the horizon level |
 | Accelerate | Hold Shift | Fast |
 | Change mode or reset | V / R | Orbit, Free flight or reset |
 | Pause time, show paths or hide the interface | Space / L / H | Clock, orbit icon or eye |
@@ -81,18 +82,22 @@ The renderer places bright galaxies along the same curved filaments as the faint
 | [![Eight planetary orbits and the asteroid belt around the Sun](docs/system.webp)](https://namanwaliya5-gif.github.io/heliova/#solar-system) | [![The Sun at the centre of a field of nearby stars](docs/field0.webp)](https://namanwaliya5-gif.github.io/heliova/#stars) |
 | Choose **Overhead** and follow Mercury around the Sun. | Pick a star and drag. Nearby stars shift against the more distant ones. |
 | **[Milky Way ↗](https://namanwaliya5-gif.github.io/heliova/#milky-way)** | **[Andromeda ↗](https://namanwaliya5-gif.github.io/heliova/#andromeda)** |
-| [![Spiral arms around the central bar of the Milky Way model](docs/g0.webp)](https://namanwaliya5-gif.github.io/heliova/#milky-way) | [![Violet stars trace the dust lanes around Andromeda’s bright core](docs/m31.webp)](https://namanwaliya5-gif.github.io/heliova/#andromeda) |
+| [![Spiral arms around the central bar of the Milky Way model](docs/g0.webp)](https://namanwaliya5-gif.github.io/heliova/#milky-way) | [![Dust lanes wind around Andromeda’s bright core](docs/m31.webp)](https://namanwaliya5-gif.github.io/heliova/#andromeda) |
 | Select **Edge-on** to see the thin disc cut across the central bulge. | Compare Andromeda’s dust lanes with the arms of [Triangulum](https://namanwaliya5-gif.github.io/heliova/#triangulum) and [Whirlpool](https://namanwaliya5-gif.github.io/heliova/#whirlpool). |
 
 | [Black hole ↗](https://namanwaliya5-gif.github.io/heliova/#black-hole) | [Neutron star ↗](https://namanwaliya5-gif.github.io/heliova/#neutron-star) |
 | :--- | :--- |
-| [![A hot accretion disc curves above and below a dark central shadow](docs/lensing.webp)](https://namanwaliya5-gif.github.io/heliova/#black-hole) | [![Two beams sweep out from a rotating neutron star](docs/neutron-star.webp)](https://namanwaliya5-gif.github.io/heliova/#neutron-star) |
-| Tilt the disc to see how its far side appears to wrap around the shadow. | Follow the beams as they sweep around the pulsar’s rotation axis. |
+| [![A hot accretion disc curves above and below a dark central shadow](docs/lensing.webp)](https://namanwaliya5-gif.github.io/heliova/#black-hole) | [![A rotating neutron star with hot spots and two jets](docs/neutron-star.webp)](https://namanwaliya5-gif.github.io/heliova/#neutron-star) |
+| Tilt the disc to see how its far side appears to wrap around the shadow. | Watch a hot spot rotate behind the star and the surrounding wind move into view. |
 | **[Galaxy cluster ↗](https://namanwaliya5-gif.github.io/heliova/#galaxy-cluster)** | **[Cosmic web ↗](https://namanwaliya5-gif.github.io/heliova/#cosmic-web)** |
 | [![A concentration of warm and blue galaxy shapes around a cluster core](docs/galaxy-cluster.webp)](https://namanwaliya5-gif.github.io/heliova/#galaxy-cluster) | [![Luminous knots and filaments around dark voids in a 3D illustration](docs/cosmic-web.webp)](https://namanwaliya5-gif.github.io/heliova/#cosmic-web) |
 | Compare the compact [Local Group](https://namanwaliya5-gif.github.io/heliova/#local-group) with a much richer cluster. | Turn a [supercluster](https://namanwaliya5-gif.github.io/heliova/#supercluster) in 3D, then look for the spaces between filaments. |
 
 *These previews use Heliova’s renderers. The galaxies, stellar remnants and large-scale structures are illustrations.*
+
+The black hole uses a table of Schwarzschild light paths, a thin simulated gas disc and an illustrative colour scale. The pulsar combines hot spots, a wind and jets at compressed distances. Compare [NASA’s black hole simulation](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/), [NICER hot spots](https://science.nasa.gov/image-article/apod-2019-december-18-a-hotspot-map-of-neutron-star-j0030s-surface/) and [Chandra’s Vela observations](https://www.chandra.harvard.edu/photo/2003/vela_pulsar/index.html).
+
+[Webb’s Cosmic Cliffs](https://esawebb.org/images/weic2205a/), [Hubble and Webb’s NGC 1566](https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1566/) and [Hubble’s Andromeda](https://science.nasa.gov/asset/hubble/andromeda-galaxy/) informed the palette, dust and star fields. The large-scale models use generated structures. Coordinates in the HYG and Gaia catalogues are separate from the simulated deep field.
 
 The [observable universe](https://namanwaliya5-gif.github.io/heliova/#observable-universe) marks the end of the science portion of the tour. Two imagined stops, [Wormhole](https://namanwaliya5-gif.github.io/heliova/#wormhole) and [Multiverse](https://namanwaliya5-gif.github.io/heliova/#multiverse), are labelled **Speculative**. The flight continues into an endless simulation. The bubbles and simulated galaxies have no measured scale or positions.
 
@@ -217,7 +222,7 @@ Heliova is a visual atlas. Its simulated clock and fixed star positions make it 
 
 The orbit model starts 6,408 days after J2000 and uses fixed elements, with the Earth–Moon barycentre representing Earth. At 1×, each second advances the Solar System by two Earth days. One AU is an astronomical unit and one ly is a light-year.
 
-Rotation, lighting, cloud motion and the Moon’s position in close-up are illustrative. The distant sky includes generated stars. The guided flight changes scale between stops. It is not a continuous distance measurement. The galaxy models illustrate arm shapes, orientations and satellite positions. The violet halos around Andromeda, nebula colours and stellar close-ups are artistic choices. Only the star maps use catalogue positions. The black hole illustrates light bending, and the pulsar spins at a reduced speed. Stellar brightness and point sizes are compressed for visibility.
+Rotation, lighting, cloud motion and the Moon’s position in close-up are illustrative. The distant sky includes generated stars. The guided flight changes scale between stops. It is not a continuous distance measurement. The galaxy models illustrate arm shapes, orientations and satellite positions. The nebula colours and stellar close-ups are artistic choices. Only the star maps use catalogue positions. The black hole illustrates light bending, and the pulsar spins at a reduced speed. Stellar brightness and point sizes are compressed for visibility.
 
 </details>
 

@@ -299,3 +299,14 @@ body.cinema #enter3d,body:not(.clean) #enter3d{display:none}
 #distanceLink:hover{background:#152133;color:#ffe6bb}
 #universe.flying #distanceLink{display:none}
 @media(max-height:450px){#distanceLink{top:65px;font-size:11px}}
+#universe #cruise{display:none}
+#universe.flying #cruise{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--pad) + 66px);min-width:113px;font-weight:550;gap:9px;font-size:14px;padding:0 17px;color:#fff1d6;border:1px solid #f4c27ea6;background:#0c1829dd;touch-action:manipulation}
+#cruise::before{content:"";border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+#universe.flying #cruise[aria-pressed=true]{background:#ffe3b4;color:#151922}
+#cruise[aria-pressed=true]::before{border:0;background:currentColor;width:10px;height:10px}
+#universe.flying #hint3{bottom:calc(var(--pad) + 120px)}
+@media(max-width:760px),(max-height:530px){
+ #universe.flying #hint3{bottom:auto}
+ #universe.flying #cruise{min-width:88px;padding:0 11px;bottom:85px;font-size:13px}
+}
+@media(max-width:365px){#universe.flying #stick{width:80px;height:80px}}

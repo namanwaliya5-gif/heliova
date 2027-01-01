@@ -53,3 +53,21 @@ test('time changes planetary and satellite positions, returning to the same epoc
   for(const i of [3,4,6,16,17,18,19,21])check.ok(N.distance(p[i],next[i])>.01);
   check.deepEqual(N.locations(A,6408,stars),p);
 });
+test('light paths capture inside the shadow and wind around the critical orbit',()=>{
+ global.Atlas=A;
+ const R=require('../remnants');
+ check.equal(R.orbit(.7,3),0);
+ near(R.orbit(1,6),2/3,.004);
+ check.ok(R.orbit(1.01,5)>.5);
+ check.equal(R.orbit(3,4),0);
+});
+test('galaxy identities and orientation persist after crossing a cell boundary',()=>{
+ const field=N.regions([0,0,0],A.random);
+ check.ok(field.length>1000);
+ const ids=new Set();
+ for(const g of field){
+   check.deepEqual(N.region(...g.cell,A.random),g);
+   ids.add(g.cell.join('_'));
+ }
+ check.equal(ids.size,field.length);
+});

@@ -27,6 +27,7 @@ function starlight(canvas,small){
    const pixels=Math.max(.84,h/900),dist=norm(eye),sat=x=>clamp(x,0,1);
    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
    ctx.fillStyle='#02040a';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
+   draw.targets=[];
    let X,Y,Z;
    function at(x,y,z,pad=0){
      Z=-(x*b[0]+y*b[1]+z*b[2]);if(Z<.0001)return false;
@@ -50,40 +51,80 @@ function starlight(canvas,small){
    }
    fieldColor=-1;
    for(const s of sky)if(at(s[0],s[1],s[2])){
-     dot(s[4],pixels*(.84+s[3]*1.15),.23+s[3]*.66);
+     dot(s[4],pixels*(.78+s[3]*.96),.18+s[3]*.56);
      if(s[3]>.83)mist(s[4],7*pixels,.38);
    }
    if(dist<105000)for(const s of catalog)if(point(s[0],s[1],s[2])){
      const k=s[3]*sat((105000-dist)/63000),size=pixels*(.72+k+Math.min(4,500/Z));
-     dot(s[4],size,k*.88);
+     dot(s[4],Math.min(1.9*pixels,size),k*.76);
      if(k>.62||Z<1200)mist(s[4],size*4.3,k*.44);
    }
+   // Resolve the apparent inclination and position angle from the observer
+   // and the object's world-space north. A camera roll rotates the entire field.
+   function angles(g,D){
+     const q=g.p,c=Math.cos(g.tilt||0),s=Math.sin(g.tilt||0);
+     const x=(eye[0]-q[0])/D,y=(eye[1]-q[1])/D,z=(eye[2]-q[2])/D;
+     const pitch=Math.asin(clamp(c*y+s*z,-1,1));
+     const yaw=Math.atan2(x,c*z-s*y);
+     const roll=Math.atan2(c*r[1]+s*r[2],c*u[1]+s*u[2]);
+     return [yaw,pitch,roll];
+   }
    function galaxy(g,main){
-     const [a,d,e]=g.p,R=g.r,D=distance(g.p,eye);
-     const opacity=main?1:sat((1750000-D)/560000);
+     const [a,d,e]=g.p,R=g.r,D=Math.max(.001,distance(g.p,eye));
+     // Adapt the exposure to the foreground, retaining distant structure.
+     const focused=draw.focus===g.p||draw.focus?.every((v,i)=>v===g.p[i]);
+     const exposure=focused?1:dimSky+(1-dimSky)*sat((R/D-.08)*3.5)*(1-sat(draw.coverage*4));
+     const opacity=exposure*(main?1:sat((5900000-D)/1400000));
      if(!opacity)return;
-     const scale=F*R/Math.max(1,D),c=Math.cos(g.tilt),s=Math.sin(g.tilt);
-     if(D>R*1.65&&!point(a,d,e,scale*1.74))return;
-     const data=disks[g.kind];
-     const along=sat((D/R-.55)*1.35),dim=(.17+.83*along)*opacity;
-     // Keep bright, dense cores from washing out the sky when flying inside.
-     const maxMist=small?56:84;
-     if(point(a,d,e,scale)){
-       const k=F*R/Z;
-       mist(1,k*.67,dim*.53);mist(8,k*.23,dim*.48);mist(2,k*.068,.57*dim);
+     const scale=F*R/D,c=Math.cos(g.tilt),s=Math.sin(g.tilt);
+     const center=point(a,d,e,scale*1.74);
+     if(D>R*1.65&&!center)return;
+     let plate=0;
+     if(center&&D>R*.62&&Z>R*.25){
+       const k=F*R/Z,opacity3=opacity*sat((D/R-.62)*1.4);
+       if(X>=0&&X<w&&Y>=0&&Y<h&&opacity3>.046&&k>1.3){
+         draw.targets.push({x:X,y:Y,size:k,g});
+       }
+       const [yaw,pitch,roll]=angles(g,D);
+       // Keep remote fields faint when the viewer is near a foreground object.
+       if(opacity<.15||k<6){
+         ctx.save();ctx.translate(X,Y);ctx.rotate(roll);
+         ctx.globalAlpha=opacity3*.92;
+         const dim=Math.min(k,13),thin=dim*(.25+.67*Math.abs(Math.sin(pitch)));
+         ctx.drawImage(sprites[g.tone??0],-dim,-thin,dim*2,2*thin);
+         ctx.restore();return;
+       }
+       if(k>11&&Cosmos.ready(g.kind)&&Z>R*.55){
+         plate=sat((k-11)/22)*opacity3;
+         ctx.save();ctx.globalAlpha=1;
+         Cosmos.disk(ctx,g.kind,X,Y,k,yaw+(g.spin||0),pitch,roll,.24,.87*plate,g);
+         ctx.restore();fieldColor=-1;
+       }
+       if(plate<opacity3){
+         const alpha=(opacity3-plate)*(.55+.43*sat(k/12));
+         ctx.save();ctx.translate(X,Y);ctx.rotate(roll);
+         ctx.globalAlpha=alpha;ctx.drawImage(sprites[g.tone??1],-k,-k*.57,k*2,k*1.14);
+         ctx.globalAlpha=alpha*.69;ctx.drawImage(sprites[2],-.38*k,-.29*k,k*.76,k*.58);
+         ctx.restore();
+       }
      }
-     const n=Math.min(data.length/7,Math.ceil(scale*scale*.17+60));
-
+     const data=disks[g.kind];
+     const along=sat((D/R-.55)*1.35),dim=(.085+.54*along)*opacity;
+     const maxMist=small?49:68;
+     if(scale<14)return;
+     const n=Math.min(data.length/7,Math.ceil(scale*scale*.13+14));
+     const spin=g.spin||0,A=Math.cos(spin),B=Math.sin(spin);
      const spread=Math.max(.72,scale/(small?360:430));
      for(let j=0;j<n;j++){
-       const i=j*7,x=data[i]*R,y=data[i+2]*R,z=data[i+1]*R;
+       const i=j*7,x=(A*data[i]-B*data[i+1])*R,y=data[i+2]*R,z=(B*data[i]+A*data[i+1])*R;
        if(!point(a+x,d+c*y-s*z,e+s*y+c*z,4))continue;
        const lum=data[i+6],warm=data[i+3]>.85,ratio=F*R/Z;
-       const size=clamp(ratio*.002,.72*pixels,4.8*pixels);
-       const light=dim*lum*Math.min(1.25,.74*spread)*Math.min(1,scale/65+.16);
-       if(j%6===0)mist(warm?1:g.kind===1?5:3,clamp(ratio*.088,1,maxMist),light*(warm?.08:.22));
-       if(lum>.82)mist(warm?8:0,size*5,.82*light);
-       dot(warm?1:0,size,light);
+       const size=clamp(ratio*.0017,.68*pixels,1.65*pixels);
+       const fade=1/(1+Math.max(0,ratio*.0015-1));
+       const light=dim*lum*Math.min(1.25,.69*spread)*Math.min(1,scale/75)*fade*(warm?.39:1);
+       if(j%7===0)mist(warm?1:3,clamp(ratio*.061,1,maxMist),light*(warm?.026:.118)*(1-.78*plate));
+       if(lum>.83)mist(warm?8:0,size*4,.52*light);
+       dot(warm?1:0,size,light*(1-.52*plate));
      }
      // Stable, nested star populations. Move into any galactic disk and
      // smaller regions resolve, fixed in space even while rolling the camera.
@@ -107,10 +148,13 @@ function starlight(canvas,small){
        }
      }
    }
-   for(const g of galaxies)galaxy(g,true);
+
+   const dimSky=.078+.86*sat((dist-11000)/470000)*(1-.77*sat((draw.coverage-.08)*4));
    const next=eye.map(x=>Math.floor(x/590000)).join(',');
    if(next!==key){key=next;far=regions(eye,random)}
    for(const g of far)galaxy(g,false);
+   for(const g of galaxies)if(draw.focus!==g.p)galaxy(g,true);
+   for(const g of galaxies)if(draw.focus===g.p)galaxy(g,true);
    // The two early galaxies are compact, irregular knots, not spirals.
    for(const id of [25,26]){
      const [a,d,e]=P[id],D=distance(eye,P[id]),R=id===25?29500:38400;
@@ -127,29 +171,21 @@ function starlight(canvas,small){
    }
    if(dist<12000){
      for(const id of [22,23,24]){
-       const [a,d,e]=P[id],D=distance(eye,P[id]),R=[250,58,41][id-22];
-       if(D>R*2&&!point(a,d,e,F*R*1.7/D))continue;
-       if(point(a,d,e,100))mist(id===24?4:3,F*R*1.15/Z,.32);
-       const limit=Math.min(seeds.length,Math.ceil(60+F*R/D*27));
-       for(let j=0;j<limit;j++){
-         const [q,k,x,y,z,t]=seeds[j];
-         if(id===22){
-           const th=q*5+.35,r=.68-.4*q;
-           if(!point(a+R*(Math.cos(th)*r+x*.34),d+R*(Math.sin(th)*r+y*.29),e+R*z*.6,100))continue;
-           if(j%3===0)mist(q>.6?7:k>.62?3:6,Math.min(R*F/Z*(.07+.19*t),96),.016);
-           if(t>.84)dot(2,1.1*pixels,t*.68);
-         }else if(id===23){
-           const ang=time*1.64,r=R*q*(j%2?1:-1);
-           if(!point(a+r*(.43*Math.cos(ang)+x*.17),d+r*.86,e+r*(.43*Math.sin(ang)+z*.17)))continue;
-           mist(k>.5?3:6,clamp(F*R/Z*.035,1,38),.064*(1-q));
-           if(t>.92)dot(2,1,.9);
-         }else{
-           const radius=11+q*q*31,ang=k*tau+time*19/radius;
-           if(!point(a+radius*Math.sin(ang),d+y*1.36,e+radius*Math.cos(ang)))continue;
-           mist(q>.52?4:8,clamp(F*R/Z*.031,1,26),.18*(1-q));
-           dot(q>.25?4:1,clamp(F*R/Z*.004,.75,3),1-q);
-         }
+       const pos=P[id],D=Math.max(.001,distance(eye,pos)),R=[250,3.5,9][id-22];
+       const span=F*R/D,reach=id===22?1.7:id===23?8:6;
+       if(!point(...pos,span*reach))continue;
+       if(span<2.8){mist(id===24?8:0,span*3,.6);continue}
+       const [yaw,pitch,roll]=angles({p:pos},D);
+       ctx.save();ctx.translate(X,Y);ctx.rotate(roll);ctx.globalAlpha=1;
+       const quality=draw.moving?.47:small?.87:1;
+       if(id===22){
+         Beyond.nursery(ctx,Math.min(4*h,span),yaw,pitch,quality);
+       }else if(id===23){
+         Remnants.pulsar(ctx,Math.min(2*h,span),yaw,pitch,time,quality);
+       }else{
+         Remnants.blackHole(ctx,Math.min(2*h,span),yaw,pitch,time,quality);
        }
+       ctx.restore();fieldColor=-1;
      }
    }
    if(dist<2800){
@@ -190,6 +226,6 @@ function starlight(canvas,small){
    }
    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  }
- return draw;
+ draw.coverage=0;return draw;
 }
 if(typeof module!=='undefined')module.exports=starlight;

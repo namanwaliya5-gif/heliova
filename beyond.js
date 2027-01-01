@@ -9,9 +9,9 @@ const Beyond=(()=>{
   ['Cosmic Web','Large-scale structure','Dense knots of galaxies trace a web around vast, emptier regions called voids. Rotate the model to see filaments cross at different depths.','Galaxy clusters','Voids and knots','Illustrative',0,.56],
   ['Observable Universe','Our cosmic horizon','This sphere represents the region whose light could reach us. The horizon is not a wall. The size of the entire universe is unknown.','Cosmic web','~92 billion ly','Illustrative',0,.32],
   ['Multiverse','Speculative · Fiction','Imagine other universes beyond our horizon. Keep zooming out to reveal new layers. These bubbles are invented, with no measured positions or physical scale.','Imagined universes','Procedural','Speculative',0,.32],
-  ['Black Hole','Compact object','Light from the far side of a hot disc bends around the shadow. Drag to tilt the scene. The ripples of particles illustrate curvature.','Hot gas','Lensed light','Illustrative',0,.22],
-  ['Neutron Star','Stellar remnant','A pulsar is a rapidly rotating neutron star. Beams sweep past like a lighthouse as its magnetic axis turns. The rotation here is slowed down.','Dense matter','Magnetic poles','Illustrative',0,.34],
-  ['Wormhole','Speculative · Fiction','A hypothetical shortcut through spacetime. No wormhole has been observed. This imagined passage leads into the fictional multiverse.','Imagined geometry','Hypothetical','Speculative',0,.41],
+  ['Black Hole','Compact object','Light from the far side of a hot disc bends around the shadow. Tilt the disc to see how its bright and faint sides change as gas moves toward or away from you.','Hot gas','Lensed light','Illustrative',0,.114],
+  ['Neutron Star','Stellar remnant','A pulsar is a rapidly rotating neutron star. Beams sweep past like a lighthouse as its magnetic axis turns. This model shows hot spots, jets and a surrounding wind at a compressed scale.','Dense matter','Magnetic poles','Illustrative',0,.34],
+  ['Wormhole','Speculative · Fiction','A hypothetical shortcut through spacetime. No wormhole has been observed. The sphere shows a second sky with its light bent around the rim.','Imagined geometry','Hypothetical','Speculative',0,.41],
   ['Nebula','Stellar nursery · Model','Hot young stars illuminate the gas. Tilt the view to see dark dust pass in front of the glowing ridges.','Gas and dust','Star formation','Illustrative',0,.22],
   ['Infinite Deep Space','Endless simulation','Fly between bright walls of galaxies and the dark voids they surround. Scroll or pinch to retrace your flight through this simulated cosmic web.','Stars and galaxies','Cosmic filaments','Simulation',0,.28]
  ];
@@ -78,7 +78,11 @@ const Beyond=(()=>{
      Cosmos.mist(ctx,0,0,r,r*.73,'102,110,210',.25);
      Cosmos.mist(ctx,.2*r,-.1*r,.62*r,.4*r,'244,141,108',.17);
    }
-   if(id===8){shell(ctx,r,ice,.72);ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.clip()}
+   if(id===8){
+     // Fade the outermost filaments into the horizon, with no solid boundary.
+     Cosmos.glow(ctx,0,0,r*1.19,'58,106,175',.21);
+     ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.clip();
+   }
    const step=quality<.3?13:quality<.9&&id>=6?2:1;
    for(let i=0;i<points.length;i+=step){
      const [x,y,z,l,color,ang]=points[i], [X,Y,k]=project(x,y,z);
@@ -86,6 +90,13 @@ const Beyond=(()=>{
      const w=Math.max(1,size*(broad?1:.45+l));
      if(ctx.canvas&&(Math.abs(X)>ctx.canvas.width+w||Math.abs(Y)>ctx.canvas.height+w))continue;
      ctx.globalAlpha=Math.min(1,(broad?.59:.37)*(.35+l)*k*(step===2?1.42:1));
+     if(id===8){
+       ctx.globalAlpha*=Math.min(1,Math.max(0,(1-Math.hypot(X,Y)/r)*5));
+       if(i%53===0){
+         ctx.save();ctx.translate(X,Y);ctx.rotate(ang+yaw+l*14);
+         ctx.drawImage(sprite(l>.42?cream:ice),-3*w,-w,6*w,2*w);ctx.restore();
+       }
+     }
      if(broad&&l>.6){
        ctx.save();ctx.translate(X,Y);ctx.rotate(ang+yaw*.16);
        ctx.drawImage(sprite(color),-w,-w*.37,w*2,w*.74);
@@ -149,110 +160,6 @@ const Beyond=(()=>{
    }
    return body;
  })();
- function ripples(ctx,r,yaw,pitch,quality){
-   if(quality<.3||r<36)return;
-   const s=Math.sin(pitch+.15),c=Math.cos(pitch+.15);
-   const n=quality<.9?1950:debris.length;
-   for(let i=0;i<n;i++){
-     const [theta,d,v,k,jitter]=debris[i];
-     const a=theta+yaw*(1+4/d**1.5),x=d*Math.cos(a),y=d*Math.sin(a);
-     const z=.16*Math.sin(a*2-2*d+yaw*2.4)*(d-.32)+.29/(.33+d*d)+jitter*.038;
-     const depth=y*c+z*s,proj=3.85/(3.85-depth);
-     const u=r*x*proj,w=r*(y*s-z*c)*proj;
-     const hot=1-k/7,bright=v**4;
-     const size=Math.max(.42,Math.min(3.1,r*.0028*proj*(.64+bright)));
-     ctx.fillStyle=k<2?'#ffdfb0':k<4?'#f3e3d7':'#94beff';
-     ctx.globalAlpha=Math.min(.94,(.24+.58*bright)*(.35+hot)*proj);
-     ctx.fillRect(u,w,size,size);
-     if(bright>.78){
-       const t=size*4;
-       ctx.drawImage(sprite(k<3?cream:ice),u-t,w-t,t*2,t*2);
-     }
-   }
-   ctx.globalAlpha=1;
- }
- function blackHole(ctx,r,yaw,pitch,quality){
-   const h=.035+.45*Math.abs(Math.sin(pitch)),shadow=r*.303;
-   ctx.rotate(-.2+.12*Math.sin(yaw));
-   Cosmos.mist(ctx,0,0,r*1.25,r*.42,'236,85,29',.38);
-   ripples(ctx,r,yaw,pitch,quality);
-   const rng=random(71),count=quality<.3?46:quality<.9?124:215;
-   // Two bent images of the far disc, a shadow and a foreground arc.
-   // This is an illustration of lensing, not a geodesic integration.
-   for(const back of [true,false]){
-     if(!back){
-       ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-       ctx.fillStyle='#010105';ctx.beginPath();ctx.arc(0,0,shadow,0,tau);ctx.fill();
-       ctx.lineWidth=Math.max(.7,r*.005);ctx.strokeStyle='#ffcc85';ctx.stroke();
-       ctx.globalCompositeOperation='lighter';
-     }
-     for(let i=0;i<count;i++){
-       const v=(i+rng())/count,d=(.32+.83*v)*r,hot=(1-v)**2,phase=12*rng()+yaw*8/(.3+v);
-       const tint=v<.15?'#fff0bf':v<.48?'#ffab5a':'#f35629';
-       ctx.lineWidth=Math.max(.4,r*(.003+(.4+rng())/count));
-       ctx.globalAlpha=(.08+.32*rng())*(.06+hot)*Math.min(1,220/count);
-       ctx.strokeStyle=tint;
-       for(let k=0;k<(back?2:1);k++){
-         ctx.beginPath();
-         for(let j=0;j<=52;j++){
-           const a=Math.PI*j/52,X=Math.cos(a)*d,V=Math.max(0,Math.sin(a));
-           const arc=shadow*(.98+v*.55)*Math.exp(-.66*(X/shadow)**2);
-           const Y=back?(k===0?-1:1)*(V*d*h*(k===0?1:.44)+arc*V**.37):V*d*h;
-           const y=Y+r*.006*Math.sin(a*5+phase);
-           if(!j)ctx.moveTo(X,y);else ctx.lineTo(X,y);
-         }
-         ctx.stroke();
-       }
-     }
-   }
-   ctx.globalAlpha=1;
-   Cosmos.mist(ctx,-.38*r,.035*r,.55*r,.105*r,'255,165,74',.7);
- }
- function pulsar(ctx,r,yaw,pitch){
-   const phase=yaw*18,tilt=.44+Math.sin(phase)*.37,spread=.68+.25*Math.cos(phase+pitch);
-   ctx.rotate(tilt);
-   Cosmos.glow(ctx,0,0,r*.86,ice,.55);
-   for(const sign of [-1,1]){
-     ctx.save();ctx.scale(1,sign);
-     for(let i=0;i<13;i++){
-       const a=i/12,xx=r*(.24+.62*a),yy=r*(.12+.67*a);
-       ctx.strokeStyle='rgba(86,183,255,'+(.22-.16*a)+')';
-       ctx.lineWidth=Math.max(.6,r*.003);
-       for(const x of [-xx,xx]){
-         ctx.beginPath();ctx.moveTo(0,.105*r);ctx.bezierCurveTo(.21*x,yy,1.16*x,yy*.52,x,0);ctx.stroke();
-       }
-     }
-     const length=r*spread*1.37;
-     const beam=ctx.createLinearGradient(0,0,0,length);
-     beam.addColorStop(0,'#dcffff');beam.addColorStop(.26,'#3aaaff8e');beam.addColorStop(1,'#3467ff00');
-     ctx.fillStyle=beam;
-     for(const w of [.015,.043,.124]){
-       ctx.beginPath();ctx.moveTo(-.018*r,0);ctx.lineTo(-w*r,length);ctx.lineTo(w*r,length);
-       ctx.lineTo(.018*r,0);ctx.fill();
-     }
-     ctx.restore();
-   }
-   Cosmos.glow(ctx,0,0,r*.35,'155,214,255',1);
-   const surface=ctx.createRadialGradient(-.06*r,-.05*r,0,0,0,.14*r);
-   surface.addColorStop(0,'white');surface.addColorStop(.7,'#c8ecff');surface.addColorStop(1,'#338fff');
-   ctx.fillStyle=surface;ctx.beginPath();ctx.arc(0,0,.14*r,0,tau);ctx.fill();
- }
- function tunnel(ctx,r,yaw,pitch,quality){
-   ctx.rotate(yaw);const rnd=random(42);
-   const n=quality<.3?320:quality<.9?1850:3600;
-   for(let i=0;i<n;i++){
-     const u=(rnd()+yaw*.26%1+1)%1,d=.12+.94*u**2,a=rnd()*tau+3*Math.log(d);
-     const x=r*(Math.cos(a)*d+.15*Math.cos(pitch*2)*(1-d)),y=r*d*Math.sin(a);
-     const w=r*(.002+.018*rnd()**4)*(.4+d);
-     ctx.drawImage(sprite(i%3?ice:violet),x-w,y-w,2*w,2*w);
-   }
-   for(let i=0;i<60;i++){
-     const v=(i/60+yaw*.13%1+1)%1,d=.12+v*v*.87;
-     ctx.strokeStyle='rgba(132,176,255,'+(.23*(1-v))+')';ctx.lineWidth=r*.004;
-     ctx.beginPath();ctx.arc(r*.15*Math.cos(pitch*2)*(1-d),0,r*d,0,tau);ctx.stroke();
-   }
-   Cosmos.glow(ctx,r*.13*Math.cos(pitch*2),0,.3*r,violet,.66);
- }
  // Generated gas and absorbing dust are sampled on four independent planes.
  // The star volume between them uses perspective and moves with the camera.
  let gas;
@@ -465,13 +372,16 @@ const Beyond=(()=>{
    ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';
    if(id<=8)space(ctx,id,r,yaw,pitch,quality);
    else if(id===9)bubbles(ctx,r,yaw,pitch,depth);
-   else if(id===10)blackHole(ctx,r,yaw,pitch,quality);
-   else if(id===11)pulsar(ctx,r,yaw,pitch);
-   else if(id===12)tunnel(ctx,r,yaw,pitch,quality);
+   else if(id>=10&&id<=12){
+     const rem=typeof Remnants==='undefined'?require('./remnants'):Remnants;
+     ctx.rotate(id===10?-.13:id===11?.47:-.34);
+     const paint=[rem.blackHole,rem.pulsar,rem.wormhole][id-10];
+     paint(ctx,r*[.39,.217,.86][id-10],yaw,pitch,yaw*12,Math.min(.84,quality));
+   }
    else if(id===13)nursery(ctx,r,yaw,pitch,quality);
    else infinity(ctx,r,yaw,pitch,quality,depth);
    ctx.restore();
  }
- return {catalogue,draw,field,install,sector};
+ return {catalogue,draw,field,install,sector,nursery};
 })();
 if(typeof module!=='undefined')module.exports=Beyond;

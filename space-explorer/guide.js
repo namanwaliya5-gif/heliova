@@ -64,7 +64,7 @@
     return pending.get(file);
   }
   const ids=[3,7,6,5],spins=[.69,.36,1.3,2.5];
-  await Promise.all(['earth_daymap.jpg','earth_nightmap.jpg','earth_clouds.jpg','earth_specular_map.jpg','saturn_ring_alpha.png'].map(texture));
+  await Promise.all(['earth_daymap.jpg','earth_normal_map.jpg','earth_nightmap.jpg','earth_clouds.jpg','earth_specular_map.jpg','saturn_ring_alpha.png'].map(texture));
   const render=SpaceView.create(figure.querySelector('canvas'),maps);
   const canvas=figure.querySelector('canvas');
   let index=0,selected=0,lastX=null,queued=false;

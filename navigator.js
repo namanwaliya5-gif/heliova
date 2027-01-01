@@ -72,20 +72,22 @@ const Navigator3D=(()=>{
   }
   function pose(id,p,aspect){
     const widen=Math.max(1,1/aspect);
-    const d=id<10?radii[id]*(id===7?5.45:3.12):[395,38900,301000,265000,157000,850000,1.7,1.6,2.1,1.95,14,17,660,140,108,119000,136000,15,24][id-10];
+    const d=id<10?radii[id]*(id===7?5.45:3.12):[395,38900,301000,265000,157000,850000,1.7,1.6,2.1,1.95,14,17,594,49,59,119000,136000,15,24][id-10];
     let back=id<10&&id!==0?unit(mul(p[id],-1)):[.3,.56,1];
     if(id===20)back=[-.94,.12,.32];
     else if(id===21)back=[-.36,.32,1];
-    else if(id===24)back=[-.92,.34,.38];
+    else if(id===23)back=[.18,.36,1];
+    else if(id===24)back=[-.92,.126,.38];
     else if(id>=16&&id<=19)back=[.85,.35,-.5];
     else if(id>0&&id<10){
       const [x,,z]=back;
       back=[x*.57+z*.82,id===7?.34:.24,z*.57-x*.82];
     }else if(id===12)back=[.18,.7,1];
-    else if(id===13)back=[.18,-.35,1];
-    else if(id===14)back=[-.1,.36,1];
+    else if(id===13)back=[.12,-.54,1];
+    else if(id===14)back=[.1,-.75,-.82];
     else if(id===15)back=[-.12,.2,1];
-    return {axes:frame(back),range:d*widen};
+    const roll=({12:.24,13:.42,14:-.23,23:-.5,24:.115})[id]||0;
+    return {axes:rotate(frame(back),0,0,roll),range:d*widen};
   }
   // Sweep each segment, sliding along the atmosphere instead of tunnelling through.
   function move(eye,shift,p){
@@ -115,18 +117,24 @@ const Navigator3D=(()=>{
     return clamp(gap*1.15,.22,1700000);
   }
   // Deterministic intergalactic regions continue in all three dimensions.
+  const side=590000;
+  function region(x,y,z,random){
+    const rnd=random(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791));
+    const pos=[x,y,z].map(n=>(n+.12+.76*rnd())*side);
+    if(norm(pos)<490000||galaxies.some(g=>distance(g.p,pos)<220000))return null;
+    return {p:pos,r:13500+49500*rnd(),tilt:rnd()*Math.PI,kind:Math.floor(rnd()*4),
+      spin:rnd()*6.28,stretch:.74+.47*rnd(),tone:[0,1,8,2,4][Math.floor(rnd()*5)],cell:[x,y,z]};
+  }
   function regions(eye,random){
-    const side=590000,cell=eye.map(x=>Math.floor(x/side)),out=[];
-    for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)for(let c=-3;c<=3;c++){
-      const x=cell[0]+a,y=cell[1]+b,z=cell[2]+c;
-      const rnd=random(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791));
-      const pos=[x,y,z].map(n=>(n+.12+.76*rnd())*side);
-      if(norm(pos)<490000||galaxies.some(g=>distance(g.p,pos)<220000))continue;
-      out.push({p:pos,r:19000+60000*rnd(),tilt:rnd()*Math.PI,kind:Math.floor(rnd()*4)});
+    const cell=eye.map(x=>Math.floor(x/side)),out=[];
+    for(let a=-10;a<=10;a++)for(let b=-10;b<=10;b++)for(let c=-10;c<=10;c++){
+      if(a*a+b*b+c*c>124)continue;
+      const g=region(cell[0]+a,cell[1]+b,cell[2]+c,random);
+      if(g)out.push(g);
     }
     return out;
   }
   return {add,mul,dot,cross,norm,unit,delta,distance,clamp,frame,rotate,local,project,radii,names,
-    slugs,galaxies,solar,star,locations,pose,move,speed,regions};
+    slugs,galaxies,solar,star,locations,pose,move,speed,region,regions};
 })();
 if(typeof module!=='undefined')module.exports=Navigator3D;

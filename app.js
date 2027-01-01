@@ -35,6 +35,7 @@
   });
  }
  await Promise.all(keys.map(load));
+ if(typeof Remnants!=='undefined')Remnants.sky(images[stars]);
  try{renderer=GPU.renderer(canvas,images,bodies)}catch(err){console.warn(err)}
  if(!renderer){
    const replacement=canvas.cloneNode();canvas.replaceWith(replacement);
@@ -512,10 +513,10 @@
      const sx=cx*dpr*(1-sw/w),sy=cy*dpr*(1-sh/h);
      const crop=img=>lensCtx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
      lensCtx.globalCompositeOperation='source-over';crop(sky);
-     lensCtx.globalCompositeOperation=mode===3&&galaxy===10?'source-over':'screen';crop(layer);
+     lensCtx.globalCompositeOperation=mode===3&&galaxy>=10&&galaxy<=12?'source-over':'screen';crop(layer);
      lensCtx.globalCompositeOperation='source-over';crop(display);if(!grains.hidden)crop(grains);
    }
-   layer.style.mixBlendMode=travel?.sky||mode===3&&galaxy===10?'normal':'screen';
+   layer.style.mixBlendMode=travel?.sky||mode===3&&galaxy>=10&&galaxy<=12?'normal':'screen';
    const readout=journey&&travel?Math.round(100*travel.t)+'%':mode===3&&galaxy===14?'∞ '+Math.floor(depth):depth>0?'Layer '+(1+Math.floor(depth)):Flight.label(logZoom);
    if($('magnification').textContent!==readout)$('magnification').textContent=readout;
    dirty=false;
@@ -809,7 +810,7 @@
    if(!lensCanvas.hidden)g.drawImage(lensCanvas,0,0);
    else{
      g.drawImage(sky,0,0);
-     g.globalCompositeOperation=mode===3&&galaxy===10?'source-over':'screen';g.drawImage(layer,0,0);
+     g.globalCompositeOperation=mode===3&&galaxy>=10&&galaxy<=12?'source-over':'screen';g.drawImage(layer,0,0);
      g.globalCompositeOperation='source-over';g.drawImage(display,0,0);if(!grains.hidden)g.drawImage(grains,0,0);
    }
    c.toBlob(blob=>{

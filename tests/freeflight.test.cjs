@@ -99,3 +99,39 @@ test('orbit labels show real light travel distances and link to the selected obj
   const moon=await start('#explore-moon',true);assert.match(moon.nodes.distanceLink.textContent,/1.28/);
   const generic=await start('#explore-pulsar');assert.equal(generic.nodes.distanceLink.hidden,true);
 });
+test('an angled mobile pinch moves the camera without rolling the star field',async()=>{
+ for(const hash of ['#fly-earth','#explore-earth']){
+   const {nodes,step}=await start(hash,true),v=nodes.viewport;
+   const before=step(),point=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,button:0});
+   v.onpointerdown(point(1,80,300));v.onpointerdown(point(2,275,310));
+   v.onpointermove(point(2,183,350));v.onpointerup(point(2,183,350));
+   v.onpointermove(point(1,72,291));v.onpointerup(point(1,72,291));
+   const after=step(24);
+   assert.deepEqual(after.axes,before.axes);
+   assert.ok(N.distance(before.eye,after.eye)>.05);
+ }
+});
+test('the landing view can fly past Earth, turn to look back and brake',async()=>{
+ const {nodes,step,location,key,events}=await start();
+ assert.equal(location.hash,'#fly-earth');
+ const initial=step(),earth=N.locations(Atlas,initial.days,require('../neighbors'))[3];
+ nodes.cruise.click();
+ const after=step(180);
+ assert.ok(N.dot(N.delta(earth,after.eye),after.axes[2])>0);
+ assert.ok(N.distance(after.eye,earth)>1.065);
+ nodes.cruise.click();assert.deepEqual(step(4).eye,after.eye);
+ key('arrowright');const turned=step(64);events.keyup({key:'arrowright'});
+ assert.ok(N.dot(N.delta(earth,turned.eye),turned.axes[2])<0);
+ assert.deepEqual(turned.eye,after.eye);
+ nodes.cruise.click();events.blur();assert.equal(nodes.cruise['aria-pressed'],'false');
+});
+test('a simulated galaxy link restores a stable centre and permits lateral flight',async()=>{
+ const address='#explore-field-3_-4_9',g=N.region(3,-4,9,Atlas.random);
+ const {nodes,key,step,location}=await start(address);
+ assert.equal(location.hash,address);
+ assert.match(nodes.place.textContent,/Simulated/);
+ const camera=step(),pos=N.project(camera.eye,camera.axes,g.p,900);
+ assert.ok(Math.abs(pos[0])+Math.abs(pos[1])<1e-7);
+ key('d');assert.ok(N.distance(step(8).eye,camera.eye)>100);
+ assert.equal(location.hash,'#fly-field-3_-4_9');
+});
