@@ -8,7 +8,7 @@
 <meta name="description" content="Fly through the Solar System in Heliova, a free interactive 3D space explorer. Visit 29 destinations, tour the Milky Way and explore real star catalogues.">
 <link rel="canonical" href="https://namanwaliya5-gif.github.io/heliova/space-explorer/">
 <link rel="icon" href="orbit.svg" type="image/svg+xml">
-<link rel="stylesheet" href="guide.css?v=1">
+<link rel="stylesheet" href="guide.css?v=2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Heliova">
 <meta property="og:title" content="Heliova · Interactive 3D Space Explorer">
@@ -51,7 +51,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap">
  <a href="#main" class="brand"><img src="orbit.svg" width="40" height="40" alt="">HELIOVA</a>
- <nav aria-label="Main"><a href="#destinations">Destinations</a><a href="#guide">Flight guide</a><a href="#about">About</a></nav>
+ <nav aria-label="Main"><a href="#destinations">Destinations</a><a href="../light-year/">Light-years</a><a href="../solar-system/">Compare planets</a><a href="#guide">Flight guide</a><a href="#about">About</a></nav>
  <a class="source" href="https://github.com/namanwaliya5-gif/heliova"><svg aria-hidden="true"><use href="#github"/></svg>GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </header>
 <main id="main">
@@ -97,13 +97,15 @@
     <span>Milky Way <svg aria-hidden="true"><use href="#arrow"/></svg></span>
    </a>
   </div>
-  <details id="directory">
-   <summary>Browse all 29 destinations</summary>
+
    <div class="search" hidden>
-    <label for="query">Find a destination</label>
-    <input type="search" id="query" placeholder="Try Jupiter or Andromeda" autocomplete="off">
+    <label for="query">Search the universe</label>
+    <input type="search" id="query" placeholder="Try Sirius, 10 light years or मंगल" autocomplete="off">
     <output id="count" for="query" aria-live="polite"></output>
    </div>
+   <div class="answer" id="answer" hidden></div>
+   <details id="directory">
+   <summary>Browse all 29 destinations</summary>
    <div class="catalog">
     <section><h3>Solar System</h3>
      <a href="../#explore-solar-system">Solar System</a>
@@ -144,6 +146,10 @@
     </section>
    </div>
   </details>
+  <div class="more">
+   <a href="../light-year/"><span>Light-year calculator</span>How far is one light-year? ↗</a>
+   <a href="../solar-system/"><span>Solar System</span>Compare two planets ↗</a>
+  </div>
  </section>
  <section class="wrap section split" id="guide">
   <div>
@@ -177,5 +183,7 @@
 <script src="../navigator.js?v=2" defer></script>
 <script src="../fallback.js?v=5" defer></script>
 <script src="../cosmosview.js?v=1" defer></script>
-<script src="guide.js?v=1" defer></script>
+<script src="../neighbors.js?v=4" defer></script>
+<script src="../distances.js?v=1" defer></script>
+<script src="guide.js?v=2" defer></script>
 </body></html>

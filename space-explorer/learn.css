@@ -1,0 +1,96 @@
+header nav a[aria-current]{color:var(--gold)}
+body:before{height:950px;opacity:.48}
+.light-year:after{position:absolute;right:0;top:74px;width:min(64%,1020px);height:min(58vw,750px);content:"";z-index:-1;background:url('../docs/field0.webp') center/cover;mask-image:radial-gradient(ellipse closest-side,#000,transparent);opacity:.92}
+.light-year[data-field="galaxy"]:after{background-image:url('../docs/g0.webp')}
+.light-year[data-field="outer"]:after{background-image:url('../docs/m31.webp')}
+.light-year[data-field="solar"]:after{background-image:url('../docs/system.webp')}
+.lab{padding:clamp(48px,5vw,76px) 0 64px}
+.lab .eyebrow{margin-bottom:13px}
+.lab h1{font-size:clamp(48px,5.35vw,84px);text-wrap:balance;line-height:1.09}
+.explain,.story p:not(.eyebrow),.notes{color:var(--soft);line-height:1.76}
+.explain{font-size:clamp(16px,1.28vw,19px);max-width:62ch;margin:18px 0 7px}
+.explain strong{color:#fff;font-weight:550}
+.hindi{margin:0;color:#e1e7f3}
+.lookup{max-width:720px;margin:32px 0 24px}
+.lookup label,.planet label{font-size:14px;color:#d2e1f4}
+.entry{display:flex;align-items:center;gap:16px;padding:0 19px;margin-top:8px;border-radius:16px;background:#081324f5;border:1px solid #bcd6fc59;color:var(--gold)}
+.entry:focus-within{border-color:var(--gold)}
+.entry input{width:100%;min-width:0;padding:17px 0;border:0;outline:none;color:#fff;background:none}
+.entry button{font-size:14px}
+#feedback{font-size:14px;color:#ffdcad;margin-top:6px}
+.reading{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;padding:30px clamp(22px,3vw,50px);border:1px solid #b1ccfc3a;background:linear-gradient(105deg,#0b1b32ec,#060e1ed9);border-radius:22px;backdrop-filter:blur(14px)}
+#origin{color:var(--soft);font-size:15px}
+#measurement{color:var(--gold);margin-top:12px;overflow-wrap:anywhere;font-size:clamp(37px,4.8vw,76px);line-height:1.07}
+#years{margin:11px 0 0;font-size:clamp(18px,1.5vw,24px)}
+#years:empty{display:none}
+dl{margin:0;min-width:0}
+dl div,.examples a{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0}
+dl div+div,.examples a+a{border-top:1px solid var(--line)}
+dt,.examples a{color:var(--soft);font-size:15px}
+dd,.examples b{font-size:16px;text-align:right;font-weight:500;margin:0;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.scale{margin-top:32px}
+.scale label{font-size:17px;font-weight:550}
+.scale span{font-size:13px;color:var(--soft)}
+#range{appearance:none;display:block;width:100%;margin:5px 0;padding:0;height:36px;cursor:pointer;background:transparent;border:none;accent-color:var(--gold)}
+#range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,#f9d294 var(--progress),#33445f var(--progress))}
+#range::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;background:var(--gold);border-radius:50%;box-shadow:0 0 22px #ffa33d98}
+#range::-moz-range-track{background:#33445f;height:4px}
+#range::-moz-range-progress{background:var(--gold);height:4px}
+#range::-moz-range-thumb{background:var(--gold);width:18px;height:18px;border:0}
+#stops,#matches,.mode{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+#stops button,#matches button,.mode button{color:#dbe7ff;background:#091529d1;border:1px solid #b3ccff42;font-size:14px;border-radius:30px;padding:10px 18px}
+:is(#stops,.mode) button[aria-pressed=true],:is(#stops,#matches,.mode) button:hover{background:var(--gold);color:#081326}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:9%}
+.examples{align-self:center}
+.examples a{padding:14px 0}
+.examples a:hover b,.notes a,td a,th a{color:var(--gold)}
+.notes{font-size:15px}
+.notes p{max-width:90ch}
+.notes a:hover,th a:hover{text-decoration:underline}
+.planets{text-align:center}
+.planets .eyebrow,.mode{justify-content:center}
+.planets .eyebrow:before{display:none}
+.planets .explain{margin-inline:auto}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:26px auto;max-width:1024px;background:linear-gradient(0deg,#061022bb,#0308188a),url('../docs/field0.webp') center/cover;border-radius:22px;border:1px solid var(--line)}
+.planet{min-width:0;display:grid;justify-items:center;padding:23px 0 26px}
+.planet+.planet{border-left:1px solid var(--line)}
+.planet select{font:500 18px system-ui;background:#091528;border:1px solid #99b7f450;border-radius:10px;color:white;padding:9px 18px;margin:6px 0}
+.disk{width:100%;height:clamp(145px,28vw,335px)}
+.disk canvas{display:block;width:100%;height:100%}
+.planet strong{font-size:clamp(17px,2vw,27px);font-variant-numeric:tabular-nums;font-weight:450}
+.planet a{font-size:14px;color:var(--gold);padding-top:5px}
+#comparison{font:normal clamp(25px,2.6vw,42px)/1.25 var(--serif);color:var(--gold)}
+#metric{color:var(--soft);margin:8px 0 0}
+.solar-system .actions{margin-top:36px;flex-wrap:wrap}
+.solar-system .actions .link{margin-top:0}
+table{width:100%;border-collapse:collapse;margin:28px 0;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:14px 6px}
+th{font-weight:500;color:#c4d1e5}
+th:first-child{text-align:left}
+@media(max-width:780px){
+ header{display:grid;grid-template-columns:1fr auto;row-gap:8px;padding:12px 0}
+ header nav{display:flex;grid-area:2/1/3/-1;justify-content:space-between;font-size:13px;gap:4px}
+ .lab{padding:38px 0}
+ .lab .eyebrow{justify-content:start}
+ .light-year:after{width:100%;height:70vw;top:75px;opacity:.4}
+ .lab h1{font-size:clamp(42px,9vw,66px)}
+ .reading,.story{grid-template-columns:1fr;gap:22px}
+ .reading{padding:21px 17px}
+ .reading .link{margin-top:12px}
+ dt,.examples a{font-size:13px}
+ dd,.examples b{font-size:14px}
+ dl div{padding:9px 0;gap:6px}
+ .scale label{font-size:15px}
+ .scale span{font-size:12px}
+ .entry{gap:9px;padding:0 13px}
+ .entry input{font-size:16px}
+ #stops,.mode{gap:7px}
+ #stops button,#matches button,.mode button{font-size:13px;padding:9px 13px}
+ .planet select{font-size:16px;padding:9px 8px;max-width:90%}
+ .planet a{font-size:12px}
+ table{font-size:clamp(11px,2.95vw,15px)}
+ th,td{padding:10px 2px;line-height:1.45}
+ .planet label{font-size:12px}
+ .solar-system .actions{gap:20px}
+}
+@media(max-width:410px){td:nth-child(4),th:nth-child(4){display:none}.examples b{max-width:58%}}

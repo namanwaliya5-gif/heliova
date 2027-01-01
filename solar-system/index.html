@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar System in 3D | Compare Planet Sizes and Years · Heliova</title>
+<meta name="theme-color" content="#040812">
+<meta name="description" content="Compare two planets side by side at the same scale. Explore diameters, orbital periods and sunlight travel times for all eight planets.">
+<link rel="canonical" href="https://namanwaliya5-gif.github.io/heliova/solar-system/">
+<link rel="icon" type="image/svg+xml" href="../space-explorer/orbit.svg">
+<link rel="stylesheet" href="../space-explorer/guide.css?v=2">
+<link rel="stylesheet" href="../space-explorer/learn.css?v=1">
+<meta property="og:title" content="Solar System in 3D | Compare Planet Sizes and Years · Heliova">
+<meta property="og:url" content="https://namanwaliya5-gif.github.io/heliova/solar-system/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://namanwaliya5-gif.github.io/heliova/docs/system.webp">
+<meta property="og:description" content="Compare two planets side by side at the same scale. Explore diameters, orbital periods and sunlight travel times for all eight planets.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Solar System in 3D | Compare Planet Sizes and Years · Heliova",
+  "url": "https://namanwaliya5-gif.github.io/heliova/solar-system/",
+  "description": "Compare two planets side by side at the same scale. Explore diameters, orbital periods and sunlight travel times for all eight planets.",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Heliova",
+    "url": "https://namanwaliya5-gif.github.io/heliova/space-explorer/"
+  },
+  "image": "https://namanwaliya5-gif.github.io/heliova/docs/system.webp"
+}</script>
+</head>
+<body class="solar-system">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+ <a class="brand" href="../space-explorer/"><img src="../space-explorer/orbit.svg" alt="" width="40" height="40">HELIOVA</a>
+ <nav aria-label="Main"><a href="../space-explorer/">Explorer</a><a href="../light-year/" >Light-years</a><a href="../solar-system/" aria-current="page">Compare planets</a></nav>
+ <a class="source" href="../#fly-earth">Free flight ↗</a>
+</header>
+<main id="main" class="wrap">
+
+ <section class="planets lab">
+  <p class="eyebrow">Solar System · eight planets</p>
+  <h1>Compare <em>two worlds.</em></h1>
+  <p class="explain">Choose two planets to see their relative sizes. Switch to close-up for a better look at each surface.</p>
+  <div id="tools" hidden>
+   <div class="mode"><button id="same" aria-pressed="true">True size ratio</button><button id="closeUp" aria-pressed="false">Close-up</button></div>
+   <div id="pair"><div class="planet">
+   <label for="p3">First planet</label>
+   <select id="p3"><option value="1">Mercury</option><option value="2">Venus</option><option value="3" selected>Earth</option><option value="5">Mars</option><option value="6">Jupiter</option><option value="7">Saturn</option><option value="8">Uranus</option><option value="9">Neptune</option></select>
+   <div class="disk"><canvas aria-hidden="true"></canvas></div>
+   <strong></strong><a href="../#explore-earth">Explore Earth ↗</a>
+  </div><div class="planet">
+   <label for="p6">Second planet</label>
+   <select id="p6"><option value="1">Mercury</option><option value="2">Venus</option><option value="3">Earth</option><option value="5">Mars</option><option value="6" selected>Jupiter</option><option value="7">Saturn</option><option value="8">Uranus</option><option value="9">Neptune</option></select>
+   <div class="disk"><canvas aria-hidden="true"></canvas></div>
+   <strong></strong><a href="../#explore-jupiter">Explore Jupiter ↗</a>
+  </div></div>
+   <div id="comparison" role="status"></div>
+   <p id="metric"></p>
+  </div>
+ </section>
+ <section class="section">
+  <p class="eyebrow">Planetary data</p>
+  <h2>One orbit, one year</h2>
+  <p class="explain">A planet’s year is the time it takes to complete an orbit around the Sun. Choose a planet below to open its 3D view.</p>
+  <table><thead><tr><th>Planet</th><th>Diameter<br>(km)</th><th>Year<br>(days)</th><th>Orbit<br>(AU)</th><th>Sunlight<br>travel time</th></tr></thead><tbody>
+   <tr><th scope="row"><a href="../#explore-mercury">Mercury</a></th><td>4,878.8</td><td>87.969</td><td>0.387</td><td>3 min 13 sec</td></tr>
+   <tr><th scope="row"><a href="../#explore-venus">Venus</a></th><td>12,103.6</td><td>224.701</td><td>0.723</td><td>6 min 1 sec</td></tr>
+   <tr><th scope="row"><a href="../#explore-earth">Earth</a></th><td>12,742</td><td>365.256</td><td>1.000</td><td>8 min 19 sec</td></tr>
+   <tr><th scope="row"><a href="../#explore-mars">Mars</a></th><td>6,779</td><td>686.98</td><td>1.524</td><td>12 min 40 sec</td></tr>
+   <tr><th scope="row"><a href="../#explore-jupiter">Jupiter</a></th><td>139,822</td><td>4,332.59</td><td>5.203</td><td>43 min 16 sec</td></tr>
+   <tr><th scope="row"><a href="../#explore-saturn">Saturn</a></th><td>116,464</td><td>10,759.22</td><td>9.537</td><td>1.322 hours</td></tr>
+   <tr><th scope="row"><a href="../#explore-uranus">Uranus</a></th><td>50,724</td><td>30,688.5</td><td>19.189</td><td>2.66 hours</td></tr>
+   <tr><th scope="row"><a href="../#explore-neptune">Neptune</a></th><td>49,244</td><td>60,182</td><td>30.070</td><td>4.168 hours</td></tr>
+  </tbody></table>
+  <p class="notes">Diameters use the mean radius and exclude rings. Orbit size is the semimajor axis in astronomical units (AU). The last column shows the time for light to cover that distance. Actual distances vary along the orbit. The illustrations use separate viewpoints and do not show the spacing between planets.</p>
+  <div class="actions"><a class="launch" href="../#explore-solar-system">Explore the Solar System ↗</a><a class="link" href="../light-year/">Light-year calculator →</a></div>
+ </section>
+ <section class="section notes"><h2>Data and imagery</h2><p>Approximate values from Heliova’s orbital model. See <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html">NASA JPL physical parameters</a> and <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">orbital elements</a>. Surface maps adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></section>
+</main>
+<footer class="wrap"><a href="../space-explorer/">← Heliova explorer</a><a href="../light-year/">Light-year calculator</a><a href="../solar-system/">Compare planets</a></footer>
+<script defer src="../atlas.js?v=7"></script>
+<script defer src="../distances.js?v=1"></script>
+<script defer src="../cosmos.js?v=8"></script>
+<script defer src="../navigator.js?v=2"></script>
+<script defer src="../fallback.js?v=5"></script>
+<script defer src="../cosmosview.js?v=1"></script>
+<script defer src="app.js?v=1"></script>
+</body></html>

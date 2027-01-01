@@ -4,23 +4,40 @@
   const directory=byId('directory'),query=byId('query');
   const groups=[...directory.querySelectorAll('section')];
   const links=[...directory.querySelectorAll('.catalog a')];
-  const normalize=text=>text.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const D=Distances,rows=D.catalogue(Atlas,Neighbors),answer=byId('answer');
   function filter(){
-    const q=normalize(query.value);
+    const q=D.key(query.value);
     let count=0;
     for(const link of links){
-      link.hidden=!normalize(link.textContent).includes(q);
+      link.hidden=!D.key(link.textContent).includes(q);
       if(!link.hidden)count++;
     }
     for(const section of groups)section.hidden=!section.querySelector('a:not([hidden])');
-    byId('count').textContent=count?count+' of '+links.length:'No matching destination. Try another name.';
+    answer.replaceChildren();
+    const hits=D.lookup(query.value,rows,4);
+    answer.hidden=!hits.length;
+    for(const hit of hits){
+      const el=document.createElement('a'),name=document.createElement('strong'),info=document.createElement('span');
+      const ly=hit.km/D.LY;
+      el.href='../light-year/?q='+encodeURIComponent(hit.route?hit.name:query.value.trim());
+      name.textContent=(hit.route?hit.name+' · ':'')+(ly<.001?D.lightTime(hit.km)+' by light':D.decimal(ly,4)+(Math.abs(ly-1)<1e-10?' light-year':' light-years'));
+      info.textContent=hit.origin+' · '+D.decimal(hit.km,6)+' km'+(ly<.001?'':' · '+D.lightTime(hit.km)+' by light');
+      el.append(name,info);answer.append(el);
+      if(hit.route){
+        const visit=document.createElement('a');visit.href='../#'+hit.route;
+        visit.textContent='View in 3D ↗';visit.className='jump3';answer.append(visit);
+      }else el.style.gridColumn='1/-1';
+    }
+    if(q)directory.open=count>0;
+    directory.hidden=!!q&&!count;
+    byId('count').textContent=count?count+' of '+links.length:hits.length?'':'No match. Try Vega or 10 ly.';
   }
   query.addEventListener('input',filter);
   document.querySelector('.search').hidden=false;
   filter();
-  const openList=()=>{directory.open=true};
-  document.querySelector('.browse').addEventListener('click',()=>{
-    openList();query.focus({preventScroll:true});
+  const openList=()=>{query.value='';filter();directory.open=true};
+  document.querySelector('.browse').addEventListener('click',event=>{
+    event.preventDefault();openList();query.focus({preventScroll:true});query.scrollIntoView({block:'center'});
   });
   if(location.hash==='#directory')openList();
   window.addEventListener('hashchange',()=>{if(location.hash==='#directory')openList()});

@@ -18,6 +18,7 @@ const Explore=(()=>{
  const icon=k=>'<svg aria-hidden="true"><use href="#'+k+'"/></svg>';
  const svg=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
  async function start(){
+   const distances=new Map(Distances.catalogue(Atlas,Neighbors.slice(0,10)).filter(row=>row.id!==null).map(row=>[row.id,row]));
    const small=matchMedia('(pointer:coarse), (max-width:760px)').matches;
    const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
    const root=document.createElement('main');root.id='universe';
@@ -40,12 +41,14 @@ const Explore=(()=>{
     </div>
     <div id="hint3"></div><button id="revealView" aria-label="Show controls">${icon('plus')}</button>
     <div id="discover" hidden></div>
+    <a id="distanceLink" href="https://namanwaliya5-gif.github.io/heliova/light-year/" hidden></a>
     <div id="stick" aria-label="Move in any direction"><i></i></div>
     <div id="lift"><button id="ascent" aria-label="Fly up">↑</button><button id="boost" aria-pressed="false">Fast</button><button id="descent" aria-label="Fly down">↓</button></div>
     <div id="load3" role="status">Preparing the sky…</div>
     <dialog id="targets"><button class="dismiss" aria-label="Close">${icon('cross')}</button>
       <div class="kicker">HELIOVA &nbsp; / &nbsp; NAVIGATION</div><h2>Destinations</h2>
       ${groups.map(([title,ids])=>'<h3>'+title+'</h3><div class="choices">'+ids.map(id=>'<button data-to="'+id+'">'+names[id]+'</button>').join('')+'</div>').join('')}
+      <a class="toAtlas" href="https://namanwaliya5-gif.github.io/heliova/light-year/">Search stars and convert light-years →</a>
       <a class="toAtlas" href="#earth">Classic atlas · Cinema, tour & more →</a>
     </dialog>
     <dialog id="instructions"><button class="dismiss" aria-label="Close">${icon('cross')}</button>
@@ -98,6 +101,14 @@ const Explore=(()=>{
      axes=view.axes;range=desired=view.range;eye=add(p[anchor],axes[2],range);wheel=0;
      paths=id===10||id===11||id>=16&&id<=20;
      pressed('lines',paths);$('place').textContent=names[id];
+     const point=distances.get(id),badge=$('distanceLink');
+     badge.hidden=!point;
+     if(point){
+       const source=id===12?'To galactic centre':id<10&&id!==4&&id!==0?'From Sun · orbit size':id===27||id===28?'From Sun':'From Earth';
+       const value=point.km<Distances.LY?Distances.lightTime(point.km)+' by light':Distances.decimal(point.km/Distances.LY,3)+' ly';
+       badge.textContent=source+' · ≈ '+value+' ↗';
+       badge.href='https://namanwaliya5-gif.github.io/heliova/light-year/?q='+encodeURIComponent(point.name);
+     }
      const info=research[id];$('discover').hidden=!info;
      if(info)$('discover').innerHTML='<b>WEBB · 2026 &nbsp; / &nbsp; ARTIST’S MODEL</b><div>'+info[0]+'</div><a target="_blank" rel="noopener" href="'+info[1]+'">NASA report ↗</a>';
      stop();flight=false;setMode(free);

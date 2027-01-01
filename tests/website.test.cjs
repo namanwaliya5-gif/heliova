@@ -39,3 +39,18 @@ test('the public guide uses local assets and working internal links',()=>{
     else assert.ok(fs.existsSync(path.resolve(guide,rel.split(/[?#]/)[0])),rel);
   }
 });
+test('both learning pages are discoverable, self-canonical and load local resources',()=>{
+ const map=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+ for(const name of ['solar-system','light-year']){
+   const base=path.join(root,name),uri=url+name+'/';
+   const page=fs.readFileSync(path.join(base,'index.html'),'utf8');
+   assert.ok(html.includes('href="../'+name+'/"'));
+   assert.ok(map.includes('<loc>'+uri+'</loc>'));
+   assert.ok(page.includes('<link rel="canonical" href="'+uri+'">'));
+   const schema=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+   assert.equal(schema.url,uri);
+   for(const [,src] of page.matchAll(/(?:src|href)="(\.\.\/[^"]+|app\.js[^"]*)"/g)){
+     assert.ok(fs.existsSync(path.resolve(base,src.split(/[?#]/)[0])),src);
+   }
+ }
+});

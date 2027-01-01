@@ -26,7 +26,7 @@ async function start(hash='',mobile=false,reduced=true){
   const doc={body:element(),createElement:element,addEventListener:listen,getElementById:id=>nodes[id],
     querySelector:q=>q==='dialog[open]'?null:element()};
   const context=vm.createContext({
-    Navigator3D:N,Atlas,document:doc,location,history:{replaceState(_a,_b,url){location.hash=url}},
+    Navigator3D:N,Atlas,Distances:require('../distances'),Neighbors:require('../neighbors'),document:doc,location,history:{replaceState(_a,_b,url){location.hash=url}},
     window:{},addEventListener:listen,requestAnimationFrame:fn=>{frame=fn},
     Image:class{set src(v){this.onload()}},setTimeout:noop,clearTimeout:noop,devicePixelRatio:1,
     matchMedia:q=>({matches:q.includes('reduced-motion')?reduced:mobile}),
@@ -90,4 +90,12 @@ test('returning from a roll with a radial up vector keeps a valid camera basis',
     const [r,u,b]=N.frame(a,a);
     assert.equal(N.dot(N.cross(r,u),b),1);
   }
+});
+test('orbit labels show real light travel distances and link to the selected object',async()=>{
+  const {nodes,key}=await start('#explore-andromeda');
+  assert.match(nodes.distanceLink.textContent,/2,500,000 ly/);
+  assert.ok(nodes.distanceLink.href.endsWith('/light-year/?q=Andromeda'));
+  key('r');assert.equal(nodes.distanceLink.hidden,false);
+  const moon=await start('#explore-moon',true);assert.match(moon.nodes.distanceLink.textContent,/1.28/);
+  const generic=await start('#explore-pulsar');assert.equal(generic.nodes.distanceLink.hidden,true);
 });

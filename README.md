@@ -18,6 +18,12 @@
 
 The atlas runs in a desktop or mobile browser. All maps and star data ship with the project. You can also [build a single HTML file](#run-locally) for offline use.
 
+## Distances and planet sizes
+
+[How far is a light-year?](https://namanwaliya5-gif.github.io/heliova/light-year/) Search for a nearby star, enter a distance like `10 light years` or `25 लाख प्रकाश वर्ष`, or move the logarithmic slider from one light-second to three million light-years. In Orbit, select the distance below the destination name to see its source and conversions.
+
+[Compare two planets](https://namanwaliya5-gif.github.io/heliova/solar-system/) at the same diameter scale, then switch to close-up to examine the surfaces. The table lists orbital periods and the time for sunlight to cross each planet’s orbital semimajor axis. Flight distances remain compressed for navigation.
+
 ## Fly anywhere
 
 The landing view opens in **Orbit**. Drag straight over the north pole and keep going to see the far side. Pull back to see the Moon separate from Earth. Click the destination name at the top for 29 places to start, including the asteroid belt, Jupiter’s four Galilean moons and a pulsar. The menu also leads back to the classic atlas.

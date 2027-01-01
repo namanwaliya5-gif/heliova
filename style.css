@@ -295,3 +295,7 @@ body.cinema #enter3d,body:not(.clean) #enter3d{display:none}
 }
 @media(max-width:375px){#universe .modes button svg{display:none}#universe .modes button{padding:0 9px}#universe #launch{min-width:28px}#launch svg{width:28px}}
 @media(max-height:540px) and (orientation:landscape){#discover{width:24vw;text-align:left;max-height:55vh;overflow:auto}#hint3{display:none}#universe.flying #stick,#universe.flying #lift{bottom:18px}}
+#distanceLink{position:absolute;top:calc(max(var(--pad),env(safe-area-inset-top)) + 57px);left:50%;transform:translateX(-50%);max-width:95%;width:max-content;text-align:center;text-decoration:none;font-size:12px;letter-spacing:.02em;background:#040913ba;border-radius:20px;padding:6px 13px;color:#e9d7b8}
+#distanceLink:hover{background:#152133;color:#ffe6bb}
+#universe.flying #distanceLink{display:none}
+@media(max-height:450px){#distanceLink{top:65px;font-size:11px}}
