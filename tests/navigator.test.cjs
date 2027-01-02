@@ -114,16 +114,28 @@ test('the Milky Way panorama depends on direction but stays fixed as the camera 
     getImageData:()=>({data:Uint8ClampedArray.from({length:128*64*4},(_,i)=>(i%47)+2)}),
     putImageData:frame=>frames.push(frame.data.slice())
   },{get:(obj,k)=>obj[k]??noop});
-  const canvas=()=>({width:120,height:80,getContext:()=>ctx});
+  const canvas=()=>({width:480,height:320,getContext:()=>ctx});
+  let regions=0;
   try{
-    Object.assign(global,{document:{createElement:canvas},Atlas:A,Navigator3D:N,Neighbors:stars});
+    const navigator={...N,regions(){regions++;return []}};
+    Object.assign(global,{document:{createElement:canvas},Atlas:A,Navigator3D:navigator,Neighbors:stars});
     global.Cosmos=require('../cosmos');
     const draw=require('../starlight')(canvas(),true);
     draw.panorama({width:128,height:64});
     const axes=N.pose(3,p,1.5).axes;
-    for(const range of [3.28,73,183])draw(N.add(p[3],axes[2],range),axes,81,p,6408,0,false);
+    for(const range of [3.28,73,183]){
+      draw.moving=range===73;
+      draw(N.add(p[3],axes[2],range),axes,324,p,6408,0,false);
+    }
+    check.equal(regions,0);
     check.equal(frames.length,1);
-    draw(p[3],N.rotate(axes,.85,0),81,p,6408,0,false);
-    check.equal(frames.length,2);check.notDeepEqual(frames[0],frames[1]);
+    const turned=N.rotate(axes,.85,0);
+    draw.moving=true;draw(p[3],turned,324,p,6408,0,false);
+    check.ok(frames[1].length<frames[0].length);
+    draw.moving=false;draw(p[3],turned,324,p,6408,0,false);
+    check.equal(frames.length,3);check.equal(frames[0].length,frames[2].length);
+    check.notDeepEqual(frames[0],frames[2]);
+    draw([590000,10000,0],turned,324,p,6408,0,false);
+    check.equal(regions,1);
   }finally{Object.assign(global,old)}
 });

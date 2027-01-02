@@ -36,11 +36,106 @@ async function start(hash='',mobile=false,reduced=true){
   const explore=vm.runInContext(source+'\nExplore',context);
   if(!explore.active())return null;
   await explore.start();
-  function step(count=1){while(count--)frame(now+=32);return {eye,axes,days,objects}}
+  function step(count=1,ms=32){while(count--)frame(now+=ms);return {eye,axes,days,objects}}
   const key=k=>events.keydown({key:k,preventDefault:noop,target:doc.body});
   step();
   return {nodes,step,events,location,key};
 }
+async function zoomRig(mode,ms=1000/60,mobile=false){
+  const controls=await start('#'+mode+'-earth',mobile,false);
+  controls.nodes.timer.click(); // Freeze the planet, keep camera easing enabled.
+  controls.key('r'); // Recenter after the first tick of orbital motion.
+  if(mode==='fly')controls.key('v');
+  const initial=controls.step(),earth=N.locations(Atlas,initial.days)[3];
+  const range=(count=1)=>N.distance(controls.step(count,ms).eye,earth);
+  const scroll=(deltaY,deltaMode=0)=>controls.events.wheel({deltaY,deltaMode,preventDefault(){}});
+  return {...controls,range,scroll};
+}
+test('wheel travel ramps up, settles consistently and reverses without drifting',async()=>{
+  for(const mode of ['fly','explore']){
+    const ends=[];
+    for(const hz of [30,60,120,144]){
+      const {range,scroll}=await zoomRig(mode,1000/hz);
+      const start=range();
+      scroll(-100);
+      const first=range(),second=range(),end=range(hz);
+      assert.ok(start>first&&first>second&&second>end);
+      assert.ok(start-first<first-second);
+      if(hz>=60)assert.ok((start-first)/(start-end)<.1);
+      assert.equal(range(5),end);
+      ends.push(end);
+      scroll(100);
+      assert.ok(Math.abs(range(hz)-start)<.001);
+    }
+    assert.ok(Math.max(...ends)-Math.min(...ends)<.001);
+  }
+});
+test('a small reverse input takes over immediately, even following a delayed frame',async()=>{
+  for(const mode of ['fly','explore']){
+    const {range,scroll,events,key}=await zoomRig(mode,80);
+    const start=range();
+    scroll(-100);
+    const first=range();
+    assert.ok(first<start&&first>start*.93);
+    scroll(4);
+    const reversed=range();
+    assert.ok(reversed>first);
+    events.blur();assert.equal(range(20),reversed);
+    scroll(-100);const moving=range();
+    key('Escape');assert.equal(range(20),moving);
+    scroll(-100);key('v');const switched=range();
+    assert.ok(Math.abs(switched-moving)<1e-8);
+    assert.equal(range(20),switched);
+  }
+});
+test('trackpad samples, pixel and line deltas give the same total travel',async()=>{
+  for(const mode of ['fly','explore']){
+    const ends=[];
+    for(const [count,delta,unit] of [[1,-96,0],[1,-6,1],[48,-2,0]]){
+      const {range,scroll}=await zoomRig(mode);
+      const initial=range();
+      for(let i=0;i<count;i++){
+        scroll(delta,unit);
+        if(i%3===2)range();
+      }
+      const end=range(60);
+      assert.ok(end<initial-.5);ends.push(end);
+    }
+    assert.ok(Math.max(...ends)-Math.min(...ends)<.001);
+  }
+});
+test('a mobile pinch changes direction without a roll or leftover travel after reset',async()=>{
+  for(const mode of ['fly','explore']){
+    const {nodes,range,step,key}=await zoomRig(mode,16,true),v=nodes.viewport;
+    const point=(pointerId,clientX)=>({pointerId,clientX,clientY:310,button:0});
+    const initial=range(),axes=step().axes;
+    v.onpointerdown(point(1,80));v.onpointerdown(point(2,250));
+    v.onpointermove(point(2,310));const closer=range(2);
+    assert.ok(closer<initial);
+    v.onpointermove(point(2,305));assert.ok(range()>closer);
+    assert.deepEqual(step().axes,axes);
+    key('r');assert.ok(Math.abs(range(60)-initial)<1e-8);
+  }
+});
+test('a long wheel burst respects the surface and can back away immediately',async()=>{
+  for(const mode of ['fly','explore']){
+    const {range,scroll}=await zoomRig(mode);
+    for(let i=0;i<12;i++)scroll(-1,2);
+    const near=range(60);
+    assert.ok(Math.abs(near-(mode==='fly'?1.065:1.066))<1e-8);
+    scroll(15);assert.ok(range()>near);
+  }
+});
+test('reduced motion skips the zoom animation in both modes',async()=>{
+  for(const mode of ['fly','explore']){
+    const {events,step}=await start('#'+mode+'-earth');
+    const initial=step().eye;
+    events.wheel({deltaY:-100,deltaMode:0,preventDefault(){}});
+    const moved=step().eye;
+    assert.ok(N.distance(initial,moved)>.5);
+    assert.deepEqual(step(15).eye,moved);
+  }
+});
 test('all destinations can start in free flight and share the correct orbit link',async()=>{
   for(const slug of N.slugs){
     const url='#'+slug.replace(/^explore-/,'fly-');

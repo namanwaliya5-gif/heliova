@@ -101,10 +101,11 @@ const Explore=(()=>{
      img.src=window.HELIOVA_MAPS?.[k]||'maps/'+k;
    })));
    const worlds=SpaceView.create($('spheres'),imgs),sky=starlight($('cosmic'),small);
-   let days=6408,time=0,p=locations(Atlas,days),eye,axes,range,desired,anchor=3,flight=false,paths=false;
+   let days=6408,time=0,p=locations(Atlas,days),eye,axes,range,anchor=3,flight=false,paths=false;
    let w,h,ratio,focal,previous=0,dirty=true,paused=reduced,rate=1,boost=false,stickX=0,stickY=0;
    let family=false,drawIce;
-   let region=null,cruise=false,travel=0,startPoint=null,hit=[],hintTimer,lastSky='',nextPaint=0,wheel=0;
+   let region=null,cruise=false,travel=0,startPoint=null,hit=[],hintTimer,lastSky='',nextPaint=0;
+   let zoomInput=0,zoomLeft=0,zoomVelocity=0;
    // Load the deep-sky layers separately so Earth can appear immediately.
    if(typeof Cosmos!=='undefined')for(const k of ['disc-0.jpg','disc-1.jpg','disc-2.jpg','disc-3.jpg','nursery.webp','stars_milky_way.jpg']){
      const img=new Image();
@@ -156,7 +157,7 @@ const Explore=(()=>{
      region=null;
      p=locations(Atlas,days);anchor=id;travel=0;
      const view=family?N.familyPose(id,p,w/h):pose(id,p,w/h);
-     axes=view.axes;range=desired=view.range;eye=add(target(),axes[2],range);wheel=0;
+     axes=view.axes;range=view.range;eye=add(target(),axes[2],range);
      paths=family||id===29||id===10||id===11||id===20;
      pressed('lines',paths);$('place').textContent=names[id];
      const host=owner(id),count=children(host).length,member=id>=30&&id<=32;
@@ -187,14 +188,17 @@ const Explore=(()=>{
        region=g;
        $('place').textContent='Simulated · '+g.cell.join(' / ');
        axes=N.frame([.18,.54,1]);
-       desired=range=g.r*2.65*Math.max(1,h/w);
+       range=g.r*2.65*Math.max(1,h/w);
      }
      if(approach){
        axes=N.frame(delta(start,g.p),up);
        range=distance(start,g.p);
-       desired=Math.min(range*.64,g.r*2.56*Math.max(1,h/w));
      }
      eye=add(g.p,axes[2],range);setMode(free);
+     if(approach&&!free&&range>0){
+       const goal=Math.min(range*.64,g.r*2.56*Math.max(1,h/w));
+       zoom(Math.log(range/goal));
+     }
      tip('Drag to orbit · Pinch or scroll to enter this galaxy');
    }
    function navigate(){
@@ -222,16 +226,16 @@ const Explore=(()=>{
        const miss=radii[anchor]*(anchor===7?2.62:1.44);
        axes=N.rotate(axes,Math.asin(Math.min(.94,miss/dist)),0);
      }
-     wheel=0;coast(true);tip('Drag to steer · Stop or press T to brake');
+     cancelZoom();coast(true);tip('Drag to steer · Stop or press T to brake');
    };
    function setMode(free){
      if(!free&&flight){
-       range=desired=distance(eye,target());
-       if(range<.00001){range=desired=pose(anchor,p,w/h).range}
+       range=distance(eye,target());
+       if(range<.00001){range=pose(anchor,p,w/h).range}
        else axes=N.frame(delta(eye,target()),axes[1]);
      }
      if(!free)stop();
-     wheel=0;flight=free;root.classList.toggle('flying',free);dirty=true;
+     cancelZoom();flight=free;root.classList.toggle('flying',free);dirty=true;
      const slug=region?'explore-field-'+region.cell.join('_'):slugs[anchor]+(family?'-moons':'');
      const route='#'+(free?slug.replace(/^explore-/,'fly-'):slug);
      if(location.protocol!=='file:'&&location.hash!==route)try{history.replaceState(null,'',route)}catch{}
@@ -253,11 +257,37 @@ const Explore=(()=>{
      $('timer').title=paused?'Start simulation':'Pause simulation';
      $('timer').setAttribute('aria-label',$('timer').title);$('rate').textContent=rate+'×';dirty=true;
    }
+   function cancelZoom(){zoomInput=zoomLeft=zoomVelocity=0}
    function zoom(amount){
-     if(!Number.isFinite(amount))return;
-     if(flight){coast(false);wheel=clamp(wheel+amount,-3,3)}
-     else desired=clamp(desired*Math.exp(-amount),radii[anchor]*1.066||.002,1e12);
-     dirty=true;
+     if(!Number.isFinite(amount)||!amount)return;
+     if(cruise)coast(false);
+     // Combine trackpad samples and the two sides of a pinch before steering.
+     zoomInput+=amount;dirty=true;
+   }
+   function advanceZoom(dt){
+     if(zoomInput){
+       // A reversal starts at the current camera, even during a long scroll.
+       if(zoomLeft*zoomInput<0)zoomLeft=zoomVelocity=0;
+       zoomLeft+=zoomInput;zoomInput=0;
+       if(flight)zoomLeft=clamp(zoomLeft,-3,3);
+       else{
+         const goal=clamp(range*Math.exp(-zoomLeft),radii[anchor]*1.066||.002,1e12);
+         zoomLeft=Math.log(range/goal);
+       }
+     }
+     if(!zoomLeft)return 0;
+     // Exact critically damped response in log distance. Limit catch-up after
+     // a slow frame without slowing the simulation clock or keyboard flight.
+     const error=zoomLeft,t=Math.min(dt,1/30),omega=23,decay=Math.exp(-omega*t);
+     const slope=omega*error-zoomVelocity;
+     zoomLeft=(error+slope*t)*decay;
+     zoomVelocity=(zoomVelocity+omega*slope*t)*decay;
+     if(reduced||Math.abs(zoomLeft)<.00002||zoomLeft*error<=0)cancelZoom();
+     return error-zoomLeft;
+   }
+   function flightSpeed(at){
+     const speed=N.speed(at,p);
+     return region?Math.min(speed,distance(at,region.p)+region.r*.13):speed;
    }
    function rotate(dx,dy,roll=0){
      const factor=(flight?1:-1)*Math.PI/Math.max(240,Math.min(w,h)/ratio*.85);
@@ -323,7 +353,7 @@ const Explore=(()=>{
      const el=$(id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);held.add(key)};
      el.onlostpointercapture=el.onpointerup=el.onpointercancel=()=>held.delete(key);
    }
-   function stop(){coast(false);held.clear();stopStick();touches.clear();wheel=0}
+   function stop(){coast(false);held.clear();stopStick();touches.clear();cancelZoom()}
    addEventListener('blur',stop);
    document.addEventListener('visibilitychange',()=>{stop();previous=0;dirty=true});
    $('boost').onclick=()=>{boost=!boost;pressed('boost',boost)};
@@ -358,7 +388,7 @@ const Explore=(()=>{
        if(!flight&&k.length===1&&'wasdqe'.includes(k))setMode(true);
        if(k==='s'||k==='w')coast(false);
        held.add(k);
-     }else if(k==='escape'){coast(false);root.classList.remove('minimal')}
+     }else if(k==='escape'){coast(false);cancelZoom();root.classList.remove('minimal')}
      else if(k==='c')location.hash='cinema';
      else return;
      e.preventDefault();
@@ -370,9 +400,9 @@ const Explore=(()=>{
      if(yaw||pitch||roll)axes=N.rotate(axes,-yaw*dt*1.53,-pitch*dt*1.53,roll*dt*1.53);
      const last=p;
      if(!paused){days+=dt*rate*2/(family||anchor>=52||N.satellites.has(anchor)||anchor>=5&&anchor<=9?60:1);time+=dt*rate;p=locations(Atlas,days)}
+     const step=advanceZoom(dt);
      if(!flight){
-       const error=Math.log(desired/range);
-       range=Math.abs(error)<.0001||reduced?desired:range*Math.exp(error*(1-Math.exp(-13*dt)));
+       if(step)range*=Math.exp(-step);
        eye=add(target(),axes[2],range);
        eye=N.move(eye,[0,0,0],p);
      }else{
@@ -384,12 +414,17 @@ const Explore=(()=>{
          if(proximity<best){follow=i;best=proximity}
        }
        if(follow>=0)eye=add(eye,delta(p[follow],last[follow]),clamp((1-best)*1.6,0,1));
-       const step=wheel*(1-Math.exp(-13*dt));wheel-=step;if(Math.abs(wheel)<.0002)wheel=0;
        const start=eye;
        const thrust=(held.has('shift')||boost?5:1)*dt;
        const shift=add(add(mul(axes[0],(key('d','a')+stickX)*thrust),axes[1],key('e','q')*thrust),axes[2],(key('s','w')+stickY-(cruise?.62:0))*thrust-step);
-       const speed=region?Math.min(N.speed(eye,p),distance(eye,region.p)+region.r*.13):N.speed(eye,p);
-       eye=N.move(eye,mul(shift,speed),p);
+       // Sample the changing speed at the midpoint of short sweeps to
+       // retrace a zoom at different frame rates without crossing a surface.
+       const count=Math.max(1,Math.ceil(Math.abs(step)/.08));
+       for(let i=0;i<count;i++){
+         let speed=flightSpeed(eye);
+         if(step)speed=flightSpeed(add(eye,shift,.5*speed/count));
+         eye=N.move(eye,mul(shift,speed/count),p);
+       }
        travel+=distance(start,eye);
      }
    }
@@ -412,7 +447,7 @@ const Explore=(()=>{
      sky.stellar=anchor>=29&&anchor<=32;
      sky.focus=focus?.p;
      sky.coverage=focus?focus.r/Math.max(1,distance(eye,focus.p)):0;
-     const moving=!!(cruise||held.size||touches.size||wheel||stickX||stickY||(!flight&&range!==desired));
+     const moving=!!(cruise||held.size||touches.size||zoomLeft||stickX||stickY);
      if(lastSky!==key||sky.moving&&!moving||dynamic&&!paused&&now>=nextPaint){
        sky.moving=moving;
        sky(eye,axes,focal,p,days,time,paths);nextPaint=now+(anchor===24?260:anchor===23?94:70);lastSky=key;
@@ -471,7 +506,7 @@ const Explore=(()=>{
      requestAnimationFrame(frame);
      const dt=previous?clamp((now-previous)*.001,0,.08):.016;previous=now;
      if(document.hidden||modal())return;
-     if(!dirty&&!sky.moving&&!cruise&&!held.size&&!wheel&&!stickX&&!stickY&&(flight||range===desired)){
+     if(!dirty&&!sky.moving&&!cruise&&!held.size&&!zoomLeft&&!stickX&&!stickY){
        if(paused)return;
        // Continue orbital time even when the distant field needs no repaint.
        if(norm(eye)>12000&&!(anchor>=30&&anchor<=32)){days+=dt*rate*2;time+=dt*rate;return}

@@ -34,15 +34,17 @@ function starlight(canvas,small){
    // This is an illustrative galactic plane in the compressed world.
    const pole=unit([-.09,.94,-.33]),east=unit(cross(pole,[.83,0,.52])),center=cross(east,pole);
    const rotate=v=>[dot(east,v),dot(pole,v),dot(center,v)];
-   let last='',frame;
+   let last='',frame,preview=false;
    return function(axes,F,w,h,brightness,moving){
      if(brightness<=0)return;
      const cap=(small?124000:290000)*(moving?.46:1);
      const scale=Math.min(1,Math.sqrt(cap/(w*h)));
      const cols=Math.max(1,Math.round(w*scale)),rows=Math.max(1,Math.round(h*scale));
-     const key=[cols,rows,w,h,F,...axes.flat()].join(',');
-     if(key!==last){
-       last=key;
+     const key=[w,h,F,...axes.flat()].join(',');
+     // Keep the full projection on a straight zoom. Only a turn needs a
+     // new preview, and settling after a turn upgrades it once.
+     if(key!==last||preview&&!moving){
+       last=key;preview=moving&&scale<1;
        if(!frame||view.width!==cols||view.height!==rows){
          view.width=cols;view.height=rows;frame=out.createImageData(cols,rows);
        }
@@ -280,9 +282,13 @@ function starlight(canvas,small){
    }
 
    const dimSky=draw.anchor===51&&distance(eye,P[51])<370000?.054:draw.stellar?.016:.078+.86*sat((dist-11000)/470000)*(1-.77*sat((draw.coverage-.08)*4));
-   const next=eye.map(x=>Math.floor(x/590000)).join(',');
-   if(next!==key){key=next;far=regions(eye,random)}
-   for(const g of far)galaxy(g,false);
+   // Near a planet the visibility rule above rejects the entire distant
+   // field. Avoid rebuilding thousands of galaxies as we cross a cell edge.
+   if(draw.focus||dist>=6000&&!draw.stellar){
+     const next=eye.map(x=>Math.floor(x/590000)).join(',');
+     if(next!==key){key=next;far=regions(eye,random)}
+     for(const g of far)galaxy(g,false);
+   }
    for(const g of galaxies)if(draw.focus!==g.p)galaxy(g,true);
    for(const g of galaxies)if(draw.focus===g.p)galaxy(g,true);
    // The two early galaxies are compact, irregular knots, not spirals.
