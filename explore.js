@@ -276,13 +276,10 @@ const Explore=(()=>{
        }
      }
      if(!zoomLeft)return 0;
-     // Exact critically damped response in log distance. Limit catch-up after
-     // a slow frame without slowing the simulation clock or keyboard flight.
-     const error=zoomLeft,t=Math.min(dt,1/30),omega=23,decay=Math.exp(-omega*t);
-     const slope=omega*error-zoomVelocity;
-     zoomLeft=(error+slope*t)*decay;
-     zoomVelocity=(zoomVelocity+omega*slope*t)*decay;
-     if(reduced||Math.abs(zoomLeft)<.00002||zoomLeft*error<=0)cancelZoom();
+     // Limit camera catch-up without slowing the simulation or keyboard flight.
+     const error=zoomLeft;
+     if(reduced)cancelZoom();
+     else [zoomLeft,zoomVelocity]=Flight.damp(error,zoomVelocity,Math.min(dt,1/30));
      return error-zoomLeft;
    }
    function flightSpeed(at){

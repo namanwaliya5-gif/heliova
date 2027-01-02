@@ -39,6 +39,7 @@ test('foreground particles remain bounded on a narrow screen at high speed',()=>
 // Unit tests for the separate renderers cover geometry and catalogue data.
 async function runAtlas(hash='',reduced=false,solarScene=()=>[]){
  const handlers={},frames=[],elements={},html=read('index.html');
+ let earthRadius,paints=0;
  const location={protocol:'https:',hash};
  const listen=(name,fn)=>{handlers[name]=fn};
  const noop=()=>{};
@@ -54,6 +55,7 @@ async function runAtlas(hash='',reduced=false,solarScene=()=>[]){
      click(){this.onclick()},closest:()=>null};
  }
  for(const [,id] of (html+read('app.js')).matchAll(/ id="([^"]+)"/g))elements[id]=element();
+ elements.space.addEventListener=listen;
  elements.score.src=html.match(/<audio id="score"[^>]* src="([^"]+)"/)[1];
  elements.manual.close=()=>{elements.manual.open=false};
  const urls=[];
@@ -67,7 +69,7 @@ async function runAtlas(hash='',reduced=false,solarScene=()=>[]){
    Image:class{set src(_v){this.onload()}},matchMedia:q=>({matches:reduced&&q.includes('reduced-motion')}),
    requestAnimationFrame:fn=>frames.push(fn),devicePixelRatio:1,setTimeout:noop,clearTimeout:noop,
    addEventListener:listen,setInterval:noop,Atlas:A,Neighbors:[["Sol"]],Flight:F,Cinema:C,Rings:{approach:require('../rings').approach,create:()=>noop},
-   GPU:{extras:[],renderer:()=>({clear:noop,draw:noop})},Solar:{scene:solarScene},
+   GPU:{extras:[],renderer:()=>({clear(){paints++},draw(id,x,y,r){if(id===3)earthRadius=r}})},Solar:{scene:solarScene},
    Cosmos:{catalogue:require('../cosmos').catalogue,sky:noop,glow:noop,disk:noop,file:i=>i,install:noop},
    Beyond:{catalogue:require('../beyond').catalogue,draw:noop,install:noop},
    Stellar:{rows:[['Sol',0,0,0,1,1,'G']],xyz:[[0,0,0]],featured:[0],tone:['255,255,255'],glyph:element,
@@ -76,12 +78,86 @@ async function runAtlas(hash='',reduced=false,solarScene=()=>[]){
  ctx.window=ctx;
  await vm.runInContext(read('app.js'),ctx);
  let time=0;
- const frame=(n=1)=>{while(n--)for(const fn of frames.splice(0))fn(time+=100)};
+ const frame=(n=1,ms=100)=>{while(n--)for(const fn of frames.splice(0))fn(time+=ms)};
+ const wheel=(deltaY,deltaMode=0)=>handlers.wheel({deltaY,deltaMode,preventDefault:noop});
  const key=key=>handlers.keydown({key,target:doc.body,preventDefault:noop});
  frame();
  assert.equal(elements.loading.hidden,true);
- return {e:elements,frame,key,doc,location};
+ return {e:elements,frame,key,doc,location,wheel,radius:()=>earthRadius,paints:()=>paints};
 }
+
+test('classic zoom eases in at each refresh rate and keeps painting between wheel samples',async()=>{
+ for(const hz of [30,60,120,144]){
+   const {wheel,frame,radius,paints}=await runAtlas('#earth');
+   frame(8);
+   const base=radius(),before=paints(),tick=()=>frame(1,1000/hz);
+   wheel(-100);tick();const first=radius();tick();const second=radius();
+   assert.equal(paints(),before+2);
+   assert.ok(first>base&&second-first>first-base);
+   frame(hz,1000/hz);
+   assert.ok(Math.abs(radius()/base-Math.exp(.18))<1e-8);
+   if(hz>=60)assert.ok((first-base)/(radius()-base)<.1);
+ }
+});
+
+test('a short wheel reversal immediately brakes a close-up and reset clears any motion',async()=>{
+ const {wheel,frame,radius,key}=await runAtlas('#earth');
+ frame(8);const base=radius();
+ wheel(-100);frame(1,80);const enlarged=radius();
+ assert.ok(enlarged>base&&enlarged<base*1.05);
+ wheel(5);frame(1,16);
+ assert.ok(radius()<enlarged&&radius()>base);
+ key('r');frame(30,16);assert.equal(radius(),base);
+});
+
+test('a pinch through 1× keeps the existing magnification until the pullback reaches orbit',async()=>{
+ let q;
+ const {e,frame,radius,wheel,location}=await runAtlas('#earth',false,(...args)=>{
+   q=args.at(-1)?.q;return [];
+ });
+ frame(8);const base=radius();
+ wheel(-100);frame(60,16);const enlarged=radius();
+ const point=(pointerId,clientX)=>({pointerId,clientX,clientY:200,target:e.space,button:0});
+ e.space.onpointerdown(point(1,20));e.space.onpointerdown(point(2,320));
+ e.space.onpointermove(point(2,220));
+ frame(1,16);
+ assert.ok(radius()<enlarged&&radius()>base);
+ assert.equal(location.hash,'#earth');
+ frame(90,16);
+ assert.ok(q>0&&q<1);
+ assert.equal(location.hash,'#solar-system');
+});
+
+test('one wheel notch pulls away from Earth even when motion is paused',async()=>{
+ let q;
+ const {key,wheel,frame}=await runAtlas('#earth',false,(...args)=>{q=args.at(-1)?.q;return []});
+ frame(8);key(' ');wheel(6,1);frame(60,16);
+ assert.ok(q>.02&&q<.1);
+ const before=q;
+ wheel(-1);frame(1,16);
+ assert.ok(q<before);
+});
+
+test('two fingers moving together cause no zoom and reset discards queued input',async()=>{
+ const {e,frame,key,radius,wheel,location}=await runAtlas('#earth');
+ frame(8);const base=radius();
+ const point=(pointerId,clientX)=>({pointerId,clientX,clientY:200,target:e.space,button:0});
+ e.space.onpointerdown(point(1,100));e.space.onpointerdown(point(2,300));
+ e.space.onpointermove(point(1,120));e.space.onpointermove(point(2,320));
+ frame(50,16);
+ assert.equal(location.hash,'#earth');assert.equal(radius(),base);
+ wheel(-80);key('r');frame(50,16);
+ assert.equal(radius(),base);
+});
+
+test('reduced motion in the classic atlas applies one wheel event without easing',async()=>{
+ const {frame,wheel,radius}=await runAtlas('#earth',true);
+ const base=radius();
+ wheel(-6,1);frame(1,16);
+ const end=radius();
+ assert.ok(Math.abs(end/base-Math.exp(96*.0018))<1e-8);
+ frame(20,16);assert.equal(radius(),end);
+});
 
 test('Cinema toggles music and fullscreen, freezes midway, reaches all stops and restores the atlas',async()=>{
  const {e,frame,key,doc,location}=await runAtlas();

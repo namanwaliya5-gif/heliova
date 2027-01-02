@@ -7,6 +7,12 @@ global.Cosmos = require('../cosmos');
 const F = require('../flight');
 const B = require('../beyond');
 
+test('a reverse scroll near a stop cannot snap the moving camera forward',()=>{
+ const j={route:F.zoomRoute(0,3),at:.96,to:1.3,velocity:.75};
+ F.steer(j,-.005);F.follow(j,1/60);
+ assert.ok(j.at<.96);
+});
+
 test('tour visits every planet, stellar remnants and structures before speculation', () => {
   const names = Cosmos.catalogue.concat(B.catalogue).map(g => g[0]);
   const visited = [];

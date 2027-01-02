@@ -20,17 +20,41 @@ const Flight=(()=>{
   }
   const ease=t=>t*t*(3-2*t);
   const stride=1.45;
-  function follow(at,to,dt){
-    const diff=to-at;
-    if(Math.abs(diff)<.00015)return to;
-    const step=Math.min(Math.abs(diff)*(1-Math.exp(-8*dt)),dt*.82);
-    return at+Math.sign(diff)*step;
+  // Exact critically damped motion. Return the remaining distance and speed.
+  function damp(error,velocity,dt,omega=23){
+    if(velocity*error<0)velocity=0;
+    const decay=Math.exp(-omega*dt),slope=omega*error-velocity;
+    const left=(error+slope*dt)*decay;
+    if(Math.abs(left)<.00002||left*error<=0)return [0,0];
+    return [left,(velocity+omega*slope*dt)*decay];
+  }
+  // Snap the destination, never frames passing through it. Preserve fractions
+  // so multiple small trackpad deltas can carry the camera past a stop.
+  function steer(j,out){
+    if((j.to-j.at)*out<0){j.raw=j.at;j.velocity=0}
+    j.raw=Math.min(Math.max(0,j.at)+1.4,(j.raw??j.to)+out/stride);
+    if(Math.abs(j.raw)<1e-10)j.raw=0;
+    const stop=Math.round(j.raw);
+    const ahead=(stop-j.at)*out>=0;
+    j.to=ahead&&stop>0&&stop<j.route.length&&Math.abs(j.raw-stop)<.08?stop:j.raw;
+  }
+  function follow(j,dt){
+    // A short moving target limits the speed between scenes. Negative
+    // positions are local magnification, which can cover many log units.
+    const omega=16,limit=2*.82/omega;
+    const elapsed=Math.min(dt,.08),steps=Math.ceil(elapsed*60);
+    for(let i=0;i<steps;i++){
+      const diff=j.to-j.at;
+      const aim=Math.max(-limit,Math.min(diff,limit-Math.min(0,j.at)));
+      const [left,speed]=damp(aim,j.velocity||0,elapsed/steps,omega);
+      j.velocity=speed;
+      j.at=aim===diff&&!left?j.to:j.at+(aim-left);
+    }
   }
   function segment(at,last=order.length-1){
     if(at>=last)return {index:last,t:0};
-    const i=Math.floor(at),phase=at-i;
-    if(phase>=.88)return {index:i+1,t:0};
-    return {index:i,t:Math.max(0,(phase-.12)/.76)};
+    const i=Math.floor(at);
+    return {index:i,t:at-i};
   }
   const threshold=Math.log(1.7);
   // Log space keeps even repeated zooms reversible, without huge coordinates.
@@ -60,6 +84,6 @@ const Flight=(()=>{
       oldX:-1.6*q,newX:1.48*(1-q),arc:Math.sin(q*Math.PI)*.24,
       fade:ease(Math.min(1,q*1.4)),q};
   }
-  return {next,order,zoomRoute,stride,follow,segment,threshold,shift,lens,label,pose};
+  return {next,order,zoomRoute,stride,damp,steer,follow,segment,threshold,shift,lens,label,pose};
 })();
 if(typeof module!=='undefined')module.exports=Flight;

@@ -26,7 +26,7 @@ async function start(hash='',mobile=false,reduced=true){
   const doc={body:element(),createElement:element,addEventListener:listen,getElementById:id=>nodes[id],
     querySelector:q=>q==='dialog[open]'?null:element()};
   const context=vm.createContext({
-    Navigator3D:N,Atlas,Distances:require('../distances'),Neighbors:require('../neighbors'),document:doc,location,history:{replaceState(_a,_b,url){location.hash=url}},
+    Navigator3D:N,Atlas,Flight:require('../flight'),Distances:require('../distances'),Neighbors:require('../neighbors'),document:doc,location,history:{replaceState(_a,_b,url){location.hash=url}},
     window:{},addEventListener:listen,requestAnimationFrame:fn=>{frame=fn},
     Image:class{set src(v){this.onload()}},setTimeout:noop,clearTimeout:noop,devicePixelRatio:1,
     matchMedia:q=>({matches:q.includes('reduced-motion')?reduced:mobile}),

@@ -17,7 +17,7 @@
  let cinema=false,paused=false,viewTurn,viewTilt,path=0;
  let centreX,centreY,baseRadius;
  const driftStars=Cinema.starfield(Atlas.random(936));
- let journey=null;
+ let journey=null,zoomVelocity=0,pendingZoom=0;
  let travel=null,tour=false,dwell=0,depth=0,span=1;
  const grains=$('grains'),ice=grains.getContext('2d');
  let renderRings;
@@ -63,9 +63,11 @@
      dirty=true;
    }catch{console.warn('Using the stellar field without the cloud layers.')}
  }
+ const galacticSky=()=>mode===2||mode===3;
  function paintSky(){
    const g=sky.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
-   Cosmos.sky(g,width,height,images[stars],mode===2||mode===3);skyMode=mode;
+   skyMode=galacticSky();
+   Cosmos.sky(g,width,height,images[stars],skyMode);
  }
  function resize(){
    width=space.clientWidth;height=space.clientHeight;
@@ -180,7 +182,7 @@
    press(bt,on);dirty=true;
  }
  function reset(){
-   journey=null;
+   journey=null;zoomVelocity=pendingZoom=0;
    travel=null;setTour(false);zoom=1;logZoom=goal=depth=0;span=1;
    velocityX=velocityY=0;turn=mode===0?longitude[target]:mode===1?5.6:mode===4?-.41:0;
    tilt=mode===4?.42:mode>=2?catalogue[currentGalaxy()][7]:mode===1?.59:target===7?.38:.25;
@@ -194,7 +196,7 @@
    }
  }
  function visit(view,i,catalog){
-   journey=null;
+   journey=null;zoomVelocity=pendingZoom=0;
    travel=null;setTour(false);
    const nextGaia=view===4&&(catalog??(i===undefined?gaia:i>=Stellar.hygCount));
    const transfer=view===4&&mode===4&&gaia===nextGaia;
@@ -211,7 +213,7 @@
    if(transfer){logZoom=Math.min(logZoom,Math.log(15));goal=star?Math.log(2.3):0;dirty=true}else reset();
    ease=reduced||transfer?1:0;
    saveRoute(cinema?'cinema':destination());
-   if(skyMode!==mode)paintSky();
+   if(skyMode!==galacticSky())paintSky();
    pins.length=0;labels.replaceChildren();info();
    if(!reduced&&!cinema&&!clean&&document.querySelector('.readout'))document.querySelector('.readout').animate([{opacity:0},{opacity:1}],{duration:380});
  }
@@ -223,7 +225,7 @@
    const old={mode,id:sceneId(),turn:viewTurn??turn,tilt:viewTilt??tilt,r:radius||1,x:cx,y:cy,
      w:width,h:height,
      focus:focus.slice(),star,gaia,zoom,t:0};
-   if(!reduced&&([2,3].includes(mode)!==[2,3].includes(next[0]))){
+   if(!reduced&&(galacticSky()!==[2,3].includes(next[0]))){
      old.sky=document.createElement('canvas');
      old.sky.width=sky.width;old.sky.height=sky.height;
      old.sky.getContext('2d').drawImage(sky,0,0);
@@ -241,8 +243,8 @@
    const j=journey;
    const last=j.route.length-1;
    const here=i=>mode===j.route[i][0]&&sceneId()===j.route[i][1];
-   j.at=Flight.follow(j.at,j.to,dt);
-   const {index,t}=Flight.segment(j.at,last);
+   Flight.follow(j,dt);
+   const {index,t}=Flight.segment(Math.max(0,j.at),last);
    function settle(i){
      const [m,id]=j.route[i],saved=j.views.get(i);
      visit(m,m===4?saved?.star??0:id,m===4?gaia:undefined);
@@ -250,7 +252,14 @@
      zoom=span=ease=1;goal=logZoom=depth=0;
      layout();
    }
-   if(index===last){
+   if(j.at<=0){
+     if(travel||!here(0))settle(0);
+     // Keep the close-up visible while the pullback passes through 1×.
+     logZoom=goal=-j.at*Flight.stride;
+     if(j.to<=0){goal=-j.to*Flight.stride;journey=null}
+     dirty=true;
+     return;
+   }else if(index===last){
      if(!here(last))settle(last);
      travel=null;goal=logZoom=-Math.max(0,j.at-last)*Flight.stride;
    }else if(t===0){
@@ -274,9 +283,6 @@
      orient($('title').textContent);
    }
    journey=j;
-   if(j.at===0&&j.to===0){
-     goal=j.close;journey=null;
-   }
    dirty=true;
  }
  function departing(){
@@ -440,10 +446,15 @@
    const gap=now-prev;
    if(document.hidden){prev=now;return;}
    const modal=!!document.querySelector('dialog[open]');
-   if(!dirty&&gap<(soft&&mode<2?48:mode>=2||mobile?29:16))return;
+   if(pendingZoom){
+     const delta=pendingZoom;pendingZoom=0;
+     if(!modal&&Math.abs(delta)>1e-10)changeZoom(Math.exp(clamp(delta,-100,100)));
+   }
+   const zooming=journey?journey.at!==journey.to:!tour&&goal!==logZoom;
+   if(!dirty&&!zooming&&gap<(soft&&mode<2?48:mode>=2||mobile?29:16))return;
    const dt=Math.min(.1,gap/1000);prev=now;
    const held=cinema&&paused;
-   if(held&&!dirty&&!flying&&Math.abs(goal-logZoom)<.0001)return;
+   if(held&&!dirty&&!flying&&goal===logZoom)return;
    if(tour&&!held&&!modal&&!pointers.size&&!travel){
      dwell+=dt;
      if(endless()){
@@ -460,7 +471,7 @@
    if(!journey&&!travel&&!tour&&goal<=-Flight.threshold&&!endless()&&!modal){
      advance(Flight.zoomRoute(mode,sceneId())[1]);
    }
-   if(!dirty&&!tour&&!travel&&!flying&&(!play||modal||pointers.size>0||endless())&&Math.abs(goal-logZoom)<.0001&&ease===1&&Math.abs(velocityX)+Math.abs(velocityY)<.001)return;
+   if(!dirty&&!tour&&!travel&&!flying&&(!play||modal||pointers.size>0||endless())&&goal===logZoom&&ease===1&&Math.abs(velocityX)+Math.abs(velocityY)<.001)return;
    if(play&&!held&&!modal&&!pointers.size){
      time+=dt*speed;
      if(mode===0)turn+=(target===2||target===8?-1:1)*dt*.021*speed;
@@ -471,9 +482,11 @@
      turn+=velocityX*dt;tilt=clamp(tilt+velocityY*dt,-1.53,1.53);
      const damping=Math.exp(-8*dt);velocityX*=damping;velocityY*=damping;
    }
-   const f=reduced?1:1-Math.exp(-10*dt);
-   logZoom+=(goal-logZoom)*f;
-   if(Math.abs(goal-logZoom)<.0001)logZoom=goal;
+   if(reduced||goal===logZoom){logZoom=goal;zoomVelocity=0}
+   else{
+     const [left,speed]=Flight.damp(goal-logZoom,zoomVelocity,Math.min(dt,1/30));
+     logZoom=goal-left;zoomVelocity=speed;
+   }
    const optics=Flight.lens(logZoom,mode,galaxy);
    zoom=optics.optical;span=optics.span;depth=optics.depth;
    ease=Math.min(1,ease+dt*2.3);
@@ -521,26 +534,30 @@
    if($('magnification').textContent!==readout)$('magnification').textContent=readout;
    dirty=false;
  }
+ // A two-finger gesture emits separate pointer moves. Apply their net
+ // log distance once per frame, including any intervening trackpad events.
+ function queueZoom(delta){
+   if(!Number.isFinite(delta)||!delta)return;
+   pendingZoom+=delta;dirty=true;
+ }
  function changeZoom(factor){
    if(cinema){
      if(travel)return;
      if(!paused)pauseFilm(true);
    }else if(tour)setTour(false);
-   if(!Number.isFinite(factor)||factor<=0)return;
+   if(!Number.isFinite(factor)||factor<=0||factor===1)return;
    const out=-Math.log(factor);
+   // Brake at the displayed scale, without making a reverse gesture
+   // unwind any zoom that has yet to appear.
+   if(!journey&&out*(goal-logZoom)>0){goal=logZoom;zoomVelocity=0}
    if(!cinema&&!reduced&&!journey&&!travel&&!endless()&&out>goal){
      const route=Flight.zoomRoute(mode,sceneId());
      if(route.length<2)return;
-     journey={route,at:0,to:Math.min(1.4,(out-goal)/Flight.stride),pair:-1,close:0,views:new Map([[0,{turn,tilt,star}]])};
-     goal=logZoom=0;dirty=true;return;
+     journey={route,at:-logZoom/Flight.stride,to:-goal/Flight.stride,pair:-1,views:new Map([[0,{turn,tilt,star}]])};
+     zoomVelocity=0;
    }
    if(journey){
-     const j=journey;
-     // Cancel queued travel immediately when the wheel reverses.
-     if((j.to-j.at)*out<0)j.to=j.at;
-     const want=j.to+(out-j.close)/Flight.stride;
-     j.close=Math.max(0,-want*Flight.stride);
-     j.to=clamp(want,0,j.at+1.4);
+     Flight.steer(journey,out);
      dirty=true;return;
    }
    goal=Flight.shift(goal,factor);
@@ -569,7 +586,7 @@
      if(start&&Math.hypot(p.x-start[0],p.y-start[1])<4)return;
      pauseFilm(true);
    }
-   if(pointers.size>=2){const d=gap();if(distance>0)changeZoom(d/distance);distance=d;velocityX=velocityY=0}
+   if(pointers.size>=2){const d=gap();if(distance>5&&d>5)queueZoom(Math.log(d/distance));distance=d;velocityX=velocityY=0}
    else{
      press($('angle'),false);
      const tx=dx*(mode===0?-1:1)*.006,ty=dy*.005;
@@ -598,14 +615,14 @@
        // Run the reversible pullback backwards from the tapped planet's
        // current position. Restore the observer's view on the return trip.
        const route=Flight.zoomRoute(0,hit[3]);
-       journey={route,at:1,to:0,pair:-1,close:0,views:new Map([[1,{turn,tilt,star}]])};
+       journey={route,at:1,to:0,pair:-1,views:new Map([[1,{turn,tilt,star}]])};
        dirty=true;
      }else if(hit)visit(0,hit[3]);
    }
    start=null;
  };
  space.onlostpointercapture=space.onpointercancel=e=>{if(pointers.delete(e.pointerId)){start=null;velocityX=velocityY=0}};
- space.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?height:1);changeZoom(Math.exp(-clamp(delta,-180,180)*.0018))},{passive:false});
+ space.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?height:1);queueZoom(-clamp(delta,-180,180)*.0018)},{passive:false});
  $('zoomIn').onclick=()=>changeZoom(1.31);$('zoomOut').onclick=()=>changeZoom(1/1.31);
  $('recenter').onclick=reset;$('home').onclick=()=>visit(0,3);
  function toggleCruise(){
@@ -833,7 +850,7 @@
      else if(k==='arrowright'||k==='arrowleft')stepFilm(k==='arrowright'?1:-1);
      else if(k==='='||k==='+')changeZoom(1.2);
      else if(k==='-')changeZoom(1/1.2);
-     else if(k==='r'){goal=logZoom=0;dirty=true}
+     else if(k==='r'){pendingZoom=zoomVelocity=goal=logZoom=0;dirty=true}
      else return;
    }
    else if(k==='h'||(!clean&&k==='escape'))$('clean').click();else if(k===' ')$('motion').click();else if(k==='r')reset();
