@@ -69,6 +69,48 @@ const Rings=(()=>{
      ctx.restore();
    };
  }
- return {create,speed,approach,project};
+ // Nearby fragments follow circular paths in the same equatorial plane as
+ // the perspective shader. Only draw the short stretch nearest the eye.
+ function flyby(map,mobile){
+   const texture=document.createElement('canvas');texture.width=1024;texture.height=1;
+   const g=texture.getContext('2d');g.drawImage(map,0,0,1024,1);
+   const alpha=g.getImageData(0,0,1024,1).data;
+   const chips=Array.from({length:20},(_,i)=>fragment(i)),random=Atlas.random(52191);
+   const bodies=[],tilt=Atlas.tilt[7],c=Math.cos(tilt),s=Math.sin(tilt);
+   const radius=Navigator3D.radii[7];
+   for(let i=0;i<(mobile?34000:63000);i++){
+     const f=random(),d=1.1+1.225*f;
+     if(random()*255>alpha[Math.floor(f*1024)*4+3])continue;
+     const size=.0008+.004*random()**3+.019*random()**23;
+     bodies.push([d*radius,random()*Atlas.tau,(random()+random()-1)*(.025+size),speed(d),size,Math.floor(random()*20)]);
+   }
+   return function(ctx,w,h,eye,axes,focus,F,time){
+     const [r,u,b]=axes,[ex,ey,ez]=Navigator3D.delta(eye,focus);
+     const x0=ex*c+ey*s,y0=ey*c-ex*s,r0=Math.hypot(x0,ez);
+     if(Math.abs(y0)>.66||r0<1.7||r0>5.6)return;
+     const visibility=smooth((.66-Math.abs(y0))/.45);
+     const view=Math.atan2(ez,x0),visible=[];
+     for(const [d,a,dy,rate,size,index] of bodies){
+       if(Math.abs(d-r0)>1.23)continue;
+       const angle=a+rate*time;
+       if(Math.cos(angle-view)<.9)continue;
+       const x=d*Math.cos(angle)-x0,y=dy-y0,Z=d*Math.sin(angle)-ez;
+       const X=c*x-s*y,Y=s*x+c*y;
+       const z=-X*b[0]-Y*b[1]-Z*b[2];
+       if(z<.014||z>1.15)continue;
+       const k=F/z,px=w/2+(X*r[0]+Y*r[1]+Z*r[2])*k,py=h/2-(X*u[0]+Y*u[1]+Z*u[2])*k;
+       const diameter=size*k*1.34;
+       if(px< -diameter||px>w+diameter||py< -diameter||py>h+diameter)continue;
+       visible.push([z,px,py,diameter,index]);
+     }
+     visible.sort((a,b)=>b[0]-a[0]);
+     for(const [z,x,y,d,i] of visible){
+       ctx.globalAlpha=visibility*smooth((1.15-z)*2.7)*smooth(z*24);
+       ctx.drawImage(chips[i],x-d/2,y-d/2,d,d);
+     }
+     ctx.globalAlpha=1;
+   };
+ }
+ return {create,speed,approach,project,flyby};
 })();
 if(typeof module!=='undefined')module.exports=Rings;

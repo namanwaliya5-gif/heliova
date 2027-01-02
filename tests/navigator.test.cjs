@@ -3,8 +3,8 @@ const check=require('node:assert/strict');
 const A=require('../atlas'),stars=require('../neighbors'),N=require('../navigator');
 const p=N.locations(A,6408,stars);
 const near=(a,b,eps=1e-8)=>check.ok(Math.abs(a-b)<eps,a+' vs '+b);
-test('29 distinct destinations, including the Webb illustrations, fit desktop and portrait',()=>{
-  check.equal(new Set(N.slugs).size,29);check.equal(p.length,N.names.length);
+test('54 distinct destinations, including the Webb illustrations, fit desktop and portrait',()=>{
+  check.equal(new Set(N.slugs).size,54);check.equal(p.length,N.names.length);
   for(const aspect of [.46,1.78])p.forEach((v,i)=>{
     const {axes,range}=N.pose(i,p,aspect),eye=N.add(v,axes[2],range);
     const [x,y,z]=N.project(eye,axes,v,1);
@@ -70,4 +70,60 @@ test('galaxy identities and orientation persist after crossing a cell boundary',
    ids.add(g.cell.join('_'));
  }
  check.equal(ids.size,field.length);
+});
+test('all 21 selected moons remain in frame around the correct host, including portrait',()=>{
+  check.equal(A.moons.length,21);
+  check.deepEqual([...new Set(A.moons.map(m=>m.parent))].sort(),[3,5,6,7,8,9]);
+  for(const aspect of [390/844,1366/768])for(const m of A.moons){
+    const {axes,range}=N.familyPose(m.parent,p,aspect);
+    const eye=N.add(p[m.parent],axes[2],range);
+    for(let step=0;step<72;step++){
+      const offset=N.satelliteOffset(m,6408+step*m.period/72);
+      near(N.norm(offset),m.orbit);
+      const [x,y,z]=N.project(eye,axes,N.add(p[m.parent],offset),1.016);
+      check.ok(Math.abs(x)+m.size/z<aspect*.5&&Math.abs(y)+m.size/z<.5,m.name);
+    }
+  }
+});
+test('transit shadows use physical radii even when moons are enlarged',()=>{
+  const jovian=N.blockers(6,p);
+  near(jovian[3],1821.5/69911,1e-7);
+  check.ok(jovian[3]<N.radii[16]/N.radii[6]);
+  for(const id of [3,5,6,7,8,9]){
+    const blocks=N.blockers(id,p);
+    check.equal(blocks.length,28);
+    check.ok(blocks.every(Number.isFinite));
+    check.equal(blocks.filter((x,i)=>i%4===3&&x>0).length,A.moons.filter(m=>m.parent===id).length);
+  }
+  check.equal(N.blockers(2,p),null);
+});
+test('Orion primaries share sky directions with the group while occupying different depths',()=>{
+  for(const s of A.orion){
+    near(N.norm(p[s.id])/50,s.ly);
+    const [x,y,z]=N.unit(p[s.id]);
+    near(Math.atan2(-z,x)*180/Math.PI,s.ra);near(Math.asin(y)*180/Math.PI,s.dec);
+  }
+  check.equal(new Set(A.orion.map(s=>s.ly)).size,3);
+});
+test('the Milky Way panorama depends on direction but stays fixed as the camera pulls back',()=>{
+  const old={document:global.document,Atlas:global.Atlas,Neighbors:global.Neighbors,Cosmos:global.Cosmos,Navigator3D:global.Navigator3D};
+  const frames=[],noop=()=>{};
+  const ctx=new Proxy({
+    createRadialGradient:()=>({addColorStop:noop}),
+    createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+    getImageData:()=>({data:Uint8ClampedArray.from({length:128*64*4},(_,i)=>(i%47)+2)}),
+    putImageData:frame=>frames.push(frame.data.slice())
+  },{get:(obj,k)=>obj[k]??noop});
+  const canvas=()=>({width:120,height:80,getContext:()=>ctx});
+  try{
+    Object.assign(global,{document:{createElement:canvas},Atlas:A,Navigator3D:N,Neighbors:stars});
+    global.Cosmos=require('../cosmos');
+    const draw=require('../starlight')(canvas(),true);
+    draw.panorama({width:128,height:64});
+    const axes=N.pose(3,p,1.5).axes;
+    for(const range of [3.28,73,183])draw(N.add(p[3],axes[2],range),axes,81,p,6408,0,false);
+    check.equal(frames.length,1);
+    draw(p[3],N.rotate(axes,.85,0),81,p,6408,0,false);
+    check.equal(frames.length,2);check.notDeepEqual(frames[0],frames[1]);
+  }finally{Object.assign(global,old)}
 });

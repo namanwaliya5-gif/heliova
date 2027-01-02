@@ -86,3 +86,18 @@ test('Earth estimates are dated and leave the solar orbit distance intact',()=>{
  assert.notEqual(D.lookup('Mars from Earth',D.catalogue(A,[],new Date('2027-06-01')))[0].km,km);
  assert.deepEqual(D.lookup('Mars from Earth',D.catalogue(A,[],new Date('2100-01-01'))),[]);
 });
+test('Orion, moons and nebula aliases lead to the named 3D destinations',()=>{
+ const N=require('../navigator');
+ for(const q of ['Orion’s Belt','ओरायन बेल्ट','Orion Belt']){
+   assert.deepEqual(D.lookup(q,rows).map(r=>r.id),[30,31,32]);
+ }
+ for(const [q,id] of [['ζ Ori',30],['अलनीलम',31],['मिनटैका',32],['IC 1805',49],['NGC7000',50],['M51',51]]){
+   const row=D.lookup(q,rows)[0];
+   assert.equal(row.route,N.slugs[id]);
+ }
+ for(const m of A.moons){
+   const row=D.lookup(m.hindi,rows)[0];
+   assert.equal(row.route,N.slugs[m.id]);assert.equal(row.km,m.km);
+   assert.match(row.origin,new RegExp(A.bodies[m.parent].name));
+ }
+});

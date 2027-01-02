@@ -62,8 +62,12 @@
    const hits=D.lookup(q||'1 ly',rows);
    if(!hits.length){feedback.textContent='No match. Try Sirius, 10 ly or 1 AU. The last result is still shown.';return}
    render(hits[0]);
-   if(hits.length===1||hits[0].keys.includes(D.key(q)))return;
+   if(hits.length===1)return;
    matches.hidden=false;
+   if(hits.some(r=>r.id>=30&&r.id<=32)){
+     const link=document.createElement('a');link.href='../#explore-orions-belt';
+     link.textContent='View Orion’s Belt in 3D ↗';matches.append(link);
+   }
    for(const item of hits){
      const b=document.createElement('button');
      b.textContent=item.name;b.onclick=()=>select(item);matches.append(b);

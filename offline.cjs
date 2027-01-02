@@ -9,6 +9,9 @@ for(const file of fs.readdirSync(path.join(base,'maps'))){
  const type=file.endsWith('jpg')?'jpeg':file.split('.').pop();
  maps[file]='data:image/'+type+';base64,'+fs.readFileSync(path.join(base,'maps',file)).toString('base64');
 }
+for(const file of fs.readdirSync(path.join(base,'observations'))){
+ if(file.endsWith('.jpg'))maps['observations/'+file]='data:image/jpeg;base64,'+fs.readFileSync(path.join(base,'observations',file)).toString('base64');
+}
 let html=read('index.html').replace(/<link rel="stylesheet" href="style\.css\?v=\d+">/,()=>'<style>'+read('style.css')+'</style>')
  .replace(/<script src="([a-z]+\.js)\?v=\d+"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>')
  .replace('src="audio/beyond-the-stars.mp3"',()=> 'src="data:audio/mpeg;base64,'+

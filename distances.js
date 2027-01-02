@@ -121,11 +121,25 @@ const Distances=(()=>{
     put('Milky Way centre',26000*LY,'Approximate distance from Earth','explore-milky-way',['milky way','milky way center','galactic centre','आकाशगंगा','मिल्की वे','मिल्की वे का केंद्र','milky way core','milky way galaxy'],12);
     put('Andromeda',2500000*LY,'Approximate distance from Earth','explore-andromeda',['m31','andromeda galaxy','messier 31','एंड्रोमेडा','एंड्रोमेडा गैलेक्सी','एण्ड्रोमेडा','एंड्रोमेडा आकाशगंगा','andromeda galaxy m31'],13);
     put('Triangulum',3000000*LY,'Approximate distance from Earth','explore-triangulum',['m33','triangulum galaxy','messier 33'],14);
+    put('Heart Nebula',7500*LY,'Approximate distance from Earth','explore-heart-nebula',['IC 1805','heart','हार्ट नेबुला'],49);
+    put('North America Nebula',1800*LY,'From Earth · Hubble catalogue estimate','explore-north-america-nebula',['NGC 7000','Caldwell 20','नॉर्थ अमेरिका नेबुला'],50);
+    put('Whirlpool Galaxy',31e6*LY,'From Earth · Hubble catalogue estimate','explore-whirlpool-galaxy',['M51','Messier 51','Whirlpool','वर्लपूल गैलेक्सी'],51);
     if(p)for(const row of rows){
       if(row.id!==3&&atlas.planets.includes(row.id)){
         row.earthKm=separation(p,3,row.id);
         row.date=when.toISOString().slice(0,10)+' UTC';
       }
+    }
+    for(const s of atlas.orion){
+      const note=s.id===31?' · Orion OB1b group estimate':' · estimated distance';
+      put(s.name,s.ly*LY,'From Earth'+note,'explore-'+s.name.toLowerCase(),
+        [...s.aliases,'Orion’s Belt','Orion Belt','ओरायन बेल्ट','ओरियन बेल्ट','ओरायन की बेल्ट'],s.id);
+    }
+    for(const m of atlas.moons){
+      if(m.id===4)continue;
+      const host=atlas.bodies[m.parent].name;
+      put(m.name,m.km,'From '+host+' · orbital semimajor axis','explore-'+m.name.toLowerCase(),
+        [m.hindi,host+' moons',host+' '+m.name],m.id);
     }
     stars.forEach(([name,x,y,z],i)=>{
       if(!i)return;
@@ -153,6 +167,7 @@ const Distances=(()=>{
         q.length>=2&&row.keys.some(k=>k.includes(q))?2:-1;
       if(rank<0)continue;
       if(fromSun&&!row.origin.includes('Sun'))continue;
+      if(fromEarth&&row.origin.includes('orbital semimajor')&&!row.origin.includes('Sun'))continue;
       const hit=fromEarth&&row.origin.includes('semimajor')?earthView(row):row;
       if(hit)hits[rank].push(hit);
     }

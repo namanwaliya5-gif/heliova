@@ -135,3 +135,50 @@ test('a simulated galaxy link restores a stable centre and permits lateral fligh
  key('d');assert.ok(N.distance(step(8).eye,camera.eye)>100);
  assert.equal(location.hash,'#fly-field-3_-4_9');
 });
+test('family views open from a planet, restore from links and return to close-up',async()=>{
+ for(const id of [3,5,6,7,8,9]){
+   const route='#'+N.slugs[id];
+   const {nodes,location,step}=await start(route,true);
+   assert.equal(nodes.family.hidden,false);
+   nodes.family.click();const {objects}=step();
+   assert.equal(location.hash,route+'-moons');
+   for(const m of Atlas.moons.filter(m=>m.parent===id)){
+     const o=objects.find(o=>o.id===m.id);
+     assert.ok(o&&!o.behind&&o.x>0&&o.x<390&&o.y>0&&o.y<844,m.name);
+   }
+   const again=await start(location.hash,true);assert.equal(again.nodes.family.textContent,'Close-up');
+   nodes.family.click();step();assert.equal(location.hash,route);
+ }
+ for(const id of [1,2])assert.equal((await start('#'+N.slugs[id])).nodes.family.hidden,true);
+});
+test('a portrait tap can select each star in the Belt and return to the group',async()=>{
+ for(const id of [30,31,32]){
+   const {nodes,location,step}=await start('#explore-orions-belt',true);
+   const o=step().objects.find(o=>o.id===id);assert.ok(o?.label,N.names[id]);
+   const e={pointerId:1,button:0,clientX:o.x,clientY:o.y};
+   nodes.viewport.onpointerdown(e);nodes.viewport.onpointerup(e);step();
+   assert.equal(location.hash,'#'+N.slugs[id]);
+   nodes.family.click();step();assert.equal(location.hash,'#explore-orions-belt');
+ }
+});
+test('observation dialog uses a local photo, a credit and a source without moving the camera',async()=>{
+ for(const id of Atlas.planets){
+   const {nodes,step}=await start('#'+N.slugs[id]);
+   const before=step();let open=false;
+   nodes.capture.showModal=()=>open=true;nodes.capture.close=()=>open=false;
+   nodes.photo.click();assert.ok(open);assert.ok(nodes.credit.textContent.length>6);
+   assert.match(nodes.sourcePhoto.href,/^https:\/\/(science\.nasa\.gov|esawebb\.org)\//);
+   const file=fs.readFileSync(path.join(__dirname,'..',nodes.original.src));
+   assert.equal(file.readUInt16BE(0),0xffd8);
+   nodes.closePhoto.click();assert.ok(!open);
+   assert.deepEqual(step().eye,before.eye);
+ }
+});
+test('Earth and Saturn have reversible meteor and ring flyby shortcuts',async()=>{
+ for(const [host,id] of [[3,52],[7,53]]){
+   const {nodes,location,step}=await start('#'+N.slugs[host]);
+   nodes.scene.click();step();assert.equal(location.hash,'#'+N.slugs[id]);
+   assert.equal(nodes.fragments.hidden,id!==53);
+   nodes.scene.click();step();assert.equal(location.hash,'#'+N.slugs[host]);
+ }
+});

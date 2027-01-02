@@ -28,7 +28,7 @@
      // Project to the requested silhouette radius, including perspective.
      const focal=h*1.8,range=Math.hypot(1,focal/size);
      renderers[i]([{id,map:id,full:true,center:Navigator3D.mul(axes[2],-range),x:w/2,y:h/2,size,
-       spin:id===3?.72:1.8,tilt:[0,.04,-.07,.36,0,.44,-.054,.38,1.35,.49][id],
+       spin:id===3?.72:id===6?-.68:1.8,tilt:Atlas.tilt[id],
        tint:[1,1,1],light:[-.58,.43,.78]}],axes,focal,0);
    });
  }

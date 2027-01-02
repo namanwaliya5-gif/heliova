@@ -41,25 +41,67 @@ const Navigator3D=(()=>{
     'Solar System','Nearby stars','Milky Way','Andromeda','Triangulum','Deep space',
     'Io','Europa','Ganymede','Callisto','Asteroid belt','3I/ATLAS','Nebula','Pulsar','Black hole',
     'Hebe','MoM-z14','Proxima Centauri','Sirius'];
-  const slugs=names.map(n=>'explore-'+n.toLowerCase().replace(/[ /]/g,'-'));
+  const data=typeof Atlas==='undefined'?require('./atlas'):Atlas;
+  const satellites=new Map(data.moons.map(m=>[m.id,m]));
+  names[29]='Orion’s Belt';radii[29]=0;
+  for(const s of data.orion){names[s.id]=s.name;radii[s.id]=[15,21,13][s.id-30]}
+  for(const m of data.moons){names[m.id]=m.name;radii[m.id]=m.size}
+  names.push('Heart Nebula','North America Nebula','Whirlpool Galaxy','Meteor shower','Saturn’s rings');
+  radii.push(0,0,0,0,0);
+  const slugs=names.map(n=>'explore-'+n.toLowerCase().replace(/’/g,'').replace(/[ /]/g,'-'));
+  // A single scale throughout the Belt preserves the celestial directions
+  // and the relative depth of all three systems. Close-ups show primaries.
+  const beltPositions=data.orion.map(({ra,dec,ly})=>{
+    const a=ra*Math.PI/180,d=dec*Math.PI/180;
+    return mul([Math.cos(a)*Math.cos(d),Math.sin(d),-Math.sin(a)*Math.cos(d)],ly*50);
+  });
+  const beltCentre=mul(unit(beltPositions[1]),62000);
+  function path(m,angle){
+    const tilt=data.tilt[m.parent]+(m.id===48?-.396:m.id===4?.09:m.id===41?.13:0);
+    const x=m.orbit*Math.cos(angle),z=-m.orbit*Math.sin(angle);
+    return [x*Math.cos(tilt),x*Math.sin(tilt),z];
+  }
+  function satelliteOffset(m,days){
+    const angle=m.id*2.39996+(m.id===16?-1.88:0)+(days-6408)*Math.PI*2/m.period*(m.id===48?-1:1);
+    return path(m,angle);
+  }
+  // Transform each potential eclipse caster into the recipient's units.
+  // Use the physical radius ratio for a transit shadow even when
+  // the small visible moon has been enlarged for selection.
+  const moonRadii=[1737.4,1821.5,1560.8,2631.2,2410.3,11.1,6.2,198.2,252.1,531.1,561.4,763.8,2574.7,734.5,235.8,578.9,584.7,788.9,761.4,210,1353.4];
+  const radiusKm=new Map(data.moons.map((moon,i)=>[moon.id,moonRadii[i]]));
+  function blockers(id,p){
+    const moon=satellites.get(id);
+    const others=moon?[moon.parent]:data.moons.filter(m=>m.parent===id).map(m=>m.id);
+    if(!others.length)return null;
+    const coords=new Float32Array(28);
+    others.forEach((j,i)=>coords.set([...mul(delta(p[j],p[id]),1/radii[id]),moon?radii[j]/radii[id]:radiusKm.get(j)/data.bodies[id].radius],4*i));
+    return coords;
+  }
+  function familyPose(parent,p,aspect){
+    const extent=Math.max(...data.moons.filter(m=>m.parent===parent).map(m=>m.orbit+m.size));
+    const tilt=data.tilt[parent],n=[-Math.sin(tilt),Math.cos(tilt),0];
+    const sun=unit(mul(p[parent],-1));
+    const side=dot(sun,n)<0?-1:1;
+    const planar=unit(add(sun,n,-dot(sun,n)));
+    const back=add(mul(planar,.74),n,side*.68);
+    return {axes:frame(back,mul(n,side)),range:extent*2.96*Math.max(1,1/aspect)};
+  }
   const galaxies=[
     {p:[-63000,-400,-36000],r:133000,tilt:.03,kind:0},
     {p:[565000,88000,-610000],r:112000,tilt:.74,kind:1},
-    {p:[725000,-56000,-459000],r:58400,tilt:-.38,kind:2}
+    {p:[725000,-56000,-459000],r:58400,tilt:-.38,kind:2},
+    {p:[-2480000,1370000,-1910000],r:73200,tilt:1.24,kind:3,id:51}
   ];
   function solar([x,y,z]){return [168*x,168*z,-168*y]}
   function star(row){return [650*row[1],650*row[3],-650*row[2]]}
   function locations(atlas,days,neighbors=typeof Neighbors==="undefined"?null:Neighbors){
     const p=[zero];
     atlas.planets.forEach((id,i)=>p[id]=solar(atlas.orbit(i,days)));
-    const m=-.82+(days-6408)*Math.PI*2/27.322;
-    p[4]=add(p[3],[6.7*Math.cos(m),-.79*Math.sin(m),-6.7*Math.sin(m)]);
-    p.push(zero,zero,...galaxies.map(g=>g.p),[280000,82000,-400000]);
+    p[4]=zero;
+    p.push(zero,zero,...galaxies.slice(0,3).map(g=>g.p),[280000,82000,-400000]);
     const t=days-6408;
-    [1.77,3.55,7.15,16.69].forEach((period,j)=>{
-      const a=j*2.1+t*6.283185/period,r=4.2+j*1.95;
-      p.push(add(p[6],[r*Math.cos(a),.09*r*Math.sin(a),-r*Math.sin(a)]));
-    });
+    p.length=20;
     // Illustrated flyby, not a reconstruction of the comet's ephemeris.
     const u=t*.022;
     p.push([0,0,84],[51-.7*u*u,10+.5*u,3*u],[2350,610,-1730],
@@ -68,13 +110,37 @@ const Navigator3D=(()=>{
     if(neighbors){
       [1,9].forEach((idx,i)=>p[27+i]=star(neighbors[idx]));
     }
+    p.push(beltCentre,...beltPositions);
+    for(const m of data.moons)p[m.id]=add(p[m.parent],satelliteOffset(m,days));
+    // These are illustrative waypoints, independent of catalogue distances.
+    p.push([-14600,1980,-5150],[11400,800,6100],galaxies[3].p,
+      add(p[3],[0,1.31,0]),add(p[7],[0,0,-3.6]));
     return p;
   }
   function pose(id,p,aspect){
     const widen=Math.max(1,1/aspect);
-    const d=id<10?radii[id]*(id===7?5.45:3.12):[395,38900,301000,265000,157000,850000,1.7,1.6,2.1,1.95,14,17,594,49,59,119000,136000,15,24][id-10];
+    if(id===49||id===50)return {axes:frame([.05,.08,1]),range:810*Math.max(1,widen*.74)};
+    if(id===51)return {axes:rotate(frame([.1,.13,1]),0,0,-.24),range:217000*widen};
+    if(id===52)return {axes:frame([-1,.07,-.17]),range:2.04};
+    if(id===53){
+      const n=[-Math.sin(data.tilt[7]),Math.cos(data.tilt[7]),0];
+      return {axes:frame(add([-.39,-.195,-1],n,.15),n),range:.54};
+    }
+    if(id===29)return {axes:frame(mul(p[29],-1)),range:6500*widen};
+    if(id>=30&&id<=32)return {axes:frame(mul(p[id],-1)),range:4.4*radii[id]*widen};
+    if(satellites.has(id)){
+      const m=satellites.get(id),sun=unit(mul(p[id],-1));
+      // Look from the sunward side, clear of the parent planet.
+      const outward=unit(delta(p[id],p[m.parent]));
+      const back=add(sun,Math.abs(dot(sun,outward))>.84?unit(cross(outward,[0,1,0])):outward,.63);
+      return {axes:frame(back),range:3.8*radii[id]*widen};
+    }
+    const d=id<10?radii[id]*(id===7?5.65:id===8?4.65:3.28):[395,38900,301000,265000,157000,850000,1.7,1.6,2.1,1.95,14,17,594,49,59,119000,136000,15,24][id-10];
     let back=id<10&&id!==0?unit(mul(p[id],-1)):[.3,.56,1];
-    if(id===20)back=[-.94,.12,.32];
+    if(id===6||id===7||id===8||id===9){
+      const light=unit(mul(p[id],-1)),tangent=unit(cross([0,1,0],light));
+      back=add(add(light,tangent,id===7?.55:.45),[0,1,0],id===7?.04:id===8?.3:.105);
+    }else if(id===20)back=[-.94,.12,.32];
     else if(id===21)back=[-.36,.32,1];
     else if(id===23)back=[.18,.36,1];
     else if(id===24)back=[-.92,.126,.38];
@@ -112,7 +178,7 @@ const Navigator3D=(()=>{
   function speed(eye,p){
     let gap=Infinity;
     for(let i=0;i<radii.length;i++)if(radii[i])gap=Math.min(gap,distance(eye,p[i])-.72*radii[i]);
-    gap=Math.min(gap,distance(eye,p[22])+48,distance(eye,p[25])+8500,distance(eye,p[26])+8500);
+    gap=Math.min(gap,distance(eye,p[22])+48,distance(eye,p[49])+104,distance(eye,p[50])+104,distance(eye,p[25])+8500,distance(eye,p[26])+8500);
     for(const g of galaxies)gap=Math.min(gap,distance(eye,g.p)+g.r*.18);
     return clamp(gap*1.15,.22,1700000);
   }
@@ -135,6 +201,6 @@ const Navigator3D=(()=>{
     return out;
   }
   return {add,mul,dot,cross,norm,unit,delta,distance,clamp,frame,rotate,local,project,radii,names,
-    slugs,galaxies,solar,star,locations,pose,move,speed,region,regions};
+    satellites,blockers,familyPose,path,satelliteOffset,slugs,galaxies,solar,star,locations,pose,move,speed,region,regions};
 })();
 if(typeof module!=='undefined')module.exports=Navigator3D;

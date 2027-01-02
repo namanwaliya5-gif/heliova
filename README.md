@@ -26,7 +26,7 @@ The atlas runs in a desktop or mobile browser. All maps and star data ship with 
 
 ## Fly anywhere
 
-The landing view opens in **Free flight**. Select **Fly past** to cruise past Earth and drag to steer. Press **Stop** to hold your position. Choose **Orbit** to circle a destination. Drag straight over the north pole and keep going to see the far side. Pull back to see the Moon separate from Earth. Click the destination name at the top for 29 places to start, including the asteroid belt, Jupiter’s four Galilean moons and a pulsar. The menu also leads back to the classic atlas.
+The landing view opens in **Free flight**. Select **Fly past** to cruise past Earth and drag to steer. Press **Stop** to hold your position. Choose **Orbit** to circle a destination. Drag straight over the north pole and keep going to see the far side. Pull back to see the Moon separate from Earth. Click the destination name at the top for 54 places to start, including Orion’s Belt and 21 selected moons. The menu also leads back to the classic atlas.
 
 In [Deep space](https://namanwaliya5-gif.github.io/heliova/#explore-deep-space), select a galaxy, then scroll or pinch to move inside it. A simulated field address keeps its coordinates when shared. For a first flight, [start above the Milky Way](https://namanwaliya5-gif.github.io/heliova/#fly-milky-way), fly forward and turn across a spiral arm. Nearby stars move faster across the view. Distances, sizes and speed are compressed for exploration. Copy the address to share the starting destination and camera mode. The link opens at the initial viewpoint for that destination.
 
@@ -43,6 +43,17 @@ In [Deep space](https://namanwaliya5-gif.github.io/heliova/#explore-deep-space),
 | Pause time, show paths or hide the interface | Space / L / H | Clock, orbit icon or eye |
 
 Time moves the planets and satellites independently of the pilot. Use the multiplier to accelerate or reverse it. The camera follows a moving world in Orbit. Free flight uses its local motion near the surface. Distances between systems, rotation rates, extra moon textures, the comet flyby, star clouds, black hole and jets are illustrative. Nearby catalogue stars use the HYG positions with a common scale factor. The surrounding galaxy regions are generated as you move. This is an explorable model, not a survey of every object.
+
+### Scenes to try
+
+| Open in 3D | What to try |
+| --- | --- |
+| [Earth](https://namanwaliya5-gif.github.io/heliova/#explore-earth) | Move backwards while holding your heading. The Milky Way remains fixed on the celestial sphere. Turn to see the band cross the sky. Choose [Meteor shower](https://namanwaliya5-gif.github.io/heliova/#explore-meteor-shower) to view streaks above the limb. |
+| [Jupiter and its moons](https://namanwaliya5-gif.github.io/heliova/#explore-jupiter-moons) | Select Io, Europa, Ganymede or Callisto, then use **Jupiter system** to return. The photo button shows a separate observation with the instrument and source. |
+| [Saturn’s rings](https://namanwaliya5-gif.github.io/heliova/#explore-saturns-rings) | Orbit above the ring plane. The visible fragments follow different circular paths. Their sizes and the thickness of the layer are exaggerated. |
+| [Orion’s Belt](https://namanwaliya5-gif.github.io/heliova/#explore-orions-belt) | Select Alnitak, Alnilam or Mintaka. Orbit the group to see the estimated relative depths. The close-ups model the primary stars. |
+| [Heart Nebula](https://namanwaliya5-gif.github.io/heliova/#explore-heart-nebula) and [North America Nebula](https://namanwaliya5-gif.github.io/heliova/#explore-north-america-nebula) | Fly among layers of gas and young stars. The clumps and colours are artistic interpretations. |
+| [Whirlpool Galaxy](https://namanwaliya5-gif.github.io/heliova/#explore-whirlpool-galaxy) | Follow the outer arm toward the smaller golden companion NGC 5195. Rotate the pair to see the offset between the two cores. |
 
 ### Webb discoveries in 3D
 
@@ -220,7 +231,7 @@ Heliova is a visual atlas. Its simulated clock and fixed star positions make it 
 <details>
 <summary><strong>Time, scale and modelling choices</strong></summary>
 
-The orbit model starts 6,408 days after J2000 and uses fixed elements, with the Earth–Moon barycentre representing Earth. At 1×, each second advances the Solar System by two Earth days. One AU is an astronomical unit and one ly is a light-year.
+The orbit model starts 6,408 days after J2000 and uses fixed elements, with the Earth–Moon barycentre representing Earth. At 1×, each second advances the wide Solar System view by two Earth days. Moon views, the giant planets, Mars, the ring flight and the meteor shower run at 48 simulated minutes per second. One AU is an astronomical unit and one ly is a light-year.
 
 Rotation, lighting, cloud motion and the Moon’s position in close-up are illustrative. The distant sky includes generated stars. The guided flight changes scale between stops. It is not a continuous distance measurement. The galaxy models illustrate arm shapes, orientations and satellite positions. The nebula colours and stellar close-ups are artistic choices. Only the star maps use catalogue positions. The black hole illustrates light bending, and the pulsar spins at a reduced speed. Stellar brightness and point sizes are compressed for visibility.
 
@@ -249,6 +260,30 @@ Gaia data are distributed under [CC BY-NC 3.0 IGO](https://creativecommons.org/l
 Heliova uses data from the European Space Agency (ESA) mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC). National institutions participating in the Gaia Multilateral Agreement support DPAC.
 
 Gaia Collaboration et al. (2016), [A&A 595, A1](https://doi.org/10.1051/0004-6361/201629272) · Gaia Collaboration et al. (2023), [A&A 674, A1](https://doi.org/10.1051/0004-6361/202243940)
+
+</details>
+
+<details>
+<summary><strong>Observations, moons, Orion and nebulae</strong></summary>
+
+The [observation files](observations/) are reduced for display. Select a photo button to see the image and its attribution independently of the interactive model. Infrared wavelengths in Webb images are mapped to visible colours.
+
+| Source | Mission | Image credit |
+| --- | --- | --- |
+| [Mercury](https://science.nasa.gov/photojournal/mercury-globe-0n-180e/) | MESSENGER | NASA / Johns Hopkins University Applied Physics Laboratory / Carnegie Institution of Washington |
+| [Venus](https://science.nasa.gov/image-detail/venus-mariner-10-pia23791-fig2-2/) | Mariner 10 | NASA / JPL-Caltech |
+| [Earth](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-from-apollo-17-1133/) | Apollo 17 | NASA / Apollo 17 crew |
+| [Mars](https://science.nasa.gov/resource/hubble-takes-mars-portrait-near-close-approach/) | Hubble | NASA, ESA, Hubble Heritage Team (STScI/AURA), J. Bell (ASU) and M. Wolff (Space Science Institute) |
+| [Jupiter](https://esawebb.org/images/jupiter-auroras3/) | Webb · NIRCam | NASA, ESA, Jupiter ERS Team. Processing by Ricardo Hueso (UPV/EHU) and Judy Schmidt |
+| [Saturn](https://science.nasa.gov/asset/hubble/saturn-2020/) | Hubble · WFC3 | NASA, ESA, A. Simon (Goddard Space Flight Center), M.H. Wong (University of California, Berkeley) and the OPAL Team |
+| [Uranus](https://esawebb.org/images/weic2332a/) | Webb · NIRCam | NASA, ESA, CSA, STScI |
+| [Neptune](https://esawebb.org/images/weic2214b/) | Webb · NIRCam | NASA, ESA, CSA, STScI |
+
+The 21 selected moons use rounded [JPL orbital periods and semimajor axes](https://ssd.jpl.nasa.gov/sats/elem/) and [physical radii](https://ssd.jpl.nasa.gov/sats/phys_par/). Rendering uses compressed circular paths, illustrative phases and enlarged sizes. Shadows use approximate radius ratios. Small moons use shared surface textures with simulated colour and relief. The positions do not predict eclipses.
+
+Orion uses J2000 directions and estimated distances, including a working value of 1,250 light-years for Alnilam based on the [Orion OB1b distance](https://arxiv.org/abs/2507.02276). Other estimates differ. The [distance calculator](https://namanwaliya5-gif.github.io/heliova/light-year/) reports distances independently of the compressed scene.
+
+The nebulae and interacting galaxies use generated structures. Distance references include [IC 1805](https://science.nasa.gov/image-article/apod-2009-february-14-ic-1805-the-heart-nebula/), [Caldwell 20](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-20/) and [Messier 51](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/). The sky map has a fixed illustrative orientation in the flight scene.
 
 </details>
 

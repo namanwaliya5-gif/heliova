@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#040912">
 <title>Heliova | 3D Space Explorer, Solar System &amp; Galaxies</title>
-<meta name="description" content="Fly through the Solar System in Heliova, a free interactive 3D space explorer. Visit 29 destinations, tour the Milky Way and explore real star catalogues.">
+<meta name="description" content="Fly through the Solar System in Heliova, a free interactive 3D space explorer. Visit 54 destinations, tour the Milky Way and explore real star catalogues.">
 <link rel="canonical" href="https://namanwaliya5-gif.github.io/heliova/space-explorer/">
 <link rel="icon" href="orbit.svg" type="image/svg+xml">
 <link rel="stylesheet" href="guide.css?v=2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Heliova">
 <meta property="og:title" content="Heliova · Interactive 3D Space Explorer">
-<meta property="og:description" content="Take the controls above Earth or pick one of 29 destinations, from Saturn’s rings to the Milky Way.">
+<meta property="og:description" content="Take the controls above Earth or pick one of 54 destinations, from Saturn’s rings to the Milky Way.">
 <meta property="og:url" content="https://namanwaliya5-gif.github.io/heliova/space-explorer/">
 <meta property="og:image" content="https://namanwaliya5-gif.github.io/heliova/preview.jpg">
 <meta property="og:image:alt" content="Heliova space atlas with Earth against a star field">
@@ -29,7 +29,7 @@
     "@id":"https://namanwaliya5-gif.github.io/heliova/#app",
     "name":"Heliova",
     "url":"https://namanwaliya5-gif.github.io/heliova/",
-    "description":"A browser-based 3D space explorer with 29 destinations, free flight, a guided tour and stellar catalogues.",
+    "description":"A browser-based 3D space explorer with 54 destinations, free flight, a guided tour and stellar catalogues.",
     "image":"https://namanwaliya5-gif.github.io/heliova/preview.jpg",
     "applicationCategory":"EducationalApplication",
     "operatingSystem":"Any",
@@ -81,7 +81,7 @@
  <section class="wrap section" id="destinations" aria-labelledby="destinationTitle">
   <div class="row">
    <h2 id="destinationTitle">Choose a destination</h2>
-   <a class="browse" href="#directory">All 29 destinations <span aria-hidden="true">↓</span></a>
+   <a class="browse" href="#directory">All 54 destinations <span aria-hidden="true">↓</span></a>
   </div>
   <div class="gallery">
    <a href="../#explore-solar-system">
@@ -100,12 +100,12 @@
 
    <div class="search" hidden>
     <label for="query">Search the universe</label>
-    <input type="search" id="query" placeholder="Try Sirius, 10 light years or पच्चीस लाख प्रकाश वर्ष" autocomplete="off">
+    <input type="search" id="query" placeholder="Try Orion’s Belt, Europa or पच्चीस लाख प्रकाश वर्ष" autocomplete="off">
     <output id="count" for="query" aria-live="polite"></output>
    </div>
    <div class="answer" id="answer" hidden></div>
    <details id="directory">
-   <summary>Browse all 29 destinations</summary>
+   <summary>Browse all 54 destinations</summary>
    <div class="catalog">
     <section><h3>Solar System</h3>
      <a href="../#explore-solar-system">Solar System</a>
@@ -114,14 +114,12 @@
      <a href="../#explore-venus">Venus</a>
      <a href="../#explore-earth">Earth</a>
      <a href="../#explore-moon">Moon</a>
+     <a href="../#explore-meteor-shower">Meteor shower</a>
      <a href="../#explore-mars">Mars</a>
      <a href="../#explore-asteroid-belt">Asteroid belt</a>
      <a href="../#explore-jupiter">Jupiter</a>
-     <a href="../#explore-io">Io</a>
-     <a href="../#explore-europa">Europa</a>
-     <a href="../#explore-ganymede">Ganymede</a>
-     <a href="../#explore-callisto">Callisto</a>
      <a href="../#explore-saturn">Saturn</a>
+     <a href="../#explore-saturns-rings">Saturn’s rings</a>
      <a href="../#explore-uranus">Uranus</a>
      <a href="../#explore-neptune">Neptune</a>
     </section>
@@ -130,6 +128,8 @@
      <a href="../#explore-proxima-centauri">Proxima Centauri</a>
      <a href="../#explore-sirius">Sirius</a>
      <a href="../#explore-nebula">Nebula</a>
+     <a href="../#explore-heart-nebula">Heart Nebula</a>
+     <a href="../#explore-north-america-nebula">North America Nebula</a>
      <a href="../#explore-pulsar">Pulsar</a>
      <a href="../#explore-black-hole">Black hole</a>
     </section>
@@ -137,12 +137,45 @@
      <a href="../#explore-milky-way">Milky Way</a>
      <a href="../#explore-andromeda">Andromeda</a>
      <a href="../#explore-triangulum">Triangulum</a>
+     <a href="../#explore-whirlpool-galaxy">Whirlpool Galaxy</a>
      <a href="../#explore-deep-space">Deep space</a>
     </section>
     <section><h3>Webb illustrations</h3>
      <a href="../#explore-3i-atlas">3I/ATLAS</a>
      <a href="../#explore-hebe">Hebe</a>
      <a href="../#explore-mom-z14">MoM-z14</a>
+    </section>
+    <section><h3>Orion’s Belt</h3>
+     <a href="../#explore-orions-belt">Orion’s Belt</a>
+     <a href="../#explore-alnitak">Alnitak</a>
+     <a href="../#explore-alnilam">Alnilam</a>
+     <a href="../#explore-mintaka">Mintaka</a>
+    </section>
+    <section><h3>Mars and Jupiter moons</h3>
+     <a href="../#explore-phobos">Phobos</a>
+     <a href="../#explore-deimos">Deimos</a>
+     <a href="../#explore-io">Io</a>
+     <a href="../#explore-europa">Europa</a>
+     <a href="../#explore-ganymede">Ganymede</a>
+     <a href="../#explore-callisto">Callisto</a>
+    </section>
+    <section><h3>Saturn moons</h3>
+     <a href="../#explore-mimas">Mimas</a>
+     <a href="../#explore-enceladus">Enceladus</a>
+     <a href="../#explore-tethys">Tethys</a>
+     <a href="../#explore-dione">Dione</a>
+     <a href="../#explore-rhea">Rhea</a>
+     <a href="../#explore-titan">Titan</a>
+     <a href="../#explore-iapetus">Iapetus</a>
+    </section>
+    <section><h3>Uranus and Neptune moons</h3>
+     <a href="../#explore-miranda">Miranda</a>
+     <a href="../#explore-ariel">Ariel</a>
+     <a href="../#explore-umbriel">Umbriel</a>
+     <a href="../#explore-titania">Titania</a>
+     <a href="../#explore-oberon">Oberon</a>
+     <a href="../#explore-proteus">Proteus</a>
+     <a href="../#explore-triton">Triton</a>
     </section>
    </div>
   </details>
@@ -172,6 +205,8 @@
    <p class="eyebrow">About Heliova</p>
    <h2>Inside the star map</h2>
    <p>Heliova is a free astronomy project by Naman Waliya. Its 3D Solar System simulation uses orbital elements from NASA JPL. Planet sizes and distances are adjusted for easier travel.</p>
+   <p>Open <a href="../#explore-orions-belt">Orion’s Belt</a> and tap one of the three stars. Visit a planet to see an observation next to the 3D controls. The six planets with natural satellites offer views of 21 selected moons, including <a href="../#explore-europa">Europa</a> and <a href="../#explore-titan">Titan</a>.</p>
+   <p>From <a href="../#explore-earth">Earth</a>, open <a href="../#explore-meteor-shower">Meteor shower</a> to watch streaks above the horizon. Try <a href="../#explore-saturns-rings">Ring flight</a> at Saturn or visit the two bright cores of <a href="../#explore-whirlpool-galaxy">M51 and NGC 5195</a>.</p>
    <p>Open the classic atlas to compare 3,934 entries from the <a href="../#stars">HYG catalogue</a> with 12,000 sources from <a href="../#gaia">Gaia DR3</a>. Distant galaxies and interstellar clouds are artistic models. Try the <a href="../#explore-pulsar">neutron star</a>, the <a href="../#explore-black-hole">black hole</a> or the <a href="../#explore-deep-space">deep field</a>.</p>
    <a class="link" href="https://github.com/namanwaliya5-gif/heliova#data-and-credits">Data and credits <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
@@ -179,12 +214,13 @@
  </section>
 </main>
 <footer class="wrap"><a href="#main" class="brand"><img src="orbit.svg" width="32" height="32" alt="">HELIOVA</a><a href="https://github.com/namanwaliya5-gif/heliova">Project on GitHub ↗</a><a href="#main">Back to top ↑</a></footer>
-<script src="../atlas.js?v=7" defer></script>
+<script src="../atlas.js?v=20" defer></script>
 <script src="../cosmos.js?v=9" defer></script>
-<script src="../navigator.js?v=3" defer></script>
-<script src="../fallback.js?v=5" defer></script>
-<script src="../cosmosview.js?v=2" defer></script>
+<script src="../navigator.js?v=20" defer></script>
+<script src="../fallback.js?v=20" defer></script>
+<script defer src="../materials.js?v=1"></script>
+<script src="../cosmosview.js?v=20" defer></script>
 <script src="../neighbors.js?v=4" defer></script>
-<script src="../distances.js?v=2" defer></script>
-<script src="guide.js?v=4" defer></script>
+<script src="../distances.js?v=20" defer></script>
+<script src="guide.js?v=20" defer></script>
 </body></html>

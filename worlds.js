@@ -19,6 +19,7 @@ uniform vec3 lightDir,starTint;
 uniform float yaw,pitch,roll,drift,pixel,ringOpacity;
 uniform int body;
 uniform bool clearSky;
+${typeof SurfaceGLSL==='undefined'?require('./materials'):SurfaceGLSL}
 const float pi=3.14159265;
 mat2 spin(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 vec2 uvFor(vec3 p){
@@ -33,9 +34,14 @@ vec4 ringSample(float d){
 void main(){
   vec2 p=spin(-roll)*pos;
   vec3 sun=normalize(lightDir);sun.xy=spin(-roll)*sun.xy;
-  float d=length(p),z=sqrt(max(0.,1.-d*d)),aa=max(pixel,.0005);
+  vec3 axis=vec3(0.,cos(pitch),sin(pitch));
+  float polar=poleRatio(body);
+  vec3 ray=normalize(stretchPole(vec3(0.,0.,1.),axis,polar));
+  vec3 offset=stretchPole(vec3(p,0.),axis,polar);
+  vec3 closest=offset-ray*dot(ray,offset);
+  float d=length(closest),z=sqrt(max(0.,1.-d*d)),aa=max(pixel,.0005);
   bool isEarth=body==3;
-  vec3 n=vec3(p,z);
+  vec3 n=normalize(stretchPole(closest+z*ray,axis,polar));
   float lit=dot(n,sun);
   float litEdge=smoothstep(-.4,.72,lit);
   float edge=max(d-1.,0.);
@@ -49,24 +55,11 @@ void main(){
     halo=exp(-edge*10.)*.53+exp(-edge*2.7)*.39*rays+.36*exp(-edge*65.);
   }
   vec4 result=vec4(air,clamp(halo,0.,1.));
-  vec3 axis=vec3(0.,cos(pitch),sin(pitch));
   if(d<1.+aa){
     vec2 uv=uvFor(n);
     vec3 tex=texture(surfaceMap,uv).rgb;
-    float diff=pow(max(lit,0.),.78);
-    vec3 col=tex*(.024+1.19*diff);
-    // Subtle backlit limbs preserve crescents without lighting the far side.
-    float rim=pow(1.-z,4.)*smoothstep(-.35,.45,lit);
-    // Broad scattering in giant-planet cloud decks, with a dark night side.
-    if(body>=6){
-      // Warm forward scattering at the sunward limb of each cloud deck.
-      float scatter=pow(1.-z,2.)*smoothstep(-.18,.61,lit);
-      vec3 haze=body<=7?vec3(1.,.78,.55):vec3(.36,.74,1.);
-      col+=haze*.125*scatter;
-      col+=tex*.07*smoothstep(-.15,.26,lit)*(1.-smoothstep(.12,.59,lit));
-      col*=1.+.055*diff;
-    }
-    if(body>1 && body!=4 && !isEarth)col+=tex*rim*.15;
+    float diff=pow(max(lit,0.),.73);
+    vec3 col=vec3(0.);
     if(body==0){
       float f=texture(surfaceMap,uv*vec2(3.,2.)+drift).r;
       float detail=dot(tex,vec3(.23,.63,.14));
@@ -88,7 +81,7 @@ void main(){
       day+=vec3(1.,.9,.72)*water*(.35*pow(spec,91.)+.105*pow(spec,13.));
       day*=1.-.32*shadow;
       vec3 city=texture(lights,uv).rgb;
-      vec3 night=tex*vec3(.018,.039,.088)+city*vec3(1.45,1.10,.81)*(1.-cloud*.63);
+      vec3 night=tex*vec3(.018,.039,.088)+city*vec3(1.05,.82,.52)*(1.-cloud*.63);
       col=mix(night,day,daylight);
       vec3 vapor=mix(vec3(.032,.055,.095),vec3(1.,.99,.98)*(.15+.92*pow(max(.0,lit+.085),.52)),daylight);
       col=mix(col,vapor,min(1.,cloud*1.1));
@@ -97,6 +90,7 @@ void main(){
       col+=vec3(.28,.67,1.)*pow(1.-z,6.)*(.07+1.16*litEdge);
       col+=vec3(.008,.029,.055)*daylight;
     }else{
+      col=material(body,uv,tex,vec3(1.),lit,z,drift);
       if(body==7){
         float incidence=dot(sun,axis);
         float h=abs(incidence)>.0001?-dot(n,axis)/incidence:-1.;

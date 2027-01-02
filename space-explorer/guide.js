@@ -9,7 +9,10 @@
     const q=D.key(query.value);
     let count=0;
     for(const link of links){
-      link.hidden=!D.key(link.textContent).includes(q);
+      const alias=link.hash==='#explore-meteor-shower'?'meteors उल्का वर्षा टूटते तारे':
+        link.hash==='#explore-saturns-rings'?'saturn rings ring flight शनि के छल्ले':
+        link.hash==='#explore-whirlpool-galaxy'?'NGC 5195 M51 companion':'';
+      link.hidden=!D.key(link.textContent+' '+alias).includes(q);
       if(!link.hidden)count++;
     }
     for(const section of groups)section.hidden=!section.querySelector('a:not([hidden])');
@@ -17,6 +20,10 @@
     const hits=D.lookup(query.value,rows,4);
     const related=hits.length&&!hits[0].route?D.byDistance(hits[0].km,rows):[];
     answer.hidden=!hits.length;
+    if(hits.length>1&&hits.every(r=>r.id>=30&&r.id<=32)){
+      const belt=document.createElement('a');belt.href='../#explore-orions-belt';
+      belt.textContent='View Orion’s Belt together in 3D ↗';belt.style.gridColumn='1/-1';answer.append(belt);
+    }
     for(const hit of [...hits,...related]){
       const el=document.createElement('a'),name=document.createElement('strong'),info=document.createElement('span');
       const target=hit.name+(hit.geocentric?' from Earth':'');

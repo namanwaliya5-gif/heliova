@@ -157,7 +157,7 @@ h1.compact{font-size:clamp(34px,4.4vw,84px);overflow-wrap:anywhere}
  h1.compact{font-size:26px}
 }
 @media(max-width:590px) and (orientation:landscape){
- #photo{display:none}
+ body:not(.exploring) #photo{display:none}
 }
 
 /* Combine emitted light with the sky even where a disc map has black padding. */
@@ -310,3 +310,24 @@ body.cinema #enter3d,body:not(.clean) #enter3d{display:none}
  #universe.flying #cruise{min-width:88px;padding:0 11px;bottom:85px;font-size:13px}
 }
 @media(max-width:365px){#universe.flying #stick{width:80px;height:80px}}
+#context3{position:absolute;top:calc(max(var(--pad),env(safe-area-inset-top)) + 56px);left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;width:max-content;max-width:94vw;pointer-events:none}
+#context3>*{pointer-events:auto}
+#universe #context3 button,#context3 #distanceLink{position:static;transform:none;color:#dce7f8;background:#081323c9;border:1px solid #b2ccf431;padding:0 13px;font:500 12px/32px system-ui;height:34px;letter-spacing:.01em;white-space:nowrap}
+#universe #context3 button:hover,#context3 #distanceLink:hover{background:#172740;border-color:#ecc98d}
+#universe #context3 #family{color:#ffe0aa;border-color:#e3b77878}
+#universe #context3 [hidden],#universe.flying #distanceLink{display:none}
+#universe #capture{width:min(90vw,840px);max-height:93dvh;padding:22px}
+#universe #capture h2{margin:5px 0 12px;font-size:clamp(19px,3vw,26px)}
+#capture img{width:100%;display:block;object-fit:contain;max-height:56dvh;border-radius:9px;background:#000}
+#capture p{margin:10px 0 4px}
+#credit{font-size:12px;color:#a8b9cf;line-height:1.5}
+#sourcePhoto{font-size:13px;display:inline-block;margin-top:10px}
+@media(max-width:760px),(max-height:530px){
+ #context3{top:calc(max(var(--pad),env(safe-area-inset-top)) + 48px);gap:4px}
+ #universe #context3 button,#context3 #distanceLink{font-size:11px;height:31px;line-height:29px;padding:0 9px}
+ #universe.flying #hint3{top:102px}
+}
+@media(max-width:540px){
+ #context3 #distanceLink{flex-basis:100%;border:0;color:#f3d59e;background:transparent;line-height:21px;height:23px;text-shadow:0 1px 6px #000}
+}
+@media(max-height:460px){#context3{top:62px}#context3 #distanceLink{display:none}}

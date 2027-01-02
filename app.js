@@ -914,9 +914,17 @@ function setupGuide(visit,current,catalogue){
  const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  Stellar.rows.forEach(([name],i)=>entries.push({name,star:true,search:normalize(name),
    text:(i>=Stellar.hygCount?'Gaia DR3':'HYG')+' star catalogue · '+Stellar.distance(i).toFixed(2)+' light-years from the Sun.',go:()=>visit(4,i)}));
+ const extras=[{name:'Orion’s Belt',id:29,alias:'orion belt',text:'Alnitak, Alnilam and Mintaka form the belt of Orion.'},
+   {name:'Heart Nebula',id:49,alias:'IC 1805',text:'Ionized gas surrounds the young star cluster Melotte 15.'},
+   {name:'North America Nebula',id:50,alias:'NGC 7000',text:'Dark dust shapes the edge of this glowing cloud in Cygnus.'},
+   {name:'Meteor shower',id:52,alias:'meteors',text:'A simulated view above the atmosphere of Earth.'},
+   {name:'Saturn’s rings',id:53,alias:'ring flight',text:'Fly just above the ice particles in the ring plane.'},
+   ...Atlas.orion.map(s=>({...s,text:s.kind+' · about '+s.ly.toLocaleString('en-US')+' light-years away.'})),
+   ...Atlas.moons.filter(m=>m.id!==4).map(m=>({...m,text:Atlas.bodies[m.parent].name+' moon · '+m.period+' days per orbit.'}))];
+ for(const x of extras)entries.push({name:x.name,alias:x.alias,text:x.text,go:()=>{location.hash=Navigator3D.slugs[x.id]}});
  function respond(q){
    const words=' '+q.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
-   const found=entries.filter(e=>e.star?words.trim()===e.search:[e.name,e.alias].some(n=>n&&words.includes(' '+n.toLowerCase()+' ')));
+   const found=entries.filter(e=>e.star?words.trim()===e.search:[e.name,e.alias].some(n=>n&&words.includes(' '+normalize(n)+' ')));
    if(/\b(biggest|largest|sabse bada) planet\b/.test(words))found.push(entries[6]);
    if(/\bred planet\b/.test(words))found.push(entries[5]);
    if(/\b(closest|nearest) (planet )?to (the )?sun\b/.test(words))found.splice(0,found.length,entries[1]);
@@ -934,7 +942,7 @@ function setupGuide(visit,current,catalogue){
  ask.onclick=()=>{
    open('Ask the atlas',true);input.value='';
    line('Local guide · Search by name or compare two worlds for their size and orbit.');
-   ['Earth and Mars','Sirius','M31','Black Hole','Cosmic Web','Featured destinations'].forEach(q=>button(q,()=>respond(q)));
+   ['Earth and Mars','Orion’s Belt','Sirius','M31','Black Hole','Cosmic Web','Featured destinations'].forEach(q=>button(q,()=>respond(q)));
  };
  form.onsubmit=e=>{
    e.preventDefault();const q=input.value.trim();if(!q)return;
